@@ -27,9 +27,8 @@ Read this file, then only the files for your task. Don't re-read the whole repo.
 ## Pending PRs (not on main yet; check `gh api repos/stevenplace84/pam-quest/pulls?state=open`)
 - #4 title screen + 16:9: `TitleScene.ts` (first scene; Enter/Space/click/pad button -> `'overworld'`). Screen becomes **320x180**: 64px HUD column on the **left**, play area 256x176 at `PLAY_X=64, PLAY_Y=2`; `HUD_WIDTH`/`PLAY_X`/`PLAY_Y` replace `HUD_HEIGHT`. Camera scroll and HUD in OverworldScene change. Main still uses the old 256x240 top HUD. Branch from main anyway; expect a trivial merge in `OverworldScene`/`config`.
 - #5 Erté statue boss: `boss.html`, `src/boss.ts`, `scenes/BossTestScene.ts`, `art/erte.ts`, `tools/gen_boss.py`. Standalone test room, a second Vite entry.
-- #6 Murray the dog NPC: `npc/Murray.ts`, `art/murray.ts`, `ui/DialogBox.ts` (dialogue box, reuse it).
 - #8 raccoon + snake enemies, #10 hidden flamethrower backpack (B item), #11 backyard repaint from Steve's photos (map/tiles; touches `art/tiles.ts` and the map). Don't touch those files from unrelated work.
-- Already merged (not pending): #1 walkable overworld, #7 gate-fence freeze fix, #12 Pam sprite/swipe, #13 music.
+- Already merged (not pending): #1 walkable overworld, #7 gate-fence freeze fix, #6 Murray the dog NPC (`npc/Murray.ts`, `art/murray.ts`) and the reusable `ui/DialogBox.ts` (`new DialogBox(scene)`, `open(text, top?)`, `close()`, `isOpen`; reuse it for all dialogue), #12 Pam sprite/swipe, #13 music.
 - Memory/status of these may be stale; trust `gh` over this list.
 
 ## Art and style (Steve, firm)

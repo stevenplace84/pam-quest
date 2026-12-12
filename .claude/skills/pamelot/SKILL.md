@@ -17,7 +17,7 @@ For photo-based larger art, generate PNGs with a Python/PIL script in `/mnt/proj
 ## Add an NPC or enemy
 1. New file `src/npc/<Name>.ts` (or `src/enemies/`): a class taking `(scene, tileX, tileY)`, creating its image at `tile*16`, an `update(dt)`, and `get rect()` for collisions. Use `rectHitsWall` from `src/map/overworld.ts` for walking.
 2. Spawn it from `OverworldScene.create()` with one line, and call `update` from the scene `update()`. Keep these additions to a few lines (merge hotspot).
-3. Talking: use `ui/DialogBox.ts` once PR 6 lands; until then do not write a second dialogue box.
+3. Talking: use `ui/DialogBox.ts` (`open(text, top?)`/`close()`); see `npc/Murray.ts` for an NPC that talks when Pam pokes it. Don't write a second dialogue box.
 4. Damage/attacks: the spoon hitbox is in front of `Player.facing` during the 250ms swing.
 
 ## Add a scene or standalone test page
