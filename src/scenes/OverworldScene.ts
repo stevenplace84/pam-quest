@@ -5,6 +5,8 @@ import { TILE, SCREEN_COLS, SCREEN_ROWS, SCREEN_WIDTH, HUD_HEIGHT, FONT } from '
 import { rows, legend, tileChars, WIDTH, HEIGHT, START, SCREENS_ACROSS, SCREENS_DOWN, nearestOpenTile } from '../map/overworld';
 import { makeTileset } from '../art/tiles';
 import { PAM_FRAMES, SPOON_UP, makePixelTexture, rotateArt } from '../art/pam';
+import { Murray } from '../npc/Murray';
+import { DialogBox } from '../ui/DialogBox';
 
 const SCREEN_W = SCREEN_COLS * TILE; // 256
 const SCREEN_H = SCREEN_ROWS * TILE; // 176
@@ -28,6 +30,9 @@ export class OverworldScene extends Phaser.Scene {
   private status!: Phaser.GameObjects.Text;
   private miniDot!: Phaser.GameObjects.Rectangle;
   private miniFrame!: Phaser.GameObjects.Rectangle;
+  private murray!: Murray;
+  private dialog!: DialogBox;
+  private attackWasDown = false;
 
   constructor() { super('overworld'); }
 
@@ -43,8 +48,10 @@ export class OverworldScene extends Phaser.Scene {
     const start = nearestOpenTile(START.x, START.y);
     const pam = new Player(this, new Controls(this), start.x, start.y);
     this.players.push(pam);
+    this.murray = new Murray(this);
 
     this.makeHud();
+    this.dialog = new DialogBox(this);
     this.screen = this.screenAt(pam.feet.x, pam.feet.y);
     this.cameras.main.setScroll(...this.cameraScrollFor(this.screen.x, this.screen.y));
     this.updateMinimap();
@@ -112,11 +119,38 @@ export class OverworldScene extends Phaser.Scene {
     this.status.setText(pam.controls.pad ? 'CONTROLLER' : 'ARROWS + SPACE');
     if (this.scrolling) return;
 
-    pam.update(dt);
+    // Talking to Murray: press attack next to him while facing him. Presses are edge-triggered.
+    const input = pam.controls.read();
+    const pressed = input.attack && !this.attackWasDown;
+    this.attackWasDown = input.attack;
+    if (this.dialog.isOpen) {
+      if (pressed) { this.dialog.close(); this.murray.paused = false; }
+      return;
+    }
+    if (pressed && this.facingMurray()) {
+      this.murray.lookAt(pam.feet.x, pam.feet.y);
+      this.murray.paused = true;
+      this.dialog.open(this.murray.nextLine(), this.murray.y % (SCREEN_ROWS * TILE) > (SCREEN_ROWS * TILE) / 2);
+      return;
+    }
+
+    pam.update(dt, input);
+    const f = pam.feet;
+    this.murray.update(dt, { x: f.x - 5, y: f.y - 4, w: 10, h: 8 });
+    this.murray.sprite.setDepth(this.murray.y > pam.y ? 10.5 : 9.5); // whoever is lower draws in front
     this.updateMinimap();
 
     const next = this.screenAt(pam.feet.x, pam.feet.y);
     if (next.x !== this.screen.x || next.y !== this.screen.y) this.flipTo(next, pam.facing);
+  }
+
+  /** Pam is right next to Murray and turned toward him. */
+  private facingMurray() {
+    const pam = this.players[0];
+    const dx = this.murray.center.x - pam.feet.x, dy = this.murray.center.y - pam.feet.y;
+    if (Math.hypot(dx, dy) > 22) return false;
+    const [fx, fy] = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[pam.facing];
+    return fx * dx + fy * dy > 0;
   }
 
   /** Zelda 1 screen scroll: freeze play, slide the camera, walk Pam in from the edge. */
