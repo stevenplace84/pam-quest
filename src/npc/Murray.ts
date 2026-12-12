@@ -48,7 +48,7 @@ export class Murray {
   private idleMs = 1200;
   private lineIdx = 0;
   paused = false;
-  /** After Pam's first chat he tags along, staying within ~3 tiles of her (outdoors only). */
+  /** After Pam's first chat he tags along, staying within ~2 tiles of her (outdoors only). */
   companion = false;
   private indoors = false;
   private follow?: { x: number; y: number };
@@ -113,7 +113,7 @@ export class Murray {
     const dirs: Facing[] = ['up', 'down', 'left', 'right'];
     if (this.companion && this.follow) {
       const dx = this.follow.x - c.x, dy = this.follow.y - c.y;
-      if (Math.hypot(dx, dy) > 3 * TILE) {
+      if (Math.hypot(dx, dy) > 2 * TILE) {
         // Too far from Pam: trot toward her along the longer axis.
         this.facing = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down');
         this.walkMs = Phaser.Math.Between(500, 1200);
