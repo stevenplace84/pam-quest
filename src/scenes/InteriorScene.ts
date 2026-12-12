@@ -63,7 +63,7 @@ export class InteriorScene extends Phaser.Scene {
     hud(this.add.rectangle(0, 0, SCREEN_WIDTH, PLAY_Y, 0x000000).setOrigin(0));
     hud(this.add.rectangle(0, PLAY_Y + SCREEN_H, SCREEN_WIDTH, SCREEN_HEIGHT - PLAY_Y - SCREEN_H, 0x000000).setOrigin(0));
     hud(this.add.text(4, 6, 'PAMELOT', { fontFamily: FONT, fontSize: '8px', color: '#fcfcfc' }));
-    this.label = hud(this.add.text(4, 70, d.name, { fontFamily: FONT, fontSize: '8px', color: '#bcbcbc' }));
+    this.label = hud(this.add.text(4, 70, d.name, { fontFamily: FONT, fontSize: '8px', color: '#bcbcbc', wordWrap: { width: HUD_WIDTH - 8 } }));
     hud(this.add.text(8, 92, '-LIFE-', { fontFamily: FONT, fontSize: '8px', color: '#d82800' }));
     this.hearts = new Hearts(this, 19, 104, this.pam.maxHp);
     this.hearts.update(this.pam.hp);
