@@ -26,7 +26,12 @@ export class Player {
   private walkTime = 0;
   private swingMs = 0;
 
-  constructor(scene: Phaser.Scene, public controls: Controls, tileX: number, tileY: number, private prefix = 'pam') {
+  /** Wall test for a pixel rectangle. Defaults to the overworld map; other rooms pass their own. */
+  private hitsWall: (x: number, y: number, w: number, h: number) => boolean;
+
+  constructor(scene: Phaser.Scene, public controls: Controls, tileX: number, tileY: number, private prefix = 'pam',
+    hitsWall: (x: number, y: number, w: number, h: number) => boolean = rectHitsWall) {
+    this.hitsWall = hitsWall;
     this.x = tileX * TILE;
     this.y = tileY * TILE;
     this.sprite = scene.add.image(0, 0, `${prefix}-down-0`).setOrigin(0).setDepth(10);
@@ -37,7 +42,34 @@ export class Player {
   /** Center of the collision box, used to decide which screen Pam is on. */
   get feet() { return { x: this.x + BOX.x + BOX.w / 2, y: this.y + BOX.y + BOX.h / 2 }; }
 
-  blocked(x: number, y: number) { return rectHitsWall(x + BOX.x, y + BOX.y, BOX.w, BOX.h); }
+  blocked(x: number, y: number) { return this.hitsWall(x + BOX.x, y + BOX.y, BOX.w, BOX.h); }
+
+  /** Body hitbox in world pixels (the whole sprite, slightly inset). */
+  get hitBox() { return { x: this.x + 2, y: this.y + 2, w: 12, h: 13 }; }
+
+  /** The spoon's hitbox while a swing is out, else null. */
+  get spoonBox(): { x: number; y: number; w: number; h: number } | null {
+    if (this.swingMs <= 0) return null;
+    const px = this.x, py = this.y;
+    switch (this.facing) {
+      case 'up': return { x: px + 5, y: py - 10, w: 6, h: 11 };
+      case 'down': return { x: px + 5, y: py + 15, w: 6, h: 11 };
+      case 'right': return { x: px + 15, y: py + 8, w: 11, h: 6 };
+      case 'left': return { x: px - 10, y: py + 8, w: 11, h: 6 };
+    }
+  }
+
+  /** Knock the player back, stopping at walls (no corner sliding). */
+  shove(dx: number, dy: number, dist: number) {
+    for (let i = 0; i < dist; i++) {
+      if (this.blocked(this.x + dx, this.y + dy)) break;
+      this.x += dx; this.y += dy;
+    }
+    this.draw();
+  }
+
+  setFlash(on: boolean) { this.sprite.setAlpha(on ? 0.3 : 1); }
+  setVisible(on: boolean) { this.sprite.setVisible(on); if (!on) this.spoon.setVisible(false); }
 
   update(dtMs: number, input: InputState = this.controls.read()) {
     // One swing per press, like Zelda (holding the button doesn't auto-repeat).

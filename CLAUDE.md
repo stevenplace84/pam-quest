@@ -12,7 +12,7 @@ Read this file, then only the files for your task. Don't re-read the whole repo.
 ## Layout (main)
 - `src/main.ts` Phaser config (pixelArt, FIT scaling, gamepad on) and scene list.
 - `src/config.ts` screen constants (see below).
-- `src/input.ts` `Controls` merges keyboard (arrows/WASD, Space/J = attack) and gamepad pad1 (D-pad/stick, A/B). `read()` returns `InputState`. Add new buttons here only.
+- `src/input.ts` `Controls` merges keyboard (arrows/WASD, Space/J = spoon/A, X/K = item/B) and gamepad pad1 (D-pad/stick, A = spoon, B/X = item). `read()` returns `InputState`. Add new buttons here only.
 - `src/Player.ts` `Player` class (not a singleton, so co-op can add a second one). Collision box is the lower half of the sprite, 4-direction movement, one swing per button press (no auto-repeat) with a rotating spoon sprite and fading swoosh trail, `feet` = screen-detection point.
 - `src/scenes/OverworldScene.ts` tilemap from the map JSON, Zelda-style screen flips (camera freezes, scrolls on edge), HUD + minimap, update loop.
 - `src/audio/`: looping backyard music, all synthesized in WebAudio (no audio files). `yardSong.ts` is the song data (BPM, chords, sections), `synth.ts` the instruments/scheduler, `music.ts` `playYardMusic(scene)` called from OverworldScene. Edit the song in `yardSong.ts`.
@@ -26,9 +26,8 @@ Read this file, then only the files for your task. Don't re-read the whole repo.
 
 ## Pending PRs (not on main yet; check `gh api repos/stevenplace84/pam-quest/pulls?state=open`)
 - #4 title screen + 16:9: `TitleScene.ts` (first scene; Enter/Space/click/pad button -> `'overworld'`). Screen becomes **320x180**: 64px HUD column on the **left**, play area 256x176 at `PLAY_X=64, PLAY_Y=2`; `HUD_WIDTH`/`PLAY_X`/`PLAY_Y` replace `HUD_HEIGHT`. Camera scroll and HUD in OverworldScene change. Main still uses the old 256x240 top HUD. Branch from main anyway; expect a trivial merge in `OverworldScene`/`config`.
-- #5 Erté statue boss: `boss.html`, `src/boss.ts`, `scenes/BossTestScene.ts`, `art/erte.ts`, `tools/gen_boss.py`. Standalone test room, a second Vite entry.
-- #8 raccoon + snake enemies, #10 hidden flamethrower backpack (B item), #11 backyard repaint from Steve's photos (map/tiles; touches `art/tiles.ts` and the map). Don't touch those files from unrelated work.
-- Already merged (not pending): #1 walkable overworld, #7 gate-fence freeze fix, #6 Murray the dog NPC (`npc/Murray.ts`, `art/murray.ts`) and the reusable `ui/DialogBox.ts` (`new DialogBox(scene)`, `open(text, top?)`, `close()`, `isOpen`; reuse it for all dialogue), #12 Pam sprite/swipe, #13 music.
+- #8 raccoon + snake enemies, #11 backyard repaint from Steve's photos (map/tiles; touches `art/tiles.ts` and the map). Don't touch those files from unrelated work.
+- Already merged (not pending): #1 walkable overworld, #7 gate-fence freeze fix, #6 Murray the dog NPC (`npc/Murray.ts`, `art/murray.ts`) and the reusable `ui/DialogBox.ts` (`new DialogBox(scene)`, `open(text, top?)`, `close()`, `isOpen`; reuse it for all dialogue), #10 hidden flamethrower backpack (`src/items/Flamethrower.ts`, `art/flamethrower.ts`; found in Joe's gray shed; B item; `?flamer` URL starts with it), #5 Erté statue boss test room (`boss.html` is a second Vite entry registered in `vite.config.ts` `rollupOptions.input`; `src/boss.ts`, `scenes/BossTestScene.ts` key `boss-test`, `art/erte.ts`, sprites from `tools/gen_boss.py`; try it with `npm run smoke -- boss.html`), #12 Pam sprite/swipe, #13 music.
 - Memory/status of these may be stale; trust `gh` over this list.
 
 ## Art and style (Steve, firm)
