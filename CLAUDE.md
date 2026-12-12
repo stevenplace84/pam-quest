@@ -43,8 +43,9 @@ Read this file, then only the files for your task. Don't re-read the whole repo.
 
 - Kitchen art (PR on top of kitchen layout blocks): `src/art/kitchen.ts` `paintKitchen` paints one canvas texture `kitchen-art` over kitchen screen (1,1) via `Interior.paint` (hook called in InteriorScene.create); `Block.painted` blocks keep collision but hide their tint/label unless the URL has `?blocklabels`. Edit footprints in `house.ts` KITCHEN_BLOCKS and the matching draw calls in kitchen.ts.
 
-- Dining room N+W walls: `src/art/dining.ts` (`paintDining`, `DINING_BLOCKS`, grandfather clock E lines) wired via new optional `Interior.paint` (painted decor over blocks) and `Interior.talk` (E-interact tile rects with rotating lines) in `house.ts`/`InteriorScene.ts`; `?room=house-dining`.
+- Dining room N+W walls: `src/art/dining.ts` (`paintDining`, `DINING_BLOCKS`, grandfather clock E lines) wired through the single `Interior.setup(scene,{interactables,dialog})` hook in `house.ts` (kitchen, dining and living art + E-spots all go there; there is no separate paint/talk hook); `?room=house-dining`.
 - Interior furniture: `src/map/blocks.ts` `Block` (tile rect + tint + label, solid) via `Interior.blocks`; InteriorScene draws/collides them. House kitchen (screen (1,1)) is blocked out in `house.ts` (west run S to N: microwave, sink, dishwasher, coffee; south wall: stove, pantry abutting the hall opening; fridge NE; island x8-11 rows 0-1, Erte statue 1x2 at x12 rows 0-1 beside the fridge); laundry door is upper-left, hall opening lower-right of the south wall (x11-13), living entrance east rows 8-9; `ERTE_SPOT` ({tx,ty,facing:'west'}) exported from `house.ts`. Interior doorways are 2-3 tiles wide. Layout only, no art yet.
+- Living room TOP screen (house screen (2,0)) is painted by `src/art/livingTop.ts` (`setupLivingTop`, called from `HOUSE.setup`; `LIVING_TOP_BLOCKS` collide). Mantel clock (3 lines) and leather chair interact with E. Bottom screen is separate.
 
 ## Grid and screen
 - Tile 16px. One Zelda screen = 16x11 tiles (256x176). Map is 64x44 tiles = 4x4 screens. Screen lines must align with environment lines.

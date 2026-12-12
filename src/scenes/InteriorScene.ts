@@ -74,7 +74,6 @@ export class InteriorScene extends Phaser.Scene {
       g.fillRect(tx * TILE, ty * TILE, TILE, TILE);
     }));
 
-    d.paint?.(this);
     const debugBlocks = new URLSearchParams(location.search).has('blocklabels');
     for (const b of d.blocks ?? []) {
       if (b.painted && !debugBlocks) continue;
@@ -102,16 +101,9 @@ export class InteriorScene extends Phaser.Scene {
     this.dialog = new DialogBox(this);
     this.pauseMenu = new PauseMenu(this);
     this.interactables = new Interactables();
-    for (const t of d.talk ?? []) {
-      let n = 0;
-      this.interactables.add({
-        center: () => ({ x: (t.x + (t.w ?? 1) / 2) * TILE, y: (t.y + (t.h ?? 1) / 2) * TILE }),
-        reach: t.reach,
-        onInteract: () => this.dialog.open(t.lines[n++ % t.lines.length], t.y % SCREEN_ROWS > SCREEN_ROWS / 2),
-      });
-    }
     this.spawnJoe();
     if (d.id === 'house') this.interactables.add(new ErteStatue(this, ERTE_SPOT.tx, ERTE_SPOT.ty, t => this.dialog.open(t)));
+    d.setup?.(this, { interactables: this.interactables, dialog: this.dialog });
     this.watering = new Watering(this, this.pam);
     for (const p of d.plants ?? []) addPlant(this, this.interactables, this.watering, p.x * TILE + 8, p.y * TILE + 8, true);
     this.cameras.main.fadeIn(200);
