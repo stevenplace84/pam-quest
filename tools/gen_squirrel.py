@@ -111,6 +111,25 @@ for f in range(4):
     a = set_rows(SS, 13, LEGS[f])
     if f % 2 == 1: a = shift_down(a[:13]) + a[13:]  # body dips
     S[f'squirrel-side-{f}'] = a
+# Run: a bounding gait. Airborne stretch (up 1, legs reaching), gather (body low, legs tucked), alternating.
+SIDE_RUN = [
+ ('up', ['..OGO.......OGO.', '.OO.........OOO.']),
+ ('base', ['...OGGO...OGGO..', '...OOO.....OOO..']),
+ ('down', ['...OGGOOOOGGO...', '...OOO....OOO...']),
+ ('base', ['...OGGO...OGGO..', '...OOO.....OOO..']),
+]
+for f, (mode, legs) in enumerate(SIDE_RUN):
+    a = S['squirrel-side-0'][:13] + ['.' * 16] * 3
+    a = shift_up(a) if mode == 'up' else shift_down(a) if mode == 'down' else a
+    legrow = 12 if mode == 'up' else 14 if mode == 'down' else 13
+    if mode == 'down': legrow = 13
+    S[f'squirrel-run-side-{f}'] = set_rows(a, legrow if mode != 'up' else 13, legs) if mode != 'up' else set_rows(a, 12, legs)
+for v in ('down', 'up'):
+    base = S[f'squirrel-{v}-0']
+    S[f'squirrel-run-{v}-0'] = set_rows(shift_up(base), 14, ['.OO........OO...'])
+    S[f'squirrel-run-{v}-1'] = base
+    S[f'squirrel-run-{v}-2'] = shift_down(base)
+    S[f'squirrel-run-{v}-3'] = base
 # Attack: 0 = crouch and coil, 1 = leap with open mouth and teeth.
 for v in ('down', 'up', 'side'):
     base = S[f'squirrel-{v}-0']

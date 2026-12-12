@@ -13,6 +13,7 @@ export class Squirrel extends GridWalker {
   hp = 1;
   private biteMs = 0;
   private cooldown = 0;
+  private running = false;
 
   constructor(scene: Phaser.Scene, tx: number, ty: number) { super(scene, tx, ty, 'squirrel'); }
 
@@ -22,6 +23,7 @@ export class Squirrel extends GridWalker {
     const c = this.center, dx = w.pam.x - c.x, dy = w.pam.y - c.y;
     const dist = Math.hypot(dx, dy);
     const chasing = dist < NOTICE;
+    this.running = chasing;
     if (!this.walk(dtMs, chasing ? CHASE : SCURRY)) return;
     if (chasing && dist < BITE_RANGE && this.cooldown <= 0) {
       this.facing = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
@@ -40,6 +42,7 @@ export class Squirrel extends GridWalker {
 
   protected frameKey() {
     if (this.biteMs > 0) return `squirrel-attack-${this.view}-${this.biteMs > BITE_MS / 2 ? 0 : 1}`;
+    if (this.running) return `squirrel-run-${this.view}-${Math.floor(this.walkTime / 70) % 4}`;
     return `squirrel-${this.view}-${Math.floor(this.walkTime / 90) % 4}`;
   }
 }
