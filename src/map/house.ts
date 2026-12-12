@@ -5,6 +5,7 @@ import { paintKitchen } from '../art/kitchen';
 import type { Door } from './doors';
 import { LIVING_TOP_BLOCKS, setupLivingTop } from '../art/livingTop';
 import { LIVING_BOTTOM_BLOCKS, decorateLivingBottom } from '../art/livingBottom';
+import { paintWallClock, type ClockStyle } from '../art/wallClocks';
 import { DINING_BLOCKS, DINING_CLOCK_LINES, CLOCK_TILE, paintDining } from '../art/dining';
 
 // Pam's house interior (skeleton, generic rooms; Steve's layout). Screens 16x11 on a 3x4 grid:
@@ -84,6 +85,16 @@ const SPAWN_TILES: Record<string, [number, number]> = {
   office: [40, 28], 'guest-bed': [40, 38], 'guest-bath': [11, 28], 'master-bed': [8, 38], 'master-bath': [3, 26],
 };
 
+// Wall clocks (global wall tiles) + what Pam says. Hallway and dining/living clocks live elsewhere.
+const WALL_CLOCKS: { tx: number; ty: number; style: ClockStyle; lines: string[] }[] = [
+  { tx: 31, ty: 14, style: 'round',  lines: ['The kitchen clock says\nsnack time. Again.', 'Tick, tick. Dinner is\nstill 3 hours away.'] },
+  { tx: 10, ty: 11, style: 'wood',   lines: ['The laundry clock is\nfive minutes fast, so\nthe socks never match.', 'Tick. Tock. The dryer\nis done. It has been\ndone for a while.'] },
+  { tx: 40, ty: 22, style: 'modern', lines: ['A very serious clock.\nIt has never seen fun.', 'Office clock: 4:59.\nIt is always 4:59.'] },
+  { tx: 40, ty: 33, style: 'wood',   lines: ['The guest room clock\nticks softly. Sleep\ntight, guests.', 'Tick. Tock. Checkout\nis at noon. Just kidding.'] },
+  { tx: 8,  ty: 33, style: 'round',  lines: ['The bedroom clock says\nit is nap o\'clock.', 'Tick, tock. Joe set it\nthree minutes fast.'] },
+  { tx: 47, ty: 18, style: 'modern', lines: ['The foyer clock greets\nyou. Right on time!', 'Tick. Tock. Wipe your\nfeet, please.'] },
+];
+
 export const HOUSE: Interior = {
   id: 'house', name: 'HOUSE', screensX: 3, screensY: 4,
   rows: grid.map(r => r.join('')),
@@ -96,6 +107,14 @@ export const HOUSE: Interior = {
     paintDining(scene);
     setupLivingTop(scene, api);
     decorateLivingBottom(scene, api.interactables as any, (t) => api.dialog.open(t));
+    for (const c of WALL_CLOCKS) {
+      paintWallClock(scene, c.tx, c.ty, c.style);
+      let k = 0;
+      api.interactables.add({
+        center: () => ({ x: (c.tx + 0.5) * 16, y: (c.ty + 0.5) * 16 }), reach: 30,
+        onInteract: () => api.dialog.open(c.lines[k++ % c.lines.length]),
+      });
+    }
     const clock = { x: CLOCK_TILE.x, y: CLOCK_TILE.y, h: 3 };
     let n = 0;
     api.interactables.add({
