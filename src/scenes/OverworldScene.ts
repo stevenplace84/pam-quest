@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { playSfx } from '../audio/sfx';
 import { Controls } from '../input';
 import { Interactables } from '../interact';
 import { Player, Facing } from '../Player';
@@ -76,6 +77,7 @@ export class OverworldScene extends Phaser.Scene {
         const pf = this.players[0].feet;
         this.murray.lookAt(pf.x, pf.y);
         this.murray.paused = true;
+        playSfx('bark');
         this.dialog.open(this.murray.nextLine(), this.murray.y % (SCREEN_ROWS * TILE) > (SCREEN_ROWS * TILE) / 2);
       },
     });
@@ -108,6 +110,7 @@ export class OverworldScene extends Phaser.Scene {
   private enterDoor(d: Door, spawn?: { x: number; y: number }) {
     this.scrolling = true; // freezes update until we wake
     this.murray.setIndoors(true);
+    playSfx('door');
     this.enemies.clear();
     this.cameras.main.fadeOut(200, 0, 0, 0);
     this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {

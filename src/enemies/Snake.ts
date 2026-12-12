@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { playSfx } from '../audio/sfx';
 import { GridWalker, EnemyWorld } from './Enemy';
 import { DIRS, Facing } from '../Player';
 import { TILE } from '../config';
@@ -28,7 +29,7 @@ export class Snake extends GridWalker {
     if (this.coilMs > 0) {
       this.coilMs -= dtMs;
       if (this.coilMs <= 0) {
-        if (this.tryStep(this.facing, w.bounds)) { this.lunging = true; this.lungeLeft = LUNGE_TILES - 1; }
+        if (this.tryStep(this.facing, w.bounds)) { playSfx('hiss', { volume: 0.7 }); this.lunging = true; this.lungeLeft = LUNGE_TILES - 1; }
       }
       return;
     }

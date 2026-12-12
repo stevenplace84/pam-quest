@@ -64,6 +64,61 @@ export const EFFECTS: Record<string, SfxFn> = {
   'step-carpet': (c, d, t, r) => {
     noiseBurst(c, d, t, { type: 'lowpass', freq: 500 * r, dur: 0.08, gain: 0.45, attack: 0.012 });
   },
+  // ---- actions & enemies ----
+  'swipe': (c, d, t, r) => { // whoosh: bandpass noise sweeping up then down
+    const src = c.createBufferSource(); src.buffer = noise(c);
+    const f = c.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 1.2;
+    f.frequency.setValueAtTime(700 * r, t); f.frequency.exponentialRampToValueAtTime(3200 * r, t + 0.09); f.frequency.exponentialRampToValueAtTime(1200 * r, t + 0.2);
+    const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.55, t + 0.06); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+    src.connect(f); f.connect(g); g.connect(d); src.start(t); src.stop(t + 0.25);
+  },
+  'thwack': (c, d, t, r) => {
+    tone(c, d, t, { type: 'triangle', from: 260 * r, to: 80 * r, dur: 0.12, gain: 0.9 });
+    noiseBurst(c, d, t, { type: 'lowpass', freq: 1500, dur: 0.06, gain: 0.6, attack: 0.001 });
+  },
+  'hurt': (c, d, t, r) => {
+    tone(c, d, t, { type: 'square', from: 520 * r, to: 150 * r, dur: 0.22, gain: 0.35 });
+    tone(c, d, t + 0.02, { type: 'sawtooth', from: 260 * r, to: 90 * r, dur: 0.2, gain: 0.2 });
+  },
+  'heart': (c, d, t, r) => {
+    tone(c, d, t, { type: 'sine', from: 988 * r, dur: 0.09, gain: 0.5 });
+    tone(c, d, t + 0.09, { type: 'sine', from: 1319 * r, dur: 0.22, gain: 0.5 });
+    tone(c, d, t + 0.09, { type: 'triangle', from: 2638 * r, dur: 0.15, gain: 0.12 });
+  },
+  'door': (c, d, t, r) => { // latch click + soft creak
+    noiseBurst(c, d, t, { type: 'highpass', freq: 2500, dur: 0.025, gain: 0.5, attack: 0.001 });
+    tone(c, d, t + 0.03, { type: 'sawtooth', from: 120 * r, to: 190 * r, dur: 0.22, gain: 0.07 });
+    noiseBurst(c, d, t + 0.05, { type: 'bandpass', freq: 600 * r, q: 4, dur: 0.2, gain: 0.12, attack: 0.05 });
+  },
+  'fire': (c, d, t, r) => { // short roar slice, retriggered while firing
+    noiseBurst(c, d, t, { type: 'lowpass', freq: 900 * r, q: 0.5, dur: 0.2, gain: 0.55, attack: 0.03 });
+    noiseBurst(c, d, t, { type: 'highpass', freq: 3500, dur: 0.15, gain: 0.12, attack: 0.03 });
+  },
+  'blip': (c, d, t, r) => tone(c, d, t, { type: 'square', from: 660 * r, to: 880 * r, dur: 0.06, gain: 0.22 }),
+  'tick': (c, d, t, r) => tone(c, d, t, { type: 'square', from: 440 * r, dur: 0.03, gain: 0.15 }),
+  'throw': (c, d, t, r) => {
+    noiseBurst(c, d, t, { type: 'bandpass', freq: 1800 * r, q: 1, dur: 0.14, gain: 0.4, attack: 0.04 });
+    for (let i = 0; i < 3; i++) tone(c, d, t + 0.1 + i * 0.05, { type: 'square', from: (1100 + i * 120) * r, to: 800 * r, dur: 0.04, gain: 0.1 });
+  },
+  'splat': (c, d, t, r) => {
+    noiseBurst(c, d, t, { type: 'bandpass', freq: 700 * r, q: 0.8, dur: 0.1, gain: 0.5, attack: 0.002 });
+    tone(c, d, t, { type: 'sine', from: 300 * r, to: 100 * r, dur: 0.08, gain: 0.3 });
+  },
+  'hiss': (c, d, t, r) => {
+    noiseBurst(c, d, t, { type: 'highpass', freq: 4500 * r, q: 0.5, dur: 0.35, gain: 0.5, attack: 0.04 });
+    noiseBurst(c, d, t, { type: 'bandpass', freq: 6500 * r, q: 2, dur: 0.3, gain: 0.25, attack: 0.05 });
+  },
+  'poof': (c, d, t, r) => {
+    noiseBurst(c, d, t, { type: 'lowpass', freq: 1200 * r, dur: 0.22, gain: 0.5, attack: 0.005 });
+    tone(c, d, t, { type: 'sine', from: 500 * r, to: 140 * r, dur: 0.2, gain: 0.35 });
+  },
+  'bark': (c, d, t, r) => {
+    for (let i = 0; i < 2; i++) {
+      const s = t + i * 0.16;
+      tone(c, d, s, { type: 'sawtooth', from: 520 * r, to: 300 * r, dur: 0.1, gain: 0.28 });
+      noiseBurst(c, d, s, { type: 'bandpass', freq: 1200, q: 1.5, dur: 0.06, gain: 0.25, attack: 0.002 });
+    }
+  },
 };
 
 const MUTE_KEY = 'pamelot.muted';
@@ -81,9 +136,14 @@ function unlock() {
 if (typeof window !== 'undefined')
   for (const ev of ['keydown', 'pointerdown', 'touchstart']) window.addEventListener(ev, unlock, { capture: true });
 
+const lastPlayed: Record<string, number> = {};
+const MIN_GAP_MS = 45; // per-effect rate limit so nothing retriggers into a buzz
 export function playSfx(name: string, opts: SfxOpts = {}) {
   const fx = EFFECTS[name];
   if (!fx || !ctx || !master || ctx.state !== 'running' || document.hidden) return;
+  const now = performance.now();
+  if (now - (lastPlayed[name] ?? -1e9) < MIN_GAP_MS) return;
+  lastPlayed[name] = now;
   if (localStorage.getItem(MUTE_KEY) === '1') return;
   const g = ctx.createGain(); g.gain.value = opts.volume ?? 1; g.connect(master);
   const v = opts.pitchVar ?? 0.1;

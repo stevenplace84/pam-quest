@@ -1,4 +1,5 @@
 import { interiorSurface } from '../audio/surfaces';
+import { playSfx } from '../audio/sfx';
 import Phaser from 'phaser';
 import { Controls } from '../input';
 import { Player, Facing } from '../Player';
@@ -113,6 +114,7 @@ export class InteriorScene extends Phaser.Scene {
 
   private leave(doorId?: string) {
     this.leaving = true;
+    playSfx('door');
     const cam = this.cameras.main;
     cam.fadeOut(200, 0, 0, 0);
     cam.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
