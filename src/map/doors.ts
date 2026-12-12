@@ -10,13 +10,14 @@ export interface Door {
   to: string;
   x: number; y: number; w: number; h: number;
   exit: { x: number; y: number };
+  spawn?: { x: number; y: number }; // interior tile to appear on (default: interior spawn)
 }
 
 export const DOORS: Door[] = [
   // Garage rolling door: the dark opening row on the patio side.
   { id: 'garage', to: 'garage', x: 20, y: 13, w: 6, h: 1, exit: { x: 22, y: 14 } },
   // Test door on the stone patio.
-  ...HOUSE_DOORS, // zero-size exit spawns for the house interior (map/house.ts)
+  ...HOUSE_DOORS, // house doors (map/house.ts)
   { id: 'test', to: 'test-room', x: 19, y: 18, w: 1, h: 1, exit: { x: 19, y: 19 } },
 ];
 
