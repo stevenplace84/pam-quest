@@ -74,7 +74,6 @@ export class InteriorScene extends Phaser.Scene {
       g.fillRect(tx * TILE, ty * TILE, TILE, TILE);
     }));
 
-    d.paint?.(this);
     const debugBlocks = new URLSearchParams(location.search).has('blocklabels');
     for (const b of d.blocks ?? []) {
       if (b.painted && !debugBlocks) continue;

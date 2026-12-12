@@ -142,6 +142,8 @@ export function paintKitchen(scene: Phaser.Scene, rows: string[], ox: number, oy
     c.fillStyle = '#8a5a36'; c.beginPath(); c.arc(cx - 1, cy - 1, 1.8, 0, 7); c.fill();
   }
   outline(8, 0, 4, 2);
+  rect(8 * T, 0, 4 * T, 1, GRAN); speckle(8 * T, 0, 4 * T, 1); // open seam: the island continues north into the dining room (art/dining.ts)
+  rect(8 * T, 0, 1, 1, 'rgba(30,20,10,0.55)'); rect(12 * T - 1, 0, 1, 1, 'rgba(30,20,10,0.55)');
 
   // Granite pedestal counter under the Erté statue (x12, y0-1), 1x2.
   rect(12 * T, 0, T, 2 * T, GRAN); speckle(12 * T, 0, T, 2 * T); rect(12 * T, 2 * T - 6, T, 6, CAB); rect(12 * T, 2 * T - 6, T, 1, GRAN_D); outline(12, 0, 1, 2);
