@@ -8,10 +8,13 @@ import { TILE, SCREEN_COLS, SCREEN_ROWS, SCREEN_WIDTH, SCREEN_HEIGHT, HUD_WIDTH,
 import { setArea } from '../audio/music';
 import { areaForInterior } from '../audio/songs';
 import { Joe } from '../npc/Joe';
+import { ErteStatue } from '../props/ErteStatue';
+import { ERTE_SPOT } from '../map/house';
 import { DialogBox } from '../ui/DialogBox';
 import { PauseMenu } from '../ui/PauseMenu';
 import { Interactables } from '../interact';
 import { rectHitsBlock } from '../map/blocks';
+import { Watering, addPlant } from '../props/Plant';
 import { INTERIORS, INTERIOR_LEGEND, Interior } from '../map/interiors';
 
 const SCREEN_W = SCREEN_COLS * TILE;
@@ -42,6 +45,7 @@ export class InteriorScene extends Phaser.Scene {
   private pauseMenu!: PauseMenu;
   private interactables = new Interactables();
   private interactWasDown = false;
+  private watering!: Watering;
   private attackWasDown = false;
   private spawnOverride?: { x: number; y: number };
   private label!: Phaser.GameObjects.Text;
@@ -54,6 +58,7 @@ export class InteriorScene extends Phaser.Scene {
       for (let tx = x0; tx <= x1; tx++) {
         const c = this.def.rows[ty]?.[tx];
         if (c === undefined || INTERIOR_LEGEND[c]?.solid !== false) return true;
+        if (this.def.plants?.some(p => p.x === tx && p.y === ty)) return true;
       }
     return false;
   };
@@ -69,8 +74,10 @@ export class InteriorScene extends Phaser.Scene {
       g.fillRect(tx * TILE, ty * TILE, TILE, TILE);
     }));
 
+    d.paint?.(this);
+    const debugBlocks = new URLSearchParams(location.search).has('blocklabels');
     for (const b of d.blocks ?? []) {
-      if (b.hidden) continue;
+      if (b.painted && !debugBlocks) continue;
       g.fillStyle(Phaser.Display.Color.HexStringToColor(b.color).color, 1).fillRect(b.x * TILE, b.y * TILE, b.w * TILE, b.h * TILE);
       g.lineStyle(1, 0x000000, 0.5).strokeRect(b.x * TILE + 0.5, b.y * TILE + 0.5, b.w * TILE - 1, b.h * TILE - 1);
       if (b.label) this.add.text(b.x * TILE + 1, b.y * TILE + 1, b.label, { fontFamily: FONT, fontSize: '5px', color: '#fff', wordWrap: { width: b.w * TILE - 2 } }).setDepth(2);
@@ -96,7 +103,10 @@ export class InteriorScene extends Phaser.Scene {
     this.pauseMenu = new PauseMenu(this);
     this.interactables = new Interactables();
     this.spawnJoe();
+    if (d.id === 'house') this.interactables.add(new ErteStatue(this, ERTE_SPOT.tx, ERTE_SPOT.ty, t => this.dialog.open(t)));
     d.setup?.(this, { interactables: this.interactables, dialog: this.dialog });
+    this.watering = new Watering(this, this.pam);
+    for (const p of d.plants ?? []) addPlant(this, this.interactables, this.watering, p.x * TILE + 8, p.y * TILE + 8, true);
     this.cameras.main.fadeIn(200);
   }
 
@@ -134,6 +144,7 @@ export class InteriorScene extends Phaser.Scene {
     if (this.pauseMenu.isOpen) return;
     if (this.scrolling || this.leaving) return;
     const dt = Math.min(delta, 50);
+    if (this.watering.busy) { this.watering.update(dt); this.interactWasDown = !!this.pam.controls.read().interact; return; }
     const input = this.pam.controls.read();
     const pressed = !!input.interact && !this.interactWasDown;
     const spoonPressed = input.attack && !this.attackWasDown;

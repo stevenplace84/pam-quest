@@ -4,7 +4,7 @@ import type { Block } from '../map/blocks';
 import type { Interior } from '../map/interiors';
 
 const TILE = 16, OX = 32, OY = 0; // screen origin in tiles
-const lb = (x: number, y: number, w: number, h: number): Block => ({ x: OX + x, y: OY + y, w, h, color: '#000', hidden: true });
+const lb = (x: number, y: number, w: number, h: number): Block => ({ x: OX + x, y: OY + y, w, h, color: '#000', painted: true });
 export const LIVING_TOP_BLOCKS: Block[] = [
   lb(6, 1, 4, 1),   // brick hearth
   lb(5, 1, 1, 1),   // mantel clock on the floor beside the hearth

@@ -17,7 +17,9 @@ export interface Interior {
   spawn: { x: number; y: number }; // tile Pam appears on when entering
   colorAt?: (tx: number, ty: number) => string | undefined; // optional per-tile floor tint
   nameAt?: (tx: number, ty: number) => string | undefined;  // optional HUD label by tile
+  paint?: (scene: Phaser.Scene) => void; // optional: paint room art (called once in InteriorScene.create)
   blocks?: Block[];  // solid furniture rects (tinted + labelled placeholders), see map/blocks.ts
+  plants?: { x: number; y: number }[]; // potted plants (tile coords): solid, Pam can water them with E
   barriers?: { id: string; char: string; tiles: { x: number; y: number }[] }[]; // toggleable walls, see map/Barrier.ts
   setup?: (scene: Phaser.Scene, api: { interactables: { add(i: any): any }; dialog: { open(t: string, top?: boolean): void } }) => void; // optional: paint art + register interactions
   exitAt?: (tx: number, ty: number) => string | undefined;  // optional: which door id an 'E' tile returns to
