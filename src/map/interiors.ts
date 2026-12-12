@@ -1,5 +1,6 @@
 import { SCREEN_COLS, SCREEN_ROWS } from '../config';
 import { HOUSE } from './house';
+import type { Block } from './blocks';
 
 // Interior maps. One char per tile; a screen is 16x11 tiles like the overworld, an interior may be
 // N screens wide/tall (the camera flips between screens, see scenes/InteriorScene.ts).
@@ -16,6 +17,7 @@ export interface Interior {
   spawn: { x: number; y: number }; // tile Pam appears on when entering
   colorAt?: (tx: number, ty: number) => string | undefined; // optional per-tile floor tint
   nameAt?: (tx: number, ty: number) => string | undefined;  // optional HUD label by tile
+  blocks?: Block[];  // solid furniture rects (tinted + labelled placeholders), see map/blocks.ts
   barriers?: { id: string; char: string; tiles: { x: number; y: number }[] }[]; // toggleable walls, see map/Barrier.ts
   exitAt?: (tx: number, ty: number) => string | undefined;  // optional: which door id an 'E' tile returns to
 }

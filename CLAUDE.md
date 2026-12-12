@@ -28,6 +28,8 @@ Read this file, then only the files for your task. Don't re-read the whole repo.
 
 - Hot tub art (not wired yet): `src/art/hotTub.ts` `makeHotTubTextures(scene)` from `tools/gen_hottub.py`; keys `hottub-cover-0..3` (closed, folding, folded, closing), `hottub-water-0..2` (bubbles), `hottub-snorkel-0..2` (16x18 head). Painted tub = tiles x27-29,y29-31 (px 432,464, 48x48); cover/water are 44x28 at (434,466); `HOT_TUB` const has the rect.
 
+- Interior furniture: `src/map/blocks.ts` `Block` (tile rect + tint + label, solid) via `Interior.blocks`; InteriorScene draws/collides them. House kitchen (screen (1,1)) is blocked out in `house.ts` (sink L west/south, pantry, microwave, stove, coffee, fridge NE, island with Erte on top); laundry door is upper-left, living entrance east rows 4-5; `ERTE_SPOT` ({tx,ty,facing:'west'}) exported from `house.ts`. Interior doorways are 2-3 tiles wide. Layout only, no art yet.
+
 ## Grid and screen
 - Tile 16px. One Zelda screen = 16x11 tiles (256x176). Map is 64x44 tiles = 4x4 screens. Screen lines must align with environment lines.
 - Map chars: `rows` of one char per tile; `legend` gives name, color (sampled from Steve's photos), `solid`.
