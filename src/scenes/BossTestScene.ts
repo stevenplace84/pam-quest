@@ -1,12 +1,18 @@
 import Phaser from 'phaser';
 import { Controls } from '../input';
 import { Player } from '../Player';
-import { TILE, SCREEN_COLS, SCREEN_ROWS, SCREEN_WIDTH, HUD_HEIGHT, FONT } from '../config';
+import { TILE, SCREEN_COLS, SCREEN_ROWS, FONT } from '../config';
 import { PAM_FRAMES, SPOON_UP, makePixelTexture, rotateArt } from '../art/pam';
 import { ERTE_ART, ERTE_PALETTE } from '../art/erte';
 
 // Boss test room: a bare room for trying out the Erte statue fight. Not the real living
 // room; the house dungeon will reuse the boss logic once it exists.
+
+// Screen layout, kept local so this page builds whatever the main game's layout is:
+// 320x180 (16:9) with a 64px HUD column on the left, matching the title screen PR.
+export const BOSS_SCREEN = { width: 320, height: 180 };
+const HUD_W = 64;
+const PLAY_X = HUD_W, PLAY_Y = 2;
 
 const ROOM_W = SCREEN_COLS * TILE; // 256
 const ROOM_H = SCREEN_ROWS * TILE; // 176
@@ -77,7 +83,7 @@ export class BossTestScene extends Phaser.Scene {
     });
 
     this.makeTextures();
-    this.cameras.main.setScroll(0, -HUD_HEIGHT);
+    this.cameras.main.setScroll(-PLAY_X, -PLAY_Y);
     this.add.image(0, 0, 'room').setOrigin(0);
 
     this.boss = this.add.image(this.bx, this.by, 'erte-full-0').setOrigin(0).setDepth(5);
@@ -146,17 +152,18 @@ export class BossTestScene extends Phaser.Scene {
       (o as unknown as Phaser.GameObjects.Components.Depth).setDepth(100);
       return o;
     };
-    fix(this.add.rectangle(0, 0, SCREEN_WIDTH, HUD_HEIGHT, 0x000000).setOrigin(0));
+    fix(this.add.rectangle(0, 0, HUD_W, BOSS_SCREEN.height, 0x000000).setOrigin(0));
     const text = (x: number, y: number, s: string, color = '#fcfcfc') =>
       fix(this.add.text(x, y, s, { fontFamily: FONT, fontSize: '8px', color }));
-    text(12, 10, 'PAMELOT');
-    text(12, 24, 'BOSS TEST ROOM', '#bcbcbc');
-    text(196, 10, '-LIFE-', '#d82800');
-    for (let i = 0; i < 3; i++) this.hearts.push(fix(this.add.image(204 + i * 9, 22, 'heart').setOrigin(0)));
-    text(12, 44, 'ERTE', '#e8c46a');
-    fix(this.add.rectangle(52, 44, 82, 8, 0x3a1010).setOrigin(0));
-    this.bossBar = fix(this.add.rectangle(53, 45, 80, 6, 0xd8423a).setOrigin(0));
-    text(150, 44, 'SPACE/J/B=SPOON', '#7c7c7c').setFontSize(6);
+    text(4, 8, 'PAMELOT').setFontSize(7);
+    text(4, 20, 'BOSS TEST', '#bcbcbc').setFontSize(6);
+    text(8, 44, '-LIFE-', '#d82800');
+    for (let i = 0; i < 3; i++) this.hearts.push(fix(this.add.image(18 + i * 9, 56, 'heart').setOrigin(0)));
+    text(4, 84, 'ERTE', '#e8c46a');
+    fix(this.add.rectangle(4, 96, 56, 8, 0x3a1010).setOrigin(0));
+    this.bossBar = fix(this.add.rectangle(5, 97, 54, 6, 0xd8423a).setOrigin(0));
+    text(4, 150, 'SPOON:', '#7c7c7c').setFontSize(6);
+    text(4, 160, 'SPACE/J/B', '#7c7c7c').setFontSize(6);
   }
 
   private updateHud() {
@@ -164,7 +171,7 @@ export class BossTestScene extends Phaser.Scene {
       const v = this.pamHp - i * 2;
       h.setTexture(v >= 2 ? 'heart' : v === 1 ? 'heart-half' : 'heart-empty');
     });
-    this.bossBar.width = 80 * Math.max(0, this.bossHp) / BOSS_MAX_HP;
+    this.bossBar.width = 54 * Math.max(0, this.bossHp) / BOSS_MAX_HP;
   }
 
   // ---------------------------------------------------------------- dialog box
