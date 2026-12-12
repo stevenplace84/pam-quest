@@ -38,7 +38,7 @@ export class Murray {
     const t = nearestOpenTile(HOME.x, HOME.y);
     this.x = t.x * TILE;
     this.y = t.y * TILE;
-    this.sprite = scene.add.image(0, 0, 'murray-down-0').setOrigin(0).setDepth(10);
+    this.sprite = scene.add.image(0, 0, 'murray-down-idle').setOrigin(0).setDepth(10);
     this.draw();
   }
 
@@ -99,7 +99,7 @@ export class Murray {
 
   draw() {
     const moving = this.walkMs > 0;
-    const frame = moving ? Math.floor(this.walkTime / 130) % 2 : 0;
+    const frame = moving ? Math.floor(this.walkTime / 110) % 4 : 'idle';
     const side = this.facing === 'left' || this.facing === 'right';
     this.sprite
       .setTexture(`murray-${side ? 'side' : this.facing}-${frame}`)
