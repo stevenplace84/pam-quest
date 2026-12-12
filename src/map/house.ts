@@ -6,6 +6,8 @@ import type { Door } from './doors';
 import { LIVING_TOP_BLOCKS, setupLivingTop } from '../art/livingTop';
 import { LIVING_BOTTOM_BLOCKS, decorateLivingBottom } from '../art/livingBottom';
 import { paintWallClock, type ClockStyle } from '../art/wallClocks';
+import { ANTIQUE_CLOCKS, ANTIQUE_BLOCKS, setupAntiqueClocks } from '../art/antiqueClocks';
+import { playSfx } from '../audio/sfx';
 import { DINING_BLOCKS, DINING_CLOCK_LINES, CLOCK_TILE, paintDining } from '../art/dining';
 
 // Pam's house interior (skeleton, generic rooms; Steve's layout). Screens 16x11 on a 3x4 grid:
@@ -100,7 +102,7 @@ export const HOUSE: Interior = {
   rows: grid.map(r => r.join('')),
   // Striped kitchen rug (local x1-3, y5-8) sounds like carpet.
   surfaceAt: (tx, ty) => (tx >= KX + 1 && tx <= KX + 3 && ty >= KY + 5 && ty <= KY + 8 ? 'carpet' : undefined),
-  blocks: [...KITCHEN_BLOCKS, ...DINING_BLOCKS, ...LIVING_TOP_BLOCKS, ...LIVING_BOTTOM_BLOCKS],
+  blocks: [...KITCHEN_BLOCKS, ...DINING_BLOCKS, ...LIVING_TOP_BLOCKS, ...LIVING_BOTTOM_BLOCKS, ...ANTIQUE_BLOCKS],
   // One hook for all room art + interactions (paint, E-talk spots).
   setup: (scene, api) => {
     paintKitchen(scene, grid.map(r => r.join('')), KX, KY);
@@ -113,6 +115,15 @@ export const HOUSE: Interior = {
       api.interactables.add({
         center: () => ({ x: (c.tx + 0.5) * 16, y: (c.ty + 0.5) * 16 }), reach: 30,
         onInteract: () => api.dialog.open(c.lines[k++ % c.lines.length]),
+      });
+    }
+    setupAntiqueClocks(scene, () => (scene as any).pam?.feet);
+    for (const a of ANTIQUE_CLOCKS) {
+      if (!a.lines) continue;
+      let j = 0;
+      api.interactables.add({
+        center: () => ({ x: (a.tx + 0.5) * 16, y: (a.ty + (a.kind === 'grandfather' ? 1 : 0.5)) * 16 }), reach: 30,
+        onInteract: () => { if (a.kind === 'cuckoo') playSfx('cuckoo', { volume: 0.8 }); api.dialog.open(a.lines![j++ % a.lines!.length]); },
       });
     }
     const clock = { x: CLOCK_TILE.x, y: CLOCK_TILE.y, h: 3 };
