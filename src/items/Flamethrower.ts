@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { InputState } from '../input';
 import { Player, Facing } from '../Player';
-import { TILE, SCREEN_COLS, SCREEN_ROWS, PLAY_X, PLAY_Y, FONT } from '../config';
+import { TILE, SCREEN_COLS, SCREEN_ROWS, SCREEN_WIDTH, SCREEN_HEIGHT, FONT } from '../config';
 import { makeFlameArt } from '../art/flamethrower';
 
 // Hidden bonus weapon: Joe's flamethrower backpack, Pam's B item.
@@ -24,6 +24,15 @@ const REFILL_PER_S = 14;   // ~7 s to refill from empty
 const REFILL_DELAY_MS = 700;
 const RESTART_AT = 30;     // after running dry, fuel needed before it lights again
 const REACH = 44;          // px of the flame stream, for hit tests
+
+// Works with either screen layout: HUD strip on top (256x240) or HUD column on the left (16:9).
+const PLAY_W = SCREEN_COLS * TILE, PLAY_H = SCREEN_ROWS * TILE;
+const SIDE_HUD = SCREEN_WIDTH > PLAY_W;
+const PLAY_X = SIDE_HUD ? SCREEN_WIDTH - PLAY_W : 0;
+const PLAY_Y = SIDE_HUD ? Math.floor((SCREEN_HEIGHT - PLAY_H) / 2) : SCREEN_HEIGHT - PLAY_H;
+// Under the hearts. The top strip is tight, so there the gauge is shorter and unlabeled.
+const HUD_SPOT = SIDE_HUD ? { x: 0, y: 120 } : { x: 204, y: 33 };
+const BAR_W = SIDE_HUD ? 31 : 22;
 
 const DIRS: Record<Facing, [number, number]> = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 const NO_INPUT: InputState = { up: false, down: false, left: false, right: false, attack: false, item: false };
@@ -64,10 +73,10 @@ export class Flamethrower {
     const box = scene.add.rectangle(4, 0, 20, 20).setOrigin(0).setStrokeStyle(1, 0x4c8cf0);
     const b = scene.add.text(1, -1, 'B', { fontFamily: FONT, fontSize: '8px', color: '#4c8cf0' });
     const icon = scene.add.image(6, 2, 'flamer-item').setOrigin(0);
-    const label = scene.add.text(27, 1, 'FUEL', { fontFamily: FONT, fontSize: '8px', color: '#bcbcbc' });
-    const frame = scene.add.rectangle(27, 12, 33, 6, 0x202020).setOrigin(0).setStrokeStyle(1, 0x7c7c7c);
-    this.fuelFill = scene.add.rectangle(28, 13, 31, 4, 0xff9a1a).setOrigin(0);
-    this.hud = scene.add.container(0, 120, [box, b, icon, label, frame, this.fuelFill])
+    const label = scene.add.text(27, 1, 'FUEL', { fontFamily: FONT, fontSize: '8px', color: '#bcbcbc' }).setVisible(SIDE_HUD);
+    const frame = scene.add.rectangle(27, 12, BAR_W + 2, 6, 0x202020).setOrigin(0).setStrokeStyle(1, 0x7c7c7c);
+    this.fuelFill = scene.add.rectangle(28, 13, BAR_W, 4, 0xff9a1a).setOrigin(0);
+    this.hud = scene.add.container(HUD_SPOT.x, HUD_SPOT.y, [box, b, icon, label, frame, this.fuelFill])
       .setScrollFactor(0).setDepth(100).setVisible(false);
 
     if (new URLSearchParams(location.search).has('flamer')) this.give(); // test shortcut: ?flamer
@@ -317,6 +326,6 @@ export class Flamethrower {
     const k = this.fuel / FUEL_MAX;
     const blink = this.dry && Math.floor(this.scene.time.now / 200) % 2 === 0;
     const color = this.dry ? 0x7c7c7c : k > 0.5 ? 0xff9a1a : k > 0.25 ? 0xf06414 : 0xd8301c;
-    this.fuelFill.setSize(Math.max(0, Math.round(31 * k)), 4).setFillStyle(color).setVisible(!blink);
+    this.fuelFill.setSize(Math.max(0, Math.round(BAR_W * k)), 4).setFillStyle(color).setVisible(!blink);
   }
 }
