@@ -104,7 +104,7 @@
   "h": {
    "name": "street",
    "color": "#5A5A5A",
-   "solid": true
+   "solid": false
   },
   "j": {
    "name": "fire-pit table",
@@ -154,7 +154,7 @@
   "u": {
    "name": "street lane mark",
    "color": "#E8E4D8",
-   "solid": true
+   "solid": false
   },
   "w": {
    "name": "wooden gate",
@@ -173,7 +173,7 @@
   }
  },
  "rows": [
-  "ttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttthhh",
+  "tttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttFFF",
   "tFggGggggttGgGggggggttgGggggGgggggggttggggggggttgGggGggGggggghuh",
   "tFggttgggTtggGggggggTtgGgggggggttgggTtggggggggTtggggttggGgggghhh",
   "tFggTtgGgggGggttggGggggggttggggTtggggggggttgGggggggGTtgGggGgghhh",
@@ -216,6 +216,6 @@
   "tFgggggggttgggggggggTtgggGGgggggttggggggggGgggggggggGggggGgGghuh",
   "tFgggggggTtGggggggggggggggggggggTtggggggggggggttggGGGgggGgttghhh",
   "tFgGGggggggggggggGgggggggGggggggggggggggggggggTtggGgggggggTtGhhh",
-  "tggggggggggggggggggGgggGggggggGgggggggggggggggggggggggggggggghuh"
+  "tFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFhuh"
  ]
 }
