@@ -11,7 +11,9 @@ const W = SCREEN_COLS * TILE, H = SCREEN_ROWS * TILE;
 
 const fb = (lx: number, ly: number, w: number, h: number, color: string): Block => ({ x: SX + lx, y: SY + ly, w, h, color });
 export const LIVING_BOTTOM_BLOCKS: Block[] = [
-  // Rows ly8-9 stay clear: future foyer with a door to the front porch (south wall).
+  // Rows ly8-9 are the foyer: tile floor lx9-14, front door in the east wall (lx15), console + coat rack on the south wall.
+  fb(11, 9, 2, 1, '#3a2a1e'),  // foyer console table
+  fb(9, 9, 1, 1, '#2a1d14'),   // coat rack
   fb(1, 7, 2, 1, '#3a2a1e'),   // record player console
   fb(4, 7, 1, 1, '#efece4'),   // white-topped side table (tissue box, mug)
   fb(5, 6, 6, 2, '#ece1c3'),   // large white Italian leather sofa (4-seater)
@@ -84,6 +86,27 @@ export function decorateLivingBottom(scene: Phaser.Scene, interactables: Interac
   const ox = 4 * TILE, oy = 4 * TILE;
   R(ox + 1, oy + 2, 14, 13, SHADE); R(ox + 2, oy + 2, 12, 11, BODY); R(ox + 3, oy + 3, 10, 1, '#fff9e6');
 
+  // Foyer (lx9-14, ly8-9): cream/gray tile checker, coir mat, purple front door in the east wall.
+  const fx = 9 * TILE, fy = 8 * TILE;
+  for (let yy = 0; yy < 2 * TILE; yy += 8) for (let xx = 0; xx < 6 * TILE; xx += 8) R(fx + xx, fy + yy, 8, 8, ((xx + yy) / 8) % 2 ? '#c9c4b6' : '#e6e1d2');
+  R(fx, fy, 6 * TILE, 1, '#9a9382'); R(fx, fy, 1, 2 * TILE, '#9a9382');
+  const mx = 13 * TILE + 3, my = fy + 4; R(mx, my, 24, 24, '#4a3a26');
+  for (let yy = 0; yy < 24; yy += 2) R(mx, my + yy, 24, 1, '#5e4a31'); R(mx, my, 24, 1, '#2f2417'); R(mx, my + 23, 24, 1, '#2f2417');
+  const dx = 15 * TILE, dy = 8 * TILE;                      // front door (top-down in the wall column)
+  R(dx, dy, TILE, 2 * TILE, '#efe6cc'); R(dx, dy, TILE, 1, '#b8ad8c'); R(dx, dy + 2 * TILE - 1, TILE, 1, '#b8ad8c');
+  R(dx + 3, dy + 2, 11, 2 * TILE - 4, '#4b1f6e'); R(dx + 3, dy + 2, 2, 2 * TILE - 4, '#6a3a92'); R(dx + 12, dy + 2, 2, 2 * TILE - 4, '#2f1146');
+  R(dx + 6, dy + 8, 5, 16, '#cfe0e8'); R(dx + 6, dy + 8, 5, 2, '#fff'); R(dx + 8, dy + 8, 1, 16, '#6a3a92');   // window
+  R(dx + 5, dy + 15, 2, 2, '#c9a24a');                                                                      // brass knob
+  // Console table (lx11-12, ly9): dark wood, brass key bowl, keys, little lamp.
+  const cox = 11 * TILE, coy = 9 * TILE;
+  R(cox, coy, 2 * TILE, TILE, '#3a2a1e'); R(cox, coy, 2 * TILE, 2, '#5a4130'); R(cox, coy + 14, 2 * TILE, 2, '#241810');
+  R(cox + 4, coy + 5, 9, 6, '#b8923a'); R(cox + 5, coy + 5, 7, 2, '#e0c060'); R(cox + 6, coy + 7, 2, 1, '#cfcfcf'); R(cox + 9, coy + 7, 2, 1, '#cfcfcf');
+  R(cox + 20, coy + 7, 6, 5, '#efe3bd'); R(cox + 21, coy + 3, 4, 4, '#3a2a1e');
+  // Coat rack (lx9, ly9) from above: pole, hooks, a coat and a sun hat.
+  const crx = 9 * TILE, cry = 9 * TILE;
+  R(crx + 6, cry + 6, 4, 4, '#1a120b'); R(crx + 7, cry + 7, 2, 2, '#4a3220'); R(crx + 3, cry + 7, 3, 2, '#1a120b'); R(crx + 10, cry + 7, 3, 2, '#1a120b');
+  R(crx + 1, cry + 2, 6, 8, '#5a6a7a'); R(crx + 11, cry + 3, 4, 6, '#a8603a'); R(crx + 2, cry + 3, 4, 2, '#7c8c9c');
+
   // Coffee table (mid-century wood) lx6-8, ly3-4: vase of orange/yellow/purple flowers + a stack of books.
   const kx = 6 * TILE, ky = 3 * TILE;
   R(kx + 1, ky + 3, 3 * TILE - 2, 2 * TILE - 6, '#7a4f2e'); R(kx + 2, ky + 4, 3 * TILE - 4, 2 * TILE - 8, '#8c5d38');
@@ -109,5 +132,7 @@ export function decorateLivingBottom(scene: Phaser.Scene, interactables: Interac
   add(8, 7, 36, rot(['A big white Italian leather sofa. The remote is perched on the arm.', 'Pam is on a quest. No naps. Maybe one tiny nap.']));
   add(3, 4, 26, rot(['A matching leather chair. Joe claims it is his.', 'The ottoman is the perfect footrest. Quest paused. Briefly.']));
   add(7.5, 3.5, 30, rot(['Orange, yellow and purple flowers. They smell lovely.', 'A little stack of books sits by the vase. Cozy reading.']));
+  add(12, 9, 28, rot(['A little brass bowl for keys. Pam\'s keys are, of course, missing.', 'Mail, a mint, and one lonely car key. Quest supplies!']));
+  add(9, 9, 22, () => say('The coat rack wears a jacket and a hat. Looks like a tiny, very still Joe.'));
   const rp = px(2, 7.5); interactables.add({ center: () => ({ x: rp.x - 8, y: rp.y }), reach: 30, onInteract: () => say('The record player is silent for now.') });
 }
