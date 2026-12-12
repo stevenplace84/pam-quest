@@ -5,6 +5,8 @@ import { TILE, SCREEN_COLS, SCREEN_ROWS, SCREEN_WIDTH, SCREEN_HEIGHT, HUD_WIDTH,
 import { rows, legend, tileChars, WIDTH, HEIGHT, START, SCREENS_ACROSS, SCREENS_DOWN, nearestOpenTile } from '../map/overworld';
 import { makeTileset } from '../art/tiles';
 import { PAM_FRAMES, SPOON_UP, makePixelTexture, rotateArt } from '../art/pam';
+import { EnemyManager } from '../enemies/EnemyManager';
+import { Hearts } from '../ui/Hearts';
 
 const SCREEN_W = SCREEN_COLS * TILE; // 256
 const SCREEN_H = SCREEN_ROWS * TILE; // 176
@@ -29,6 +31,9 @@ export class OverworldScene extends Phaser.Scene {
   private status!: Phaser.GameObjects.Text;
   private miniDot!: Phaser.GameObjects.Rectangle;
   private miniFrame!: Phaser.GameObjects.Rectangle;
+  private enemies!: EnemyManager;
+  private hearts!: Hearts;
+  private fainting = false;
 
   constructor() { super('overworld'); }
 
@@ -45,10 +50,13 @@ export class OverworldScene extends Phaser.Scene {
     const pam = new Player(this, new Controls(this), start.x, start.y);
     this.players.push(pam);
 
+    this.enemies = new EnemyManager(this);
+
     this.makeHud();
     this.screen = this.screenAt(pam.feet.x, pam.feet.y);
     this.cameras.main.setScroll(...this.cameraScrollFor(this.screen.x, this.screen.y));
     this.updateMinimap();
+    this.enemies.enterScreen(this.screen.x, this.screen.y, pam);
   }
 
   private makeTextures() {
@@ -88,7 +96,7 @@ export class OverworldScene extends Phaser.Scene {
     text(4, 6, 'PAMELOT');
     text(0, 70, 'BACKYARD', '#bcbcbc');
     text(8, 92, '-LIFE-', '#d82800');
-    for (let i = 0; i < 3; i++) hud(this.add.image(19 + i * 9, 104, 'heart').setOrigin(0));
+    this.hearts = new Hearts(this, 19, 104, this.players[0].maxHp);
     this.status = text(4, 166, '', '#7c7c7c');
   }
 
@@ -114,9 +122,12 @@ export class OverworldScene extends Phaser.Scene {
     const dt = Math.min(delta, 50);
     const pam = this.players[0];
     this.status.setText(pam.controls.pad ? 'PAD' : 'KEYS');
-    if (this.scrolling) return;
+    if (this.scrolling || this.fainting) return;
 
     pam.update(dt);
+    this.enemies.update(dt, pam);
+    this.hearts.update(pam.hp);
+    if (pam.hp <= 0) { this.faint(); return; }
     this.updateMinimap();
 
     const next = this.screenAt(pam.feet.x, pam.feet.y);
@@ -127,6 +138,7 @@ export class OverworldScene extends Phaser.Scene {
   private flipTo(next: { x: number; y: number }, facing: Facing) {
     this.scrolling = true;
     this.screen = next;
+    this.enemies.clear();
     const [toX, toY] = this.cameraScrollFor(next.x, next.y);
     const cam = this.cameras.main;
     const horizontal = facing === 'left' || facing === 'right';
@@ -144,7 +156,31 @@ export class OverworldScene extends Phaser.Scene {
     });
     this.tweens.add({
       targets: cam, scrollX: toX, scrollY: toY, duration,
-      onComplete: () => { this.scrolling = false; this.updateMinimap(); },
+      onComplete: () => {
+        this.scrolling = false;
+        this.updateMinimap();
+        this.enemies.enterScreen(next.x, next.y, this.players[0]);
+      },
+    });
+  }
+
+  /** Out of hearts: fade out, then Pam wakes up by the mailbox with full health. */
+  private faint() {
+    this.fainting = true;
+    this.enemies.clear();
+    const cam = this.cameras.main;
+    cam.fadeOut(700, 0, 0, 0);
+    cam.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
+      const pam = this.players[0];
+      const start = nearestOpenTile(START.x, START.y);
+      pam.respawn(start.x, start.y);
+      this.hearts.update(pam.hp);
+      this.screen = this.screenAt(pam.feet.x, pam.feet.y);
+      cam.setScroll(...this.cameraScrollFor(this.screen.x, this.screen.y));
+      this.updateMinimap();
+      this.enemies.enterScreen(this.screen.x, this.screen.y, pam);
+      cam.fadeIn(500);
+      this.fainting = false;
     });
   }
 }
