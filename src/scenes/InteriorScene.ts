@@ -20,13 +20,16 @@ export class InteriorScene extends Phaser.Scene {
 
   constructor() { super('interior'); }
 
-  init(data: { interior: string; doorId: string; hp: number }) {
+  init(data: { interior: string; doorId: string; hp: number; spawn?: { x: number; y: number } }) {
+    this.spawnOverride = data.spawn;
     this.def = INTERIORS[data.interior];
     this.doorId = data.doorId;
     this.hp = data.hp;
     this.scrolling = false; this.leaving = false;
   }
   private hp = 6;
+  private spawnOverride?: { x: number; y: number };
+  private label!: Phaser.GameObjects.Text;
 
   private solid = (x: number, y: number, w: number, h: number) => {
     const x0 = Math.floor(x / TILE), x1 = Math.floor((x + w - 1) / TILE);
@@ -43,11 +46,12 @@ export class InteriorScene extends Phaser.Scene {
     const d = this.def;
     const g = this.add.graphics();
     d.rows.forEach((row, ty) => [...row].forEach((c, tx) => {
-      g.fillStyle(Phaser.Display.Color.HexStringToColor(c === '.' && d.floor ? d.floor : INTERIOR_LEGEND[c].color).color, 1);
+      const col = c === '.' ? (d.colorAt?.(tx, ty) ?? d.floor) : undefined;
+      g.fillStyle(Phaser.Display.Color.HexStringToColor(col ?? INTERIOR_LEGEND[c].color).color, 1);
       g.fillRect(tx * TILE, ty * TILE, TILE, TILE);
     }));
 
-    this.pam = new Player(this, new Controls(this), d.spawn.x, d.spawn.y, 'pam', this.solid);
+    this.pam = new Player(this, new Controls(this), (this.spawnOverride ?? d.spawn).x, (this.spawnOverride ?? d.spawn).y, 'pam', this.solid);
     this.pam.hp = this.hp;
     this.screen = this.screenAt();
     this.cameras.main.setScroll(this.screen.x * SCREEN_W - PLAY_X, this.screen.y * SCREEN_H - PLAY_Y);
@@ -59,7 +63,7 @@ export class InteriorScene extends Phaser.Scene {
     hud(this.add.rectangle(0, 0, SCREEN_WIDTH, PLAY_Y, 0x000000).setOrigin(0));
     hud(this.add.rectangle(0, PLAY_Y + SCREEN_H, SCREEN_WIDTH, SCREEN_HEIGHT - PLAY_Y - SCREEN_H, 0x000000).setOrigin(0));
     hud(this.add.text(4, 6, 'PAMELOT', { fontFamily: FONT, fontSize: '8px', color: '#fcfcfc' }));
-    hud(this.add.text(4, 70, d.name, { fontFamily: FONT, fontSize: '8px', color: '#bcbcbc' }));
+    this.label = hud(this.add.text(4, 70, d.name, { fontFamily: FONT, fontSize: '8px', color: '#bcbcbc' }));
     hud(this.add.text(8, 92, '-LIFE-', { fontFamily: FONT, fontSize: '8px', color: '#d82800' }));
     this.hearts = new Hearts(this, 19, 104, this.pam.maxHp);
     this.hearts.update(this.pam.hp);
@@ -79,7 +83,10 @@ export class InteriorScene extends Phaser.Scene {
     this.pam.update(Math.min(delta, 50));
     this.hearts.update(this.pam.hp);
     const f = this.pam.feet;
-    if (this.def.rows[Math.floor(f.y / TILE)]?.[Math.floor(f.x / TILE)] === 'E') { this.leave(); return; }
+    const tx = Math.floor(f.x / TILE), ty = Math.floor(f.y / TILE);
+    const nm = this.def.nameAt?.(tx, ty);
+    if (nm && this.label.text !== nm) this.label.setText(nm);
+    if (this.def.rows[ty]?.[tx] === 'E') { this.leave(this.def.exitAt?.(tx, ty)); return; }
     const next = this.screenAt();
     if (next.x !== this.screen.x || next.y !== this.screen.y) this.flipTo(next, this.pam.facing);
   }
@@ -98,14 +105,14 @@ export class InteriorScene extends Phaser.Scene {
       duration, onComplete: () => { this.scrolling = false; } });
   }
 
-  private leave() {
+  private leave(doorId?: string) {
     this.leaving = true;
     const cam = this.cameras.main;
     cam.fadeOut(200, 0, 0, 0);
     cam.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
       const hp = this.pam.hp;
       this.scene.stop();
-      this.scene.wake('overworld', { doorId: this.doorId, hp });
+      this.scene.wake('overworld', { doorId: doorId ?? this.doorId, hp });
     });
   }
 }

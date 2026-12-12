@@ -6,6 +6,7 @@ import { TILE, SCREEN_COLS, SCREEN_ROWS, SCREEN_WIDTH, SCREEN_HEIGHT, HUD_WIDTH,
 import { rows, legend, tileChars, WIDTH, HEIGHT, START, SCREENS_ACROSS, SCREENS_DOWN, nearestOpenTile } from '../map/overworld';
 import { makeYardTextures, yardProps } from '../art/yard';
 import { PAM_FRAMES, SPOON_UP, makePixelTexture, rotateArt } from '../art/pam';
+import { HOUSE_SPAWNS } from '../map/house';
 import { EnemyManager } from '../enemies/EnemyManager';
 import { Hearts } from '../ui/Hearts';
 import { Murray } from '../npc/Murray';
@@ -99,17 +100,19 @@ export class OverworldScene extends Phaser.Scene {
 
     // Doors (map/doors.ts): dark marker, entering sleeps this scene and starts the interior.
     for (const d of DOORS) this.add.rectangle(d.x * TILE, d.y * TILE, d.w * TILE, d.h * TILE, 0x1c120a, 0.8).setOrigin(0).setDepth(1);
+    const room = HOUSE_SPAWNS[new URLSearchParams(location.search).get('room') ?? '']; // debug: ?room=house-kitchen
+    if (room) this.time.delayedCall(50, () => this.enterDoor({ id: 'house-laundry-south', to: 'house' } as Door, room));
     this.events.on(Phaser.Scenes.Events.WAKE, (_s: unknown, data: { doorId: string; hp: number }) => this.exitDoor(data));
   }
 
-  private enterDoor(d: Door) {
+  private enterDoor(d: Door, spawn?: { x: number; y: number }) {
     this.scrolling = true; // freezes update until we wake
     this.murray.setIndoors(true);
     this.enemies.clear();
     this.cameras.main.fadeOut(200, 0, 0, 0);
     this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
       this.scene.sleep();
-      this.scene.run('interior', { interior: d.to, doorId: d.id, hp: this.players[0].hp });
+      this.scene.run('interior', { interior: d.to, doorId: d.id, hp: this.players[0].hp, spawn });
     });
   }
 

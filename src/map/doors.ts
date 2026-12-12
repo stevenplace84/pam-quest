@@ -3,6 +3,8 @@
 // (an overworld tile just outside this door). Door tiles must be walkable in the overworld map.
 // Door tiles are walkable even if the map char is solid (see isSolidTile), so the painted art is unchanged.
 // Not enterable: she-shed by the hot tub (Steve: not for now). House: see map/house.ts.
+import { HOUSE_DOORS } from './house';
+
 export interface Door {
   id: string;
   to: string;
@@ -18,6 +20,7 @@ export const DOORS: Door[] = [
   // Joe's gray shed: door faces the alley (east side), entered walking west.
   { id: 'shed-gray', to: 'shed-gray', x: 7, y: 13, w: 1, h: 2, exit: { x: 8, y: 14 } },
   // Test door on the stone patio.
+  ...HOUSE_DOORS, // zero-size exit spawns for the house interior (map/house.ts)
   { id: 'test', to: 'test-room', x: 19, y: 18, w: 1, h: 1, exit: { x: 19, y: 19 } },
 ];
 

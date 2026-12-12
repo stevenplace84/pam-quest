@@ -1,0 +1,79 @@
+import { SCREEN_COLS as SC, SCREEN_ROWS as SR } from '../config';
+import type { Interior } from './interiors';
+import type { Door } from './doors';
+
+// Pam's house interior (skeleton, generic rooms; Steve's layout). Screens 16x11 on a 3x4 grid:
+//   row0:  [black]     dining       living (top)
+//   row1:  laundry     kitchen      living (bottom)     (living = one room across (2,0)+(2,1))
+//   row2:  baths       hallway      office
+//   row3:  master bed  hallway      guest bed
+// Laundry + hallway are skinny (walls/black elsewhere). Kitchen<->dining<->living are open (no wall).
+// (0,2) is split: master bath (left, reached from the master bedroom's north wall) + guest bath (right).
+// Exits: laundry top/bottom, master bedroom west wall. They return Pam to the DOORS entries below.
+
+const W = 3 * SC, H = 4 * SR;
+const grid: string[][] = Array.from({ length: H }, () => Array(W).fill('#'));
+const room: string[][] = Array.from({ length: H }, () => Array(W).fill(''));
+
+/** Fill local tile rect (x0,y0)-(x1,y1) of screen (sx,sy) with `ch`, tagging floor with a room id. */
+function S(sx: number, sy: number, x0: number, y0: number, x1: number, y1: number, id: string, ch = '.') {
+  for (let y = sy * SR + y0; y <= sy * SR + y1; y++)
+    for (let x = sx * SC + x0; x <= sx * SC + x1; x++) { grid[y][x] = ch; if (ch === '.' || ch === 'E') room[y][x] = id; }
+}
+
+S(0, 0, 0, 0, 15, 10, '', '0');           // unused corner screen: blacked out
+S(0, 1, 0, 0, 4, 10, '', '0');            // laundry is skinny: black out its left side
+S(0, 1, 5, 1, 10, 9, 'laundry');          S(0, 1, 11, 8, 15, 9, 'laundry');
+S(0, 1, 6, 0, 9, 0, 'laundry', 'E');      S(0, 1, 6, 10, 9, 10, 'laundry', 'E'); // north / south exits
+S(1, 1, 0, 0, 15, 9, 'kitchen');          S(1, 1, 8, 10, 13, 10, 'kitchen');     // + way south into hallway
+S(1, 0, 1, 1, 15, 10, 'dining');
+S(2, 0, 0, 1, 14, 10, 'living');          S(2, 1, 0, 0, 14, 9, 'living');
+S(1, 2, 8, 0, 13, 10, 'hall');            S(1, 3, 8, 0, 13, 9, 'hall');
+S(1, 2, 0, 4, 7, 5, 'hall');              S(1, 2, 14, 4, 15, 5, 'hall');        // to baths / office
+S(1, 3, 0, 6, 7, 7, 'hall');              S(1, 3, 14, 6, 15, 7, 'hall');        // to master bed / guest bed
+S(2, 2, 0, 1, 14, 9, 'office');           S(2, 2, 0, 4, 0, 5, 'hall');
+S(2, 3, 1, 1, 14, 9, 'guest-bed');        S(2, 3, 0, 6, 0, 7, 'hall');
+S(0, 3, 1, 1, 14, 9, 'master-bed');       S(0, 3, 15, 6, 15, 7, 'hall');
+S(0, 3, 0, 4, 0, 5, 'master-bed', 'E');   // west door to outside
+S(0, 3, 2, 0, 3, 0, 'master-bed');        // north-wall door (left side) up to the master bath
+S(0, 2, 1, 1, 6, 10, 'master-bath');
+S(0, 2, 8, 1, 14, 9, 'guest-bath');       S(0, 2, 15, 4, 15, 5, 'hall');
+
+const ROOMS: Record<string, { name: string; color: string; spawn: [number, number, number] }> = {
+  'laundry':     { name: 'LAUNDRY',      color: '#7d8fa8', spawn: [0, 1, 0] },
+  'kitchen':     { name: 'KITCHEN',      color: '#b08a4a', spawn: [1, 1, 0] },
+  'dining':      { name: 'DINING ROOM',  color: '#8a5a52', spawn: [1, 0, 0] },
+  'living':      { name: 'LIVING ROOM',  color: '#6f8a5a', spawn: [2, 0, 0] },
+  'hall':        { name: 'HALLWAY',      color: '#8f8576', spawn: [1, 2, 0] },
+  'office':      { name: 'OFFICE',       color: '#6a6f9a', spawn: [2, 2, 0] },
+  'guest-bed':   { name: 'GUEST BEDROOM', color: '#a0708f', spawn: [2, 3, 0] },
+  'guest-bath':  { name: 'GUEST BATH',   color: '#6fa4a0', spawn: [0, 2, 0] },
+  'master-bed':  { name: 'MASTER BEDROOM', color: '#9a6a3a', spawn: [0, 3, 0] },
+  'master-bath': { name: 'MASTER BATH',  color: '#5f8fb8', spawn: [0, 2, 0] },
+};
+// Debug spawn tile (global) per room for ?room=house-<id>
+const SPAWN_TILES: Record<string, [number, number]> = {
+  laundry: [8, 16], kitchen: [24, 16], dining: [24, 5], living: [40, 10], hall: [26, 26],
+  office: [40, 28], 'guest-bed': [40, 38], 'guest-bath': [11, 28], 'master-bed': [8, 38], 'master-bath': [3, 26],
+};
+
+export const HOUSE: Interior = {
+  id: 'house', name: 'HOUSE', screensX: 3, screensY: 4,
+  rows: grid.map(r => r.join('')),
+  spawn: { x: SPAWN_TILES.laundry[0], y: SPAWN_TILES.laundry[1] },
+  colorAt: (tx, ty) => ROOMS[room[ty]?.[tx]]?.color,
+  nameAt: (tx, ty) => ROOMS[room[ty]?.[tx]]?.name,
+  exitAt: (tx, ty) => (tx === 0 ? 'house-master-west' : ty < SR * 2 ? 'house-laundry-north' : 'house-laundry-south'),
+};
+
+/** Debug: ?room=house-kitchen starts inside the house there. */
+export const HOUSE_SPAWNS: Record<string, { x: number; y: number }> = Object.fromEntries(
+  Object.entries(SPAWN_TILES).map(([k, [x, y]]) => [`house-${k}`, { x, y }]));
+
+// Named exit spawns (outside tiles). Zero-size so walking there never enters; another task will add
+// real overworld door tiles for the house (then replace w/h and x/y here). exit tiles are guesses.
+export const HOUSE_DOORS: Door[] = [
+  { id: 'house-laundry-north', to: 'house', x: 31, y: 20, w: 0, h: 0, exit: { x: 31, y: 19 } },
+  { id: 'house-laundry-south', to: 'house', x: 31, y: 32, w: 0, h: 0, exit: { x: 31, y: 33 } },
+  { id: 'house-master-west',   to: 'house', x: 30, y: 22, w: 0, h: 0, exit: { x: 29, y: 22 } },
+];

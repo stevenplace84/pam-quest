@@ -1,4 +1,5 @@
 import { SCREEN_COLS, SCREEN_ROWS } from '../config';
+import { HOUSE } from './house';
 
 // Interior maps. One char per tile; a screen is 16x11 tiles like the overworld, an interior may be
 // N screens wide/tall (the camera flips between screens, see scenes/InteriorScene.ts).
@@ -12,10 +13,14 @@ export interface Interior {
   rows: string[];    // screensY*11 rows of screensX*16 chars
   floor?: string;    // optional floor tint (hex) so rooms are told apart
   spawn: { x: number; y: number }; // tile Pam appears on when entering
+  colorAt?: (tx: number, ty: number) => string | undefined; // optional per-tile floor tint
+  nameAt?: (tx: number, ty: number) => string | undefined;  // optional HUD label by tile
+  exitAt?: (tx: number, ty: number) => string | undefined;  // optional: which door id an 'E' tile returns to
 }
 
 export const INTERIOR_LEGEND: Record<string, { color: string; solid: boolean }> = {
   '#': { color: '#4a3a2c', solid: true },
+  '0': { color: '#000000', solid: true }, // blacked out
   '.': { color: '#9a7b54', solid: false },
   'E': { color: '#2a1d14', solid: false },
 };
@@ -40,4 +45,5 @@ export const INTERIORS: Record<string, Interior> = {
   'garage':        { id: 'garage', name: 'GARAGE', screensX: 2, screensY: 1, rows: box(2, 1, 6, 4), floor: '#7d7f84', spawn: { x: 7, y: 8 } },
   'shed-dungeon':  { id: 'shed-dungeon', name: 'SHED', screensX: 1, screensY: 1, rows: box(1, 1, 7), floor: '#8fa38c', spawn: { x: 8, y: 8 } },
   'shed-gray':     { id: 'shed-gray', name: 'GRAY SHED', screensX: 1, screensY: 1, rows: box(1, 1, 7), floor: '#6f7a8c', spawn: { x: 8, y: 8 } },
+  'house': HOUSE,
 };
