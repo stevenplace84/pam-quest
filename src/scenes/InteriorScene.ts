@@ -7,6 +7,9 @@ import { Hearts } from '../ui/Hearts';
 import { TILE, SCREEN_COLS, SCREEN_ROWS, SCREEN_WIDTH, SCREEN_HEIGHT, HUD_WIDTH, PLAY_X, PLAY_Y, FONT } from '../config';
 import { setArea } from '../audio/music';
 import { areaForInterior } from '../audio/songs';
+import { Joe } from '../npc/Joe';
+import { DialogBox } from '../ui/DialogBox';
+import { Interactables } from '../interact';
 import { INTERIORS, INTERIOR_LEGEND, Interior } from '../map/interiors';
 
 const SCREEN_W = SCREEN_COLS * TILE;
@@ -32,6 +35,11 @@ export class InteriorScene extends Phaser.Scene {
     this.scrolling = false; this.leaving = false;
   }
   private hp = 6;
+  private joe!: Joe;
+  private dialog!: DialogBox;
+  private interactables = new Interactables();
+  private interactWasDown = false;
+  private attackWasDown = false;
   private spawnOverride?: { x: number; y: number };
   private label!: Phaser.GameObjects.Text;
 
@@ -74,7 +82,31 @@ export class InteriorScene extends Phaser.Scene {
     hud(this.add.text(8, 92, '-LIFE-', { fontFamily: FONT, fontSize: '8px', color: '#d82800' }));
     this.hearts = new Hearts(this, 19, 104, this.pam.maxHp);
     this.hearts.update(this.pam.hp);
+    this.dialog = new DialogBox(this);
+    this.interactables = new Interactables();
+    this.spawnJoe();
     this.cameras.main.fadeIn(200);
+  }
+
+  /** Joe wanders every room (collision incl. exit tiles); starts on a random open tile on Pam's screen, away from her. */
+  private spawnJoe() {
+    const d = this.def, s = this.screen, pf = this.pam.feet;
+    const open: { x: number; y: number }[] = [];
+    for (let ty = s.y * SCREEN_ROWS + 1; ty < (s.y + 1) * SCREEN_ROWS - 1; ty++)
+      for (let tx = s.x * SCREEN_COLS + 1; tx < (s.x + 1) * SCREEN_COLS - 1; tx++)
+        if (d.rows[ty]?.[tx] === '.' && !this.solid(tx * TILE + 1, ty * TILE + 1, TILE - 2, TILE - 2) && Math.hypot(tx * TILE + 8 - pf.x, ty * TILE + 8 - pf.y) > 4 * TILE) open.push({ x: tx, y: ty });
+    const t = Phaser.Utils.Array.GetRandom(open) ?? { x: Math.round(pf.x / TILE) + 3, y: Math.round(pf.y / TILE) };
+    const hitsWall = (x: number, y: number, w: number, h: number) =>
+      this.solid(x, y, w, h) || d.rows[Math.floor((y + h / 2) / TILE)]?.[Math.floor((x + w / 2) / TILE)] === 'E';
+    this.joe = new Joe(this, { hitsWall, tx: t.x, ty: t.y });
+    this.interactables.add({
+      center: () => this.joe.center,
+      onInteract: () => {
+        this.joe.lookAt(this.pam.feet.x, this.pam.feet.y);
+        this.joe.paused = true;
+        this.dialog.open(this.joe.nextLine(), this.joe.y % (SCREEN_ROWS * TILE) > (SCREEN_ROWS * TILE) / 2);
+      },
+    });
   }
 
   private screenAt() {
@@ -87,7 +119,24 @@ export class InteriorScene extends Phaser.Scene {
 
   update(_t: number, delta: number) {
     if (this.scrolling || this.leaving) return;
-    this.pam.update(Math.min(delta, 50));
+    const dt = Math.min(delta, 50);
+    const input = this.pam.controls.read();
+    const pressed = !!input.interact && !this.interactWasDown;
+    const spoonPressed = input.attack && !this.attackWasDown;
+    this.interactWasDown = !!input.interact;
+    this.attackWasDown = input.attack;
+    if (this.dialog.isOpen) {
+      if (pressed || spoonPressed) { this.dialog.close(); this.joe.paused = false; }
+      return;
+    }
+    if (pressed) {
+      const target = this.interactables.find(this.pam.feet, this.pam.facing);
+      if (target) { target.onInteract(); return; }
+    }
+    this.pam.update(dt);
+    const pf = this.pam.feet;
+    this.joe.update(dt, { x: pf.x - 5, y: pf.y - 4, w: 10, h: 8 });
+    this.joe.sprite.setDepth(this.joe.y > this.pam.y ? 10.5 : 9.5);
     this.hearts.update(this.pam.hp);
     const f = this.pam.feet;
     const tx = Math.floor(f.x / TILE), ty = Math.floor(f.y / TILE);
