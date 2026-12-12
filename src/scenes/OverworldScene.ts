@@ -5,6 +5,7 @@ import { TILE, SCREEN_COLS, SCREEN_ROWS, SCREEN_WIDTH, HUD_HEIGHT, FONT } from '
 import { rows, legend, tileChars, WIDTH, HEIGHT, START, SCREENS_ACROSS, SCREENS_DOWN, nearestOpenTile } from '../map/overworld';
 import { makeTileset } from '../art/tiles';
 import { PAM_FRAMES, SPOON_UP, makePixelTexture, rotateArt } from '../art/pam';
+import { playYardMusic } from '../audio/music';
 
 const SCREEN_W = SCREEN_COLS * TILE; // 256
 const SCREEN_H = SCREEN_ROWS * TILE; // 176
@@ -32,6 +33,7 @@ export class OverworldScene extends Phaser.Scene {
   constructor() { super('overworld'); }
 
   create() {
+    playYardMusic(this);
     this.makeTextures();
 
     // Tile layer from the map grid.
