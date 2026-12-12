@@ -4,6 +4,7 @@ import type { Block } from './blocks';
 import { paintKitchen } from '../art/kitchen';
 import type { Door } from './doors';
 import { LIVING_TOP_BLOCKS, setupLivingTop } from '../art/livingTop';
+import { LIVING_BOTTOM_BLOCKS, decorateLivingBottom } from '../art/livingBottom';
 import { DINING_BLOCKS, DINING_CLOCK_LINES, CLOCK_TILE, paintDining } from '../art/dining';
 
 // Pam's house interior (skeleton, generic rooms; Steve's layout). Screens 16x11 on a 3x4 grid:
@@ -82,12 +83,13 @@ const SPAWN_TILES: Record<string, [number, number]> = {
 export const HOUSE: Interior = {
   id: 'house', name: 'HOUSE', screensX: 3, screensY: 4,
   rows: grid.map(r => r.join('')),
-  blocks: [...KITCHEN_BLOCKS, ...DINING_BLOCKS, ...LIVING_TOP_BLOCKS],
+  blocks: [...KITCHEN_BLOCKS, ...DINING_BLOCKS, ...LIVING_TOP_BLOCKS, ...LIVING_BOTTOM_BLOCKS],
   // One hook for all room art + interactions (paint, E-talk spots).
   setup: (scene, api) => {
     paintKitchen(scene, grid.map(r => r.join('')), KX, KY);
     paintDining(scene);
     setupLivingTop(scene, api);
+    decorateLivingBottom(scene, api.interactables as any, (t) => api.dialog.open(t));
     const clock = { x: CLOCK_TILE.x, y: CLOCK_TILE.y, h: 3 };
     let n = 0;
     api.interactables.add({
