@@ -13,10 +13,11 @@ Read this file, then only the files for your task. Don't re-read the whole repo.
 - `src/main.ts` Phaser config (pixelArt, FIT scaling, gamepad on) and scene list.
 - `src/config.ts` screen constants (see below).
 - `src/input.ts` `Controls` merges keyboard (arrows/WASD, Space/J = attack) and gamepad pad1 (D-pad/stick, A/B). `read()` returns `InputState`. Add new buttons here only.
-- `src/Player.ts` `Player` class (not a singleton, so co-op can add a second one). Collision box is the lower half of the sprite, 4-direction movement, 250ms spoon swing, `feet` = screen-detection point.
+- `src/Player.ts` `Player` class (not a singleton, so co-op can add a second one). Collision box is the lower half of the sprite, 4-direction movement, one swing per button press (no auto-repeat) with a rotating spoon sprite and fading swoosh trail, `feet` = screen-detection point.
 - `src/scenes/OverworldScene.ts` tilemap from the map JSON, Zelda-style screen flips (camera freezes, scrolls on edge), HUD + minimap, update loop.
+- `src/audio/`: looping backyard music, all synthesized in WebAudio (no audio files). `yardSong.ts` is the song data (BPM, chords, sections), `synth.ts` the instruments/scheduler, `music.ts` `playYardMusic(scene)` called from OverworldScene. Edit the song in `yardSong.ts`.
 - `src/map/overworld.ts` + `overworld-map.json` map data and helpers (`isSolidTile`, `rectHitsWall`, `nearestOpenTile`, `START`).
-- `src/art/tiles.ts` draws tile textures in code from the legend colors. `src/art/pam.ts` Pam sprite frames as string-art, `makePixelTexture(scene, key, art)`. Texture keys: `pam-*`, `spoon-*`, `tiles`, `minimap`, `heart`. Prefix new keys per feature (e.g. `title-`, `murray-`) to avoid clashes.
+- `src/art/tiles.ts` draws tile textures in code from the legend colors. `src/art/pam.ts` Pam's detailed 16x17 frames as string-art (4-frame walk cycle per direction, attack poses, spoon/swoosh generators; she was redrawn in PR 12), `makePixelTexture(scene, key, art)`. Texture keys: `pam-<dir>-<0..3>`, `pam-attack-*`, spoon/swoosh keys made on demand, `tiles`, `minimap`, `heart`. Prefix new keys per feature (e.g. `title-`, `murray-`) to avoid clashes.
 
 ## Grid and screen
 - Tile 16px. One Zelda screen = 16x11 tiles (256x176). Map is 64x44 tiles = 4x4 screens. Screen lines must align with environment lines.
@@ -27,7 +28,8 @@ Read this file, then only the files for your task. Don't re-read the whole repo.
 - #4 title screen + 16:9: `TitleScene.ts` (first scene; Enter/Space/click/pad button -> `'overworld'`). Screen becomes **320x180**: 64px HUD column on the **left**, play area 256x176 at `PLAY_X=64, PLAY_Y=2`; `HUD_WIDTH`/`PLAY_X`/`PLAY_Y` replace `HUD_HEIGHT`. Camera scroll and HUD in OverworldScene change. Main still uses the old 256x240 top HUD. Branch from main anyway; expect a trivial merge in `OverworldScene`/`config`.
 - #5 Erté statue boss: `boss.html`, `src/boss.ts`, `scenes/BossTestScene.ts`, `art/erte.ts`, `tools/gen_boss.py`. Standalone test room, a second Vite entry.
 - #6 Murray the dog NPC: `npc/Murray.ts`, `art/murray.ts`, `ui/DialogBox.ts` (dialogue box, reuse it).
-- Also in flight: enemies, flamethrower, music, Pam sprite, map restyle, gate fix. Don't touch those files from unrelated work.
+- #8 raccoon + snake enemies, #10 hidden flamethrower backpack (B item), #11 backyard repaint from Steve's photos (map/tiles; touches `art/tiles.ts` and the map). Don't touch those files from unrelated work.
+- Already merged (not pending): #1 walkable overworld, #7 gate-fence freeze fix, #12 Pam sprite/swipe, #13 music.
 - Memory/status of these may be stale; trust `gh` over this list.
 
 ## Art and style (Steve, firm)

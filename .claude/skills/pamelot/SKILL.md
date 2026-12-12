@@ -29,3 +29,6 @@ Edit `/mnt/project-files/assets/overworld-draft.py`, run it, `tools/sync-map.sh`
 
 ## Open a PR
 Branch from latest `origin/main`, small diff, `npm run typecheck`, smoke screenshot, PR body from `.github/pull_request_template.md`.
+
+## After your PR merges
+Report new/renamed files, changed constants/keys, new scripts in your final reply (the docs thread updates `CLAUDE.md` and this skill only if needed). If your PR makes a line in `CLAUDE.md` wrong, fix it in the same PR.
