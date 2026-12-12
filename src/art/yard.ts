@@ -342,7 +342,7 @@ function drawGarage(g: Ctx, b: Box) {
     outlineRect(g, dx0, dy0, dx1 - dx0, dy1 - dy0, C.trimDk);
     lamp(g, dx0 - 7, wallTop + 10);
   }
-  // white side door, OPEN sign, Toro thermometer, banana plant
+  // white side door, OPEN sign, Toro thermometer
   const sideDoors = inBox(b, 'p').sort((a, c) => a[0] - c[0]);
   sideDoors.forEach(([tx], i) => {
     const dx = tx * TILE + 2, dy = wallTop + 6;
@@ -359,7 +359,6 @@ function drawGarage(g: Ctx, b: Box) {
     const tx2 = Math.min(dx + 20, X + W - 8), ty2 = wallTop + 14;
     oval(g, tx2, ty2, 5, 5, '#9a9a96'); oval(g, tx2, ty2, 4, 4, '#fbfbf6');
     R(g, tx2 - 2, ty2 + 1, 5, 2, '#c8202a'); line(g, tx2, ty2, tx2 + 2, ty2 - 3, '#222');
-    banana(g, dx + 16, Y + H + 1);
   });
 }
 function lamp(g: Ctx, x: number, y: number) {
@@ -367,23 +366,6 @@ function lamp(g: Ctx, x: number, y: number) {
   R(g, x, y, 5, 6, '#b03028'); R(g, x + 1, y + 1, 3, 4, '#f6d070');
   R(g, x, y + 2, 5, 1, '#6a1a14'); R(g, x + 2, y, 1, 6, '#6a1a14');
 }
-function banana(g: Ctx, x: number, baseY: number) {
-  // black planter
-  R(g, x - 6, baseY - 9, 12, 8, '#1f1f22'); R(g, x - 7, baseY - 10, 14, 2, '#3a3a3e');
-  shadow(g, () => R(g, x - 4, baseY - 1, 14, 3, '#000'), 0.3);
-  const leaves: [number, number, string][] = [[-16, -34, C.banana], [10, -40, C.bananaDk], [-4, -46, C.banana], [16, -26, C.bananaDry], [-14, -20, C.bananaDry], [4, -30, C.banana]];
-  for (const [lx, ly, c] of leaves) {
-    const ex = x + lx, ey = baseY - 10 + ly;
-    line(g, x, baseY - 10, ex, ey, '#4a6a2a');
-    const steps = 10;
-    for (let i = 3; i <= steps; i++) {
-      const t = i / steps, cx = x + lx * t, cy = baseY - 10 + ly * t, w = Math.sin(t * Math.PI) * 4 + 1;
-      oval(g, cx, cy, w, 1.5, c);
-      P(g, Math.round(cx), Math.round(cy), shade(c, 0.75));
-    }
-  }
-}
-
 /** Sage-green dungeon shed: front gable with vent, white trim, white X-brace double doors, oval sign. */
 function drawDungeonShed(g: Ctx, b: Box) {
   const { X, Y, W, H } = px(b);

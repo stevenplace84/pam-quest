@@ -16,11 +16,11 @@ export interface Door {
 export const DOORS: Door[] = [
   // Garage: the glass rolling doors stay solid; entrances are the two white side doors.
   { id: 'garage-left', to: 'garage', x: 18, y: 13, w: 1, h: 1, exit: { x: 18, y: 14 }, spawn: { x: 4, y: 9 } },
-  { id: 'garage-right', to: 'garage', x: 27, y: 13, w: 1, h: 1, exit: { x: 27, y: 14 }, spawn: { x: 27, y: 9 } },
+  { id: 'garage-right', to: 'garage', x: 28, y: 13, w: 1, h: 1, exit: { x: 28, y: 14 }, spawn: { x: 27, y: 9 } },
   // Sage-green dungeon shed (white X doors), entered from the south.
   { id: 'shed-dungeon', to: 'shed-dungeon', x: 10, y: 14, w: 3, h: 1, exit: { x: 11, y: 15 } },
-  // Joe's gray shed: door faces the alley (east side), entered walking west.
-  { id: 'shed-gray', to: 'shed-gray', x: 7, y: 13, w: 1, h: 2, exit: { x: 8, y: 14 } },
+  // Joe's gray shed: painted white door is on the south face (tile 5), entered walking north.
+  { id: 'shed-gray', to: 'shed-gray', x: 5, y: 16, w: 1, h: 1, exit: { x: 5, y: 17 } },
   ...HOUSE_DOORS, // house doors (map/house.ts)
 ];
 
