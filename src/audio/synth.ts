@@ -11,6 +11,7 @@ const ARPS: Record<string, number[]> = {
   // Indexes into the chord's tones (an octave up), -1 is a rest. 16 sixteenths per bar.
   sparse:  [0, -1, -1, -1, 2, -1, -1, -1, 3, -1, -1, -1, 1, -1, 2, -1],
   flow:    [0, -1, 1, -1, 2, -1, 3, -1, 4, -1, 3, -1, 2, -1, 1, -1],
+  felt:    [0, -1, -1, -1, 1, -1, -1, -1, 2, -1, -1, 3, -1, -1, 1, -1],
   sparkle: [0, 2, 3, 4, 3, 2, 4, 5, 3, 4, 5, 4, 2, 3, 4, 2],
 };
 
@@ -101,7 +102,7 @@ export class Band {
     const arp = ARPS[sec.arp];
     if (arp) {
       const tones = [...chord.pad.map(m => m + 12), chord.pad[1] + 24, chord.pad[2] + 24];
-      arp.forEach((idx, s) => { if (idx >= 0) this.pluck(t + s * STEP, tones[idx], s % 4 === 0 ? 1 : 0.7); });
+      arp.forEach((idx, s) => { if (idx >= 0) this.song.keys ? this.piano(t + s * STEP, tones[idx], s % 4 === 0 ? 0.55 : 0.4, this.ch.arp.input) : this.pluck(t + s * STEP, tones[idx], s % 4 === 0 ? 1 : 0.7); });
     }
 
     if (sec.bass === 'pedal') {
@@ -124,7 +125,10 @@ export class Band {
       }
     }
 
-    if (sec.lead) for (const n of this.bars(sec.lead)[i]) this.flute(t + n.step * STEP, n.len * STEP, n.midi);
+    if (sec.lead) for (const n of this.bars(sec.lead)[i]) {
+      if (this.song.keys) this.piano(t + n.step * STEP, n.midi, 0.9, this.ch.lead.input, n.len * STEP);
+      else this.flute(t + n.step * STEP, n.len * STEP, n.midi);
+    }
     if (sec.bell) for (const n of this.bars(sec.bell)[i]) this.bell(t + n.step * STEP, n.midi + (sec.bellOctave ?? 0));
   }
 
@@ -139,13 +143,28 @@ export class Band {
 
   private pad(t: number, dur: number, m: number) {
     const c = this.ctx, g = c.createGain(), f = c.createBiquadFilter();
-    f.type = 'lowpass'; f.frequency.setValueAtTime(700, t); f.frequency.linearRampToValueAtTime(1300, t + dur * 0.6);
+    const soft = !!this.song.soft;
+    f.type = 'lowpass'; f.frequency.setValueAtTime(soft ? 450 : 700, t); f.frequency.linearRampToValueAtTime(soft ? 800 : 1300, t + dur * 0.6);
     f.connect(g).connect(this.ch.pad.input);
     for (const det of [-7, 6]) {
-      const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = hz(m); o.detune.value = det;
+      const o = c.createOscillator(); o.type = soft ? 'triangle' : 'sawtooth'; o.frequency.value = hz(m); o.detune.value = det;
       o.connect(f); o.start(t); o.stop(t + dur + 1.6);
     }
     this.env(g, t, 0.5, 0.25, 0.2, t + dur, 1.4);
+  }
+
+  /** Soft felt/electric piano: sine + quiet octave, mellow filter, long gentle decay. */
+  private piano(t: number, m: number, vel: number, dest: AudioNode, dur = 1) {
+    const c = this.ctx, g = c.createGain(), f = c.createBiquadFilter();
+    f.type = 'lowpass'; f.frequency.setValueAtTime(900 + 1400 * vel, t); f.frequency.exponentialRampToValueAtTime(500, t + 1.2);
+    const o = c.createOscillator(); o.type = 'sine'; o.frequency.value = hz(m);
+    const o2 = c.createOscillator(); o2.type = 'triangle'; o2.frequency.value = hz(m) * 2;
+    const g2 = c.createGain(); g2.gain.value = 0.22;
+    const len = 1.4 + dur;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.5 * vel, t + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.001, t + len);
+    o.connect(f); o2.connect(g2).connect(f); f.connect(g).connect(dest);
+    o.start(t); o2.start(t); o.stop(t + len + 0.05); o2.stop(t + len + 0.05);
   }
 
   private pluck(t: number, m: number, vel: number) {
