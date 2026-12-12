@@ -92,6 +92,7 @@ export class Flamethrower {
     this.attackWasDown = input.attack;
 
     if (this.holdMs > 0) {
+      this.pam.pose = null;
       this.holdMs -= dtMs;
       if (this.holdMs <= 0) this.banner?.destroy();
       return NO_INPUT;
@@ -113,10 +114,14 @@ export class Flamethrower {
       // Feet planted, but she can turn the stream.
       const turn: Facing | null = input.left ? 'left' : input.right ? 'right' : input.up ? 'up' : input.down ? 'down' : null;
       if (turn) this.pam.facing = turn;
+      // Braced stance; the body rocks back a pixel every ~80 ms like the nozzle is kicking.
+      const side = this.pam.facing === 'left' || this.pam.facing === 'right';
+      this.pam.pose = `fire-${side ? 'side' : this.pam.facing}-${Math.floor(this.scene.time.now / 80) % 2}`;
       this.emit(dtMs);
       return NO_INPUT;
     }
 
+    this.pam.pose = null;
     this.restMs += dtMs;
     if (this.restMs > REFILL_DELAY_MS) this.fuel = Math.min(FUEL_MAX, this.fuel + (REFILL_PER_S * dtMs) / 1000);
     if (this.dry && this.fuel >= RESTART_AT) this.dry = false;

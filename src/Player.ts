@@ -28,6 +28,8 @@ export class Player {
   private spoon: Phaser.GameObjects.Image;
   private walkTime = 0;
   private swingMs = 0;
+  /** Frame to show instead of walking or swinging (e.g. 'fire-side-0' while an item is in use). */
+  pose: string | null = null;
   /** Health in half hearts, like Zelda 1. */
   maxHp = 6;
   hp = 6;
@@ -170,7 +172,7 @@ export class Player {
     const swinging = this.swingMs > 0;
     // Idle stands on the passing frame (feet together); walking cycles all 4.
     const frame = this.moving ? Math.floor(this.walkTime / WALK_FRAME_MS) % WALK_FRAMES : 1;
-    const pose = swinging ? `attack-${side ? 'side' : this.facing}` : `${side ? 'side' : this.facing}-${frame}`;
+    const pose = this.pose ?? (swinging ? `attack-${side ? 'side' : this.facing}` : `${side ? 'side' : this.facing}-${frame}`);
     this.sprite
       .setTexture(`${this.prefix}-${pose}`)
       .setFlipX(this.facing === 'left')
