@@ -6,6 +6,7 @@ import type { Interior } from '../map/interiors';
 const TILE = 16, OX = 32, OY = 0; // screen origin in tiles
 const lb = (x: number, y: number, w: number, h: number): Block => ({ x: OX + x, y: OY + y, w, h, color: '#000', painted: true });
 export const LIVING_TOP_BLOCKS: Block[] = [
+  lb(0, 1, 3, 1),   // record player cabinet + record stack
   lb(6, 1, 4, 1),   // brick hearth
   lb(5, 1, 1, 1),   // mantel clock on the floor beside the hearth
   lb(3, 2, 2, 2),   // wooden-armed lounge chair
@@ -68,6 +69,16 @@ export function paintLivingTop(scene: Phaser.Scene) {
   R('#1c2630', 192, 82, 16, 14); R('#2a3844', 194, 84, 12, 10);
   // wooden-armed lounge chair w/ blue cushion (tiles 3-4, rows 2-3)
   R('#8a5a32', 48, 32, 32, 32); R('#5a3a1e', 48, 32, 32, 2); R('#3b3b3a', 52, 36, 24, 24); R('#2e4a8c', 54, 38, 14, 14); R('#3d5fb0', 56, 40, 6, 5);
+  // record player on a walnut cabinet (tiles 0-2, row 1): bright red base, platter + vinyl, tonearm, stack of records
+  R('#3b2416', 0, 21, 48, 11); R('#5a3822', 0, 21, 48, 2); R('#2a180d', 0, 31, 48, 1); R('#2a180d', 23, 23, 1, 8);
+  R('#c4a070', 10, 26, 3, 1); R('#c4a070', 34, 26, 3, 1);
+  R('#8a0e12', 3, 12, 25, 10); R('#e0242a', 3, 12, 25, 8); R('#ff5a4a', 4, 12, 23, 1); R('#5a0608', 3, 20, 25, 2);
+  R('#111114', 6, 13, 15, 6); R('#1d1d22', 8, 13, 11, 5); R('#2c2c34', 10, 14, 7, 3); R('#e8c23a', 12, 15, 3, 1); R('#c02a2a', 13, 14, 1, 3);
+  R('#cfcfd4', 24, 13, 2, 2); R('#9a9aa2', 23, 15, 1, 1); R('#cfcfd4', 20, 16, 3, 1); R('#8a8a92', 19, 17, 2, 1); R('#2a2a2a', 18, 17, 1, 1);
+  R('#f2e6a0', 24, 19, 2, 1); R('#2a2a2a', 4, 18, 2, 1);
+  const rec = ['#2e6ab0', '#e8a02a', '#c8402a', '#3a8a4a', '#8a3a9a', '#e8e0c8', '#d86a2a'];
+  for (let i = 0; i < 6; i++) { const y = 20 - i * 2; R(rec[i], 31 + (i % 2), y, 14, 2); R('#111114', 31 + (i % 2), y + 1, 14, 1); R('#ffffff', 33 + (i % 3) * 3, y, 2, 1); }
+  R('#e8e0c8', 40, 6, 5, 8); R('#c8402a', 41, 7, 3, 3); R('#161210', 40, 13, 5, 1); // album leaning on the wall
   tex.refresh();
 }
 
@@ -79,6 +90,9 @@ export function setupLivingTop(scene: Phaser.Scene, api: { interactables: { add(
   let n = 0;
   const clock = ['The clock says it is tea time. It always says that.', 'Tick, tock. Pam wonders who winds it. (Joe.)', 'Tick. Tock. Is that a squirrel in the chimney?'];
   api.interactables.add({ center: () => spot(5, 1), reach: 26, onInteract: () => api.dialog.open(clock[n++ % clock.length], false) });
+  const oldies = ['Pam: some oldies... Joe, is this the Eagles?', 'The red record player hums. Nobody dares touch the needle.'];
+  let m = 0;
+  api.interactables.add({ center: () => spot(0, 1, 3, 1), reach: 28, onInteract: () => api.dialog.open(oldies[m++ % oldies.length], false) });
   api.interactables.add({ center: () => spot(12, 3, 2, 2), reach: 30, onInteract: () => api.dialog.open('A tufted leather chair. Very fancy. Nobody dares sit.', false) });
 }
 
