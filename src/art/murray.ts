@@ -304,3 +304,37 @@ export function makeMurrayTextures(scene: Phaser.Scene) {
     tex.refresh();
   }
 }
+
+/** Rare gag: side-view squat frames (tail up) derived from the idle frame, plus a small pile. */
+export function makeMurrayPooTextures(scene: Phaser.Scene) {
+  const base = MURRAY_FRAMES['side-idle'];
+  const w = base[0].length;
+  const blank = '.'.repeat(w);
+  const squat = (drop: number, tail: boolean) => {
+    const rows = [...Array(drop).fill(blank), ...base.slice(0, base.length - drop)];
+    // Re-plant the paws on the bottom row so only the body sinks.
+    rows[base.length - 1] = base[base.length - 1];
+    rows[base.length - 2] = base[base.length - 2];
+    if (tail) { rows[6 + drop] = 'K' + rows[6 + drop].slice(1); rows[5 + drop] = 'K' + rows[5 + drop].slice(1); }
+    return rows;
+  };
+  const frames: Record<string, string[]> = { 'poo-0': squat(1, false), 'poo-1': squat(2, true) };
+  for (const [name, art] of Object.entries(frames)) {
+    const key = `murray-${name}`;
+    if (scene.textures.exists(key)) continue;
+    const tex = scene.textures.createCanvas(key, w, art.length)!;
+    const ctx = tex.getContext();
+    art.forEach((row, y) => [...row].forEach((c, x) => {
+      if (PALETTE[c]) { ctx.fillStyle = PALETTE[c]; ctx.fillRect(x, y, 1, 1); }
+    }));
+    tex.refresh();
+  }
+  if (!scene.textures.exists('murray-pile')) {
+    const pile = ['..BB..', '.BbBB.', 'BbBBbB', 'BBBBBB'];
+    const col: Record<string, string> = { B: '#5a3a1e', b: '#7a5230' };
+    const tex = scene.textures.createCanvas('murray-pile', 6, 4)!;
+    const ctx = tex.getContext();
+    pile.forEach((row, y) => [...row].forEach((c, x) => { if (col[c]) { ctx.fillStyle = col[c]; ctx.fillRect(x, y, 1, 1); } }));
+    tex.refresh();
+  }
+}
