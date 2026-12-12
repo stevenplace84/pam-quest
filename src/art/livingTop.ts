@@ -15,14 +15,12 @@ export const LIVING_TOP_BLOCKS: Block[] = [
   lb(12, 5, 1, 1),  // ottoman
 ];
 
+import { paintLivingCarpet } from './livingCarpet';
 export function paintLivingTop(scene: Phaser.Scene) {
   const tex = scene.textures.createCanvas('living-top', 256, 176)!;
   const c = tex.getContext();
   const R = (col: string, x: number, y: number, w: number, h: number) => { c.fillStyle = col; c.fillRect(x, y, w, h); };
-  // carpet, warm beige with speckle
-  R('#b6a889', 0, 0, 256, 176);
-  let s = 7; const rnd = () => (s = (s * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
-  for (let i = 0; i < 900; i++) R(rnd() < 0.5 ? '#a99b7c' : '#c4b799', Math.floor(rnd() * 256), 16 + Math.floor(rnd() * 160), 1, 1);
+  paintLivingCarpet(c, 256, 176);
   // north wall: walnut vertical paneling
   R('#4b2f1c', 0, 0, 256, 16);
   for (let x = 0; x < 256; x += 6) { R('#392213', x, 0, 1, 16); R('#5a3822', x + 3, 0, 1, 16); }
