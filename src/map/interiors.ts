@@ -12,9 +12,11 @@ export interface Interior {
   screensY: number;
   rows: string[];    // screensY*11 rows of screensX*16 chars
   floor?: string;    // optional floor tint (hex) so rooms are told apart
+  music?: string;    // optional area id for audio/songs.ts (default: guessed from id: house, garage, shed)
   spawn: { x: number; y: number }; // tile Pam appears on when entering
   colorAt?: (tx: number, ty: number) => string | undefined; // optional per-tile floor tint
   nameAt?: (tx: number, ty: number) => string | undefined;  // optional HUD label by tile
+  barriers?: { id: string; char: string; tiles: { x: number; y: number }[] }[]; // toggleable walls, see map/Barrier.ts
   exitAt?: (tx: number, ty: number) => string | undefined;  // optional: which door id an 'E' tile returns to
 }
 
@@ -23,6 +25,7 @@ export const INTERIOR_LEGEND: Record<string, { color: string; solid: boolean }> 
   '0': { color: '#000000', solid: true }, // blacked out
   '.': { color: '#9a7b54', solid: false },
   'E': { color: '#2a1d14', solid: false },
+  'D': { color: '#b9bcc2', solid: true }, // closed garage door (Barrier)
 };
 
 /** Placeholder room: plain floor, wall border, an exit door of `exitW` tiles in the middle of the bottom wall. */
@@ -40,9 +43,20 @@ function box(sx: number, sy: number, exitX: number, exitW = 2): string[] {
   return out;
 }
 
+function garageRows(): string[] {
+  const rows = box(2, 1, 4, 2).map(r => r.replace(/E/g, '#'));
+  const last = rows.length - 1;
+  const put = (y: number, x: number, c: string) => { rows[y] = rows[y].slice(0, x) + c + rows[y].slice(x + 1); };
+  [4, 5, 26, 27].forEach(x => put(last, x, 'E'));
+  for (let y = 3; y <= 7; y++) put(y, 31, 'D');
+  return rows;
+}
+
 export const INTERIORS: Record<string, Interior> = {
-  'test-room':     { id: 'test-room', name: 'TEST ROOM', screensX: 1, screensY: 1, rows: box(1, 1, 7), spawn: { x: 8, y: 8 } },
-  'garage':        { id: 'garage', name: 'GARAGE', screensX: 2, screensY: 1, rows: box(2, 1, 6, 4), floor: '#7d7f84', spawn: { x: 7, y: 8 } },
+  // 2 screens wide: south exits at x4-5 (left door) and x26-27 (right door); closed garage door on the east wall.
+  'garage':        { id: 'garage', name: 'GARAGE', screensX: 2, screensY: 1, floor: '#7d7f84', spawn: { x: 4, y: 9 },
+    rows: garageRows(), exitAt: tx => (tx < 16 ? 'garage-left' : 'garage-right'),
+    barriers: [{ id: 'garage-door', char: 'D', tiles: [3, 4, 5, 6, 7].map(y => ({ x: 31, y })) }] },
   'shed-dungeon':  { id: 'shed-dungeon', name: 'SHED', screensX: 1, screensY: 1, rows: box(1, 1, 7), floor: '#8fa38c', spawn: { x: 8, y: 8 } },
   'shed-gray':     { id: 'shed-gray', name: 'GRAY SHED', screensX: 1, screensY: 1, rows: box(1, 1, 7), floor: '#6f7a8c', spawn: { x: 8, y: 8 } },
   'house': HOUSE,

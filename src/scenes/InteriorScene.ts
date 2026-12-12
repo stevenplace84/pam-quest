@@ -1,8 +1,11 @@
+import { interiorSurface } from '../audio/surfaces';
 import Phaser from 'phaser';
 import { Controls } from '../input';
 import { Player, Facing } from '../Player';
 import { Hearts } from '../ui/Hearts';
 import { TILE, SCREEN_COLS, SCREEN_ROWS, SCREEN_WIDTH, SCREEN_HEIGHT, HUD_WIDTH, PLAY_X, PLAY_Y, FONT } from '../config';
+import { setArea } from '../audio/music';
+import { areaForInterior } from '../audio/songs';
 import { INTERIORS, INTERIOR_LEGEND, Interior } from '../map/interiors';
 
 const SCREEN_W = SCREEN_COLS * TILE;
@@ -44,6 +47,8 @@ export class InteriorScene extends Phaser.Scene {
 
   create() {
     const d = this.def;
+    setArea(areaForInterior(d.id, d.music));
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => setArea('outdoors'));
     const g = this.add.graphics();
     d.rows.forEach((row, ty) => [...row].forEach((c, tx) => {
       const col = c === '.' ? (d.colorAt?.(tx, ty) ?? d.floor) : undefined;
@@ -52,6 +57,7 @@ export class InteriorScene extends Phaser.Scene {
     }));
 
     this.pam = new Player(this, new Controls(this), (this.spawnOverride ?? d.spawn).x, (this.spawnOverride ?? d.spawn).y, 'pam', this.solid);
+    this.pam.surfaceAt = (tx, ty) => interiorSurface(d, tx, ty);
     this.pam.hp = this.hp;
     this.screen = this.screenAt();
     this.cameras.main.setScroll(this.screen.x * SCREEN_W - PLAY_X, this.screen.y * SCREEN_H - PLAY_Y);
@@ -63,7 +69,7 @@ export class InteriorScene extends Phaser.Scene {
     hud(this.add.rectangle(0, 0, SCREEN_WIDTH, PLAY_Y, 0x000000).setOrigin(0));
     hud(this.add.rectangle(0, PLAY_Y + SCREEN_H, SCREEN_WIDTH, SCREEN_HEIGHT - PLAY_Y - SCREEN_H, 0x000000).setOrigin(0));
     hud(this.add.text(4, 6, 'PAMELOT', { fontFamily: FONT, fontSize: '8px', color: '#fcfcfc' }));
-    this.label = hud(this.add.text(4, 70, d.name, { fontFamily: FONT, fontSize: '8px', color: '#bcbcbc' }));
+    this.label = hud(this.add.text(4, 70, d.name, { fontFamily: FONT, fontSize: '8px', color: '#bcbcbc', wordWrap: { width: HUD_WIDTH - 8 } }));
     hud(this.add.text(8, 92, '-LIFE-', { fontFamily: FONT, fontSize: '8px', color: '#d82800' }));
     this.hearts = new Hearts(this, 19, 104, this.pam.maxHp);
     this.hearts.update(this.pam.hp);

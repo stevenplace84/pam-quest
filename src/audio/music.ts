@@ -5,6 +5,7 @@ import Phaser from 'phaser';
 import { Band } from './synth';
 import { YARD_SONG, type Song } from './yardSong';
 import { TITLE_SONG } from './titleSong';
+import { SONGS, AREA_SONG } from './songs';
 
 const MUTE_KEY = 'pamelot.muted';
 const VOLUME = 0.8;
@@ -16,6 +17,8 @@ class MusicPlayer {
   private master?: GainNode;
   private bar = 0;
   private song: Song = YARD_SONG;
+  private songId = 'yard';
+  private savedBar: Record<string, number> = {}; // where each song left off, so returning resumes it
   private nextBarTime = 0;
   private timer?: number;
   private playing = false;
@@ -33,31 +36,44 @@ class MusicPlayer {
     });
   }
 
-  play(song: Song = YARD_SONG) {
-    if (this.playing) return;
+  play(song: Song = YARD_SONG, id = 'yard') {
+    if (this.playing) { if (id !== this.songId) this.crossfadeTo(song, id); return; }
     this.playing = true;
-    this.song = song;
-    this.bar = 0;
+    this.song = song; this.songId = id;
+    this.bar = this.savedBar[id] ?? 0;
     if (this.ctx?.state === 'running') this.startClock();
+  }
+
+  /** Fade the current song out while the new one fades in (from where it last stopped). */
+  crossfadeTo(song: Song, id: string) {
+    this.savedBar[this.songId] = this.bar;
+    this.retire();
+    this.song = song; this.songId = id;
+    this.bar = this.savedBar[id] ?? 0;
+    if (this.ctx?.state === 'running') this.startClock(true);
+  }
+
+  private retire() {
+    if (this.ctx && this.master) {
+      const old = this.master;
+      old.gain.setTargetAtTime(0, this.ctx.currentTime, 0.5);
+      setTimeout(() => old.disconnect(), 3500);
+    }
+    this.master = undefined; this.band = undefined;
   }
 
   stop() {
     this.playing = false;
     if (this.timer !== undefined) clearInterval(this.timer);
     this.timer = undefined;
-    if (this.ctx && this.master) {
-      // Fade out and drop the old band so scheduled notes don't ring on.
-      this.master.gain.setTargetAtTime(0, this.ctx.currentTime, 0.2);
-      const old = this.master;
-      setTimeout(() => old.disconnect(), 1500);
-      this.master = undefined; this.band = undefined;
-    }
+    this.savedBar[this.songId] = this.bar;
+    this.retire();
   }
 
   toggleMute() {
     this.muted = !this.muted;
     localStorage.setItem(MUTE_KEY, this.muted ? '1' : '0');
-    if (this.ctx && this.master) this.master.gain.setTargetAtTime(this.muted ? 0 : VOLUME, this.ctx.currentTime, 0.1);
+    if (this.ctx && this.master) this.master.gain.setTargetAtTime(this.level(), this.ctx.currentTime, 0.1);
   }
 
   private unlock() {
@@ -66,15 +82,21 @@ class MusicPlayer {
     else if (this.playing && this.timer === undefined) this.startClock();
   }
 
-  private startClock() {
+  private level() { return this.muted ? 0 : VOLUME * (this.song.volume ?? 1); }
+
+  private startClock(fadeIn = false) {
     const ctx = this.ctx!;
     if (!this.band) {
       this.master = ctx.createGain();
-      this.master.gain.value = this.muted ? 0 : VOLUME;
+      if (fadeIn) {
+        this.master.gain.value = 0;
+        this.master.gain.setTargetAtTime(this.level(), ctx.currentTime, 0.5);
+      } else this.master.gain.value = this.level();
       this.master.connect(ctx.destination);
       this.band = new Band(ctx, this.master, this.song);
     }
     this.nextBarTime = ctx.currentTime + 0.1;
+    this.bar %= this.band.bars_;
     if (this.timer === undefined) this.timer = window.setInterval(() => this.tick(), 50);
     this.tick();
   }
@@ -109,8 +131,31 @@ let player: MusicPlayer | undefined;
 /** Start the backyard song for this scene; it stops when the scene shuts down. */
 export function playYardMusic(scene: Phaser.Scene) {
   player ??= new MusicPlayer();
-  player.play();
+  setArea('outdoors');
   scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => player?.stop());
+}
+
+let currentArea = 'outdoors';
+const overrides: Record<string, string> = {};
+
+function songFor(area: string) {
+  const id = overrides[area] ?? AREA_SONG[area] ?? 'house';
+  // Fallback chain: a song that doesn't exist yet (e.g. garage) uses the house song.
+  return SONGS[id] ? { id, song: SONGS[id] } : { id: 'house', song: SONGS.house };
+}
+
+/** Switch the music to the song for an area ('outdoors', 'house', 'garage', 'shed'), crossfading. */
+export function setArea(area: string) {
+  currentArea = area;
+  player ??= new MusicPlayer();
+  const { id, song } = songFor(area);
+  player.play(song, id);
+}
+
+/** Make an area play a different registered song (e.g. a record player in the living room). */
+export function setAreaSong(area: string, songId: string) {
+  overrides[area] = songId;
+  if (area === currentArea) setArea(area);
 }
 
 /** Title screen fanfare (its own song), looping until the scene ends. */
