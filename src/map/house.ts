@@ -84,6 +84,7 @@ export const HOUSE: Interior = {
   paint: paintDining,
   talk: [{ x: CLOCK_TILE.x, y: CLOCK_TILE.y, h: 3, reach: 30, lines: DINING_CLOCK_LINES }],
   spawn: { x: SPAWN_TILES.laundry[0], y: SPAWN_TILES.laundry[1] },
+  plants: [{ x: 17, y: 12 }, { x: 45, y: 2 }], // kitchen corner, living room corner
   colorAt: (tx, ty) => ROOMS[room[ty]?.[tx]]?.color,
   nameAt: (tx, ty) => ROOMS[room[ty]?.[tx]]?.name,
   exitAt: (tx, ty) => (tx === 0 ? 'house-master-west' : ty < SR * 1.5 ? 'house-laundry-north' : 'house-laundry-south'),

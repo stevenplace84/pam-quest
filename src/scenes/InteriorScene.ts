@@ -12,6 +12,7 @@ import { DialogBox } from '../ui/DialogBox';
 import { PauseMenu } from '../ui/PauseMenu';
 import { Interactables } from '../interact';
 import { rectHitsBlock } from '../map/blocks';
+import { Watering, addPlant } from '../props/Plant';
 import { INTERIORS, INTERIOR_LEGEND, Interior } from '../map/interiors';
 
 const SCREEN_W = SCREEN_COLS * TILE;
@@ -42,6 +43,7 @@ export class InteriorScene extends Phaser.Scene {
   private pauseMenu!: PauseMenu;
   private interactables = new Interactables();
   private interactWasDown = false;
+  private watering!: Watering;
   private attackWasDown = false;
   private spawnOverride?: { x: number; y: number };
   private label!: Phaser.GameObjects.Text;
@@ -54,6 +56,7 @@ export class InteriorScene extends Phaser.Scene {
       for (let tx = x0; tx <= x1; tx++) {
         const c = this.def.rows[ty]?.[tx];
         if (c === undefined || INTERIOR_LEGEND[c]?.solid !== false) return true;
+        if (this.def.plants?.some(p => p.x === tx && p.y === ty)) return true;
       }
     return false;
   };
@@ -104,6 +107,8 @@ export class InteriorScene extends Phaser.Scene {
       });
     }
     this.spawnJoe();
+    this.watering = new Watering(this, this.pam);
+    for (const p of d.plants ?? []) addPlant(this, this.interactables, this.watering, p.x * TILE + 8, p.y * TILE + 8, true);
     this.cameras.main.fadeIn(200);
   }
 
@@ -141,6 +146,7 @@ export class InteriorScene extends Phaser.Scene {
     if (this.pauseMenu.isOpen) return;
     if (this.scrolling || this.leaving) return;
     const dt = Math.min(delta, 50);
+    if (this.watering.busy) { this.watering.update(dt); this.interactWasDown = !!this.pam.controls.read().interact; return; }
     const input = this.pam.controls.read();
     const pressed = !!input.interact && !this.interactWasDown;
     const spoonPressed = input.attack && !this.attackWasDown;

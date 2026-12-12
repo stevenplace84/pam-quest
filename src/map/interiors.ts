@@ -21,6 +21,7 @@ export interface Interior {
   blocks?: Block[];  // solid furniture rects (tinted + labelled placeholders), see map/blocks.ts
   paint?: (scene: Phaser.Scene) => void; // optional painted decor drawn over the floor/blocks (e.g. art/dining.ts)
   talk?: { x: number; y: number; w?: number; h?: number; reach?: number; lines: string[] }[]; // E-interact spots (tile rect), lines rotate
+  plants?: { x: number; y: number }[]; // potted plants (tile coords): solid, Pam can water them with E
   barriers?: { id: string; char: string; tiles: { x: number; y: number }[] }[]; // toggleable walls, see map/Barrier.ts
   exitAt?: (tx: number, ty: number) => string | undefined;  // optional: which door id an 'E' tile returns to
 }
