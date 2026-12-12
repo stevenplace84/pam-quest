@@ -12,7 +12,7 @@ import type { Door } from './doors';
 // (0,2) is split: master bath (left, reached from the master bedroom's north wall) + guest bath (right).
 // Exits: laundry top/bottom, master bedroom west wall. They return Pam to the DOORS entries below.
 
-const ERTE_LOCAL = { x: 10, y: 0 };
+const ERTE_LOCAL = { x: 12, y: 0 };
 const W = 3 * SC, H = 4 * SR;
 const grid: string[][] = Array.from({ length: H }, () => Array(W).fill('#'));
 const room: string[][] = Array.from({ length: H }, () => Array(W).fill(''));
@@ -48,11 +48,12 @@ const KX = SC, KY = SR;
 const kb = (x: number, y: number, w: number, h: number, color: string, label?: string): Block => ({ x: KX + x, y: KY + y, w, h, color, label });
 const GR = '#a58a63';
 const KITCHEN_BLOCKS: Block[] = [
-  kb(0, 5, 1, 4, GR, 'SINK'), kb(0, 9, 2, 1, GR, 'DISH'),           // sink counters: west wall (lower) turning along the south wall
-  kb(2, 9, 2, 1, '#5a3b26', 'PANTRY'), kb(4, 9, 2, 1, GR, 'MICRO'),
-  kb(6, 9, 3, 1, '#9aa0a8', 'STOVE'), kb(9, 9, 2, 1, GR), kb(14, 9, 1, 1, '#333', 'COFFEE'),
+  // West wall run, south to north: microwave (SW corner), sink, dishwasher, coffee (one block extended north).
+  kb(0, 9, 1, 1, '#9aa0a8', 'MICRO'), kb(0, 6, 1, 3, GR, 'SINK'), kb(0, 5, 1, 1, '#b9bcc2', 'DISH'), kb(0, 4, 1, 1, '#333', 'COFFEE'),
+  // South wall, left to right: counter, stove, pantry (east of stove), counter, [hall opening x11-13], counter.
+  kb(1, 9, 2, 1, GR), kb(3, 9, 3, 1, '#9aa0a8', 'STOVE'), kb(6, 9, 2, 1, '#5a3b26', 'PANTRY'), kb(8, 9, 3, 1, GR), kb(14, 9, 1, 1, GR),
   kb(13, 0, 2, 2, '#c9ced4', 'FRIDGE'),                              // doors open south: row 2 stays clear
-  kb(9, 1, 2, 2, GR, 'ISLAND'), kb(9, 0, 1, 1, GR),                                      // peninsula; Erté sits on its top
+  kb(8, 0, 5, 2, GR, 'ISLAND'),                                      // wide island along the north, ends at the fridge; Erté on top
   kb(ERTE_LOCAL.x, ERTE_LOCAL.y, 1, 1, '#8c7a9e', 'ERTE'),
 ];
 export const ERTE_SPOT = { tx: KX + ERTE_LOCAL.x, ty: KY + ERTE_LOCAL.y, facing: 'west' as const };
