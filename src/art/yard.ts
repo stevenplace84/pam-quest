@@ -787,7 +787,7 @@ function drawProps(g: Ctx, lights: Ctx) {
     if (c === 'x') { // iron patio chair with lime cushion
       ironChair(g, X + 8, Y + 8);
     }
-    if (c === 'o') planter(g, X, Y, tx * 7 + ty);
+    if (c === 'o') { planter(g, X, Y, tx * 7 + ty); yardProps.planters.push([X, Y]); }
     if (c === 'e') { // fern + impatiens bed
       fern(g, X + 8, Y + 14, 7);
       const r = rand(tx * 31 + ty);
@@ -833,7 +833,7 @@ function ironChair(g: Ctx, cx: number, cy: number) {
 let buildingBoxes: Box[] = [];
 let tireSwing: [number, number] | null = null;
 /** Pixel positions (top-left of tile) of the painted tire swing and mailboxes, filled by drawYard. */
-export const yardProps = { tire: null as [number, number] | null, mailboxes: [] as [number, number][] };
+export const yardProps = { tire: null as [number, number] | null, mailboxes: [] as [number, number][], planters: [] as [number, number][] };
 const inAnyBuilding = (tx: number, ty: number) => buildingBoxes.some(b => tx >= b.x0 && tx <= b.x1 && ty >= b.y0 && ty <= b.y1);
 function mailbox(g: Ctx, X: number, Y: number) {
   shadow(g, () => R(g, X + 8, Y + 12, 8, 3, '#000'), 0.3);
@@ -925,7 +925,7 @@ function egret(g: Ctx, x: number, footY: number) {
 
 // ---------------------------------------------------------------- entry point
 export function drawYard(base: Ctx, over: Ctx, lights: Ctx) {
-  yardProps.mailboxes.length = 0; yardProps.tire = null;
+  yardProps.mailboxes.length = 0; yardProps.planters.length = 0; yardProps.tire = null;
   base.imageSmoothingEnabled = false;
   drawGround(base);
   drawDeckEdges(base);
