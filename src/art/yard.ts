@@ -436,7 +436,7 @@ function drawGrayShed(g: Ctx, b: Box) {
   for (let i = 0; i < 7; i++) line(g, X + 30, wallTop + 7, X + 24 + i * 2, wallTop + 12 + (i % 3) * 2, i % 2 ? '#9ac46a' : '#d8e8b0');
 }
 
-/** The she-shed: tiny olive cottage, open front, teal pillows on a lavender daybed. */
+/** The she-shed: tiny green vinyl-sided cottage, closed front wall, no door. */
 function drawSheShed(g: Ctx, b: Box) {
   const { X, Y, W, H } = px(b);
   buildingShadow(g, X, Y, W, H);
@@ -445,25 +445,13 @@ function drawSheShed(g: Ctx, b: Box) {
   shingles(g, mid, Y, W / 2, wallTop - Y, C.shingle, C.shingleDk, C.shingleLt, 34);
   R(g, mid - 1, Y, 2, wallTop - Y, C.shingleLt);
   outlineRect(g, X, Y, W, wallTop - Y);
-  siding(g, X, wallTop, W, Y + H - wallTop, '#bdb35e', '#958c40', '#d2c978');
+  siding(g, X, wallTop, W, Y + H - wallTop, '#7f9a62', '#61794a', '#98b27c');
   line(g, X + 1, wallTop + 2, mid, wallTop - 5, C.trim); line(g, X + W - 2, wallTop + 2, mid, wallTop - 5, C.trim);
   R(g, X, wallTop + 2, 3, Y + H - wallTop - 2, C.trim); R(g, X + W - 3, wallTop + 2, 3, Y + H - wallTop - 2, C.trim);
   // eagle ornament on the peak
   R(g, mid - 2, wallTop - 6, 4, 3, '#a0a09a'); P(g, mid - 3, wallTop - 7, '#a0a09a'); P(g, mid + 2, wallTop - 7, '#a0a09a');
-  const ps = inBox(b, 'p');
-  if (ps.length) {
-    const ox0 = Math.min(...ps.map(t => t[0])) * TILE - 2, ox1 = (Math.max(...ps.map(t => t[0])) + 1) * TILE + 2;
-    const oy0 = wallTop + 4, oy1 = Y + H - 2;
-    R(g, ox0 - 3, oy0 - 3, ox1 - ox0 + 6, oy1 - oy0 + 3, C.trim);
-    R(g, ox0, oy0, ox1 - ox0, oy1 - oy0, '#d9d4ca');
-    shadow(g, () => R(g, ox0, oy0, ox1 - ox0, 5, '#000'), 0.3);
-    R(g, ox0 + 3, oy0 + 6, 10, 1, '#8a7a6a'); R(g, ox1 - 13, oy0 + 6, 10, 1, '#8a7a6a');
-    P(g, ox0 + 5, oy0 + 5, '#3a2a1a'); P(g, ox0 + 9, oy0 + 4, '#b03030'); P(g, ox1 - 8, oy0 + 5, '#2a5a8a');
-    R(g, ox0 + 1, oy1 - 9, ox1 - ox0 - 2, 8, C.lavender); R(g, ox0 + 1, oy1 - 9, ox1 - ox0 - 2, 1, '#b4a8ee');
-    R(g, ox0 + 1, oy1 - 3, ox1 - ox0 - 2, 2, '#6f61b8');
-    for (const [cx, c] of [[ox0 + 6, C.teal], [ox0 + 14, C.tealLt], [ox1 - 13, C.teal], [ox1 - 6, '#18565e']] as const) oval(g, cx, oy1 - 11, 4, 3, c);
-    R(g, ox0, oy1 - 1, ox1 - ox0, 1, '#6a5a48');
-  }
+  // closed front wall (no door): one small white-trimmed window
+  windowPane(g, Math.round(mid) - 7, wallTop + 8, 14, 12);
   // hanging planters + asparagus ferns at the corners
   for (const hx of [X + 5, X + W - 5]) { R(g, hx, wallTop + 3, 1, 4, '#333'); oval(g, hx, wallTop + 9, 3, 2, '#e8e4dc'); for (let i = 0; i < 5; i++) line(g, hx, wallTop + 9, hx - 3 + i * 1.5, wallTop + 14, '#7fae4a'); }
   fern(g, X + 3, Y + H, 7); fern(g, X + W - 3, Y + H, 7);
@@ -787,7 +775,7 @@ function drawProps(g: Ctx, lights: Ctx) {
     if (c === 'x') { // iron patio chair with lime cushion
       ironChair(g, X + 8, Y + 8);
     }
-    if (c === 'o') planter(g, X, Y, tx * 7 + ty);
+    if (c === 'o') { planter(g, X, Y, tx * 7 + ty); yardProps.planters.push([X, Y]); }
     if (c === 'e') { // fern + impatiens bed
       fern(g, X + 8, Y + 14, 7);
       const r = rand(tx * 31 + ty);
@@ -833,7 +821,7 @@ function ironChair(g: Ctx, cx: number, cy: number) {
 let buildingBoxes: Box[] = [];
 let tireSwing: [number, number] | null = null;
 /** Pixel positions (top-left of tile) of the painted tire swing and mailboxes, filled by drawYard. */
-export const yardProps = { tire: null as [number, number] | null, mailboxes: [] as [number, number][] };
+export const yardProps = { tire: null as [number, number] | null, mailboxes: [] as [number, number][], planters: [] as [number, number][] };
 const inAnyBuilding = (tx: number, ty: number) => buildingBoxes.some(b => tx >= b.x0 && tx <= b.x1 && ty >= b.y0 && ty <= b.y1);
 function mailbox(g: Ctx, X: number, Y: number) {
   shadow(g, () => R(g, X + 8, Y + 12, 8, 3, '#000'), 0.3);
@@ -925,7 +913,7 @@ function egret(g: Ctx, x: number, footY: number) {
 
 // ---------------------------------------------------------------- entry point
 export function drawYard(base: Ctx, over: Ctx, lights: Ctx) {
-  yardProps.mailboxes.length = 0; yardProps.tire = null;
+  yardProps.mailboxes.length = 0; yardProps.planters.length = 0; yardProps.tire = null;
   base.imageSmoothingEnabled = false;
   drawGround(base);
   drawDeckEdges(base);
