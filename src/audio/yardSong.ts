@@ -91,3 +91,6 @@ export function parseBar(bar: string): NoteEv[] {
 }
 
 export const BARS = SECTIONS.length * 8;
+
+export interface Song { bpm: number; chords: typeof CHORDS; sections: Section[] }
+export const YARD_SONG: Song = { bpm: BPM, chords: CHORDS, sections: SECTIONS };

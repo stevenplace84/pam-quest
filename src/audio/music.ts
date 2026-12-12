@@ -2,8 +2,9 @@
 // something, so the music starts on the first key, click, or tap. M (or the
 // controller's Select button) mutes, and the choice is remembered.
 import Phaser from 'phaser';
-import { Band, BAR } from './synth';
-import { BARS } from './yardSong';
+import { Band } from './synth';
+import { YARD_SONG, type Song } from './yardSong';
+import { TITLE_SONG } from './titleSong';
 
 const MUTE_KEY = 'pamelot.muted';
 const VOLUME = 0.8;
@@ -14,7 +15,7 @@ class MusicPlayer {
   private band?: Band;
   private master?: GainNode;
   private bar = 0;
-  private loopBars = BARS;
+  private song: Song = YARD_SONG;
   private nextBarTime = 0;
   private timer?: number;
   private playing = false;
@@ -32,10 +33,10 @@ class MusicPlayer {
     });
   }
 
-  play(loopBars = BARS) {
+  play(song: Song = YARD_SONG) {
     if (this.playing) return;
     this.playing = true;
-    this.loopBars = loopBars;
+    this.song = song;
     this.bar = 0;
     if (this.ctx?.state === 'running') this.startClock();
   }
@@ -71,7 +72,7 @@ class MusicPlayer {
       this.master = ctx.createGain();
       this.master.gain.value = this.muted ? 0 : VOLUME;
       this.master.connect(ctx.destination);
-      this.band = new Band(ctx, this.master);
+      this.band = new Band(ctx, this.master, this.song);
     }
     this.nextBarTime = ctx.currentTime + 0.1;
     if (this.timer === undefined) this.timer = window.setInterval(() => this.tick(), 50);
@@ -88,10 +89,10 @@ class MusicPlayer {
     const ctx = this.ctx;
     if (!ctx || !this.band || ctx.state !== 'running') return;
     this.resync();
-    while (this.nextBarTime < ctx.currentTime + LOOKAHEAD + BAR) {
+    while (this.nextBarTime < ctx.currentTime + LOOKAHEAD + this.band.barLen) {
       this.band.scheduleBar(this.bar, this.nextBarTime);
-      this.bar = (this.bar + 1) % this.loopBars;
-      this.nextBarTime += BAR;
+      this.bar = (this.bar + 1) % this.band.bars_;
+      this.nextBarTime += this.band.barLen;
     }
   }
 
@@ -112,9 +113,9 @@ export function playYardMusic(scene: Phaser.Scene) {
   scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => player?.stop());
 }
 
-/** Title screen intro: the song's intro and first theme (16 bars) on loop, until the scene ends. */
+/** Title screen fanfare (its own song), looping until the scene ends. */
 export function playTitleMusic(scene: Phaser.Scene) {
   player ??= new MusicPlayer();
-  player.play(16);
+  player.play(TITLE_SONG);
   scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => player?.stop());
 }
