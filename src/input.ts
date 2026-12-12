@@ -2,14 +2,16 @@ import Phaser from 'phaser';
 
 export interface InputState {
   up: boolean; down: boolean; left: boolean; right: boolean;
-  attack: boolean; // B on the NES pad: wooden spoon
+  attack: boolean; // A on the NES pad: wooden spoon
+  item: boolean;   // B on the NES pad: the found item (flamethrower); swings the spoon until one is found
 }
 
-// Keyboard (arrows/WASD + Space/J) merged with any connected gamepad (D-pad or left stick, A/B buttons).
+// Keyboard (arrows/WASD, Space/J = A, X/K = B) merged with any connected gamepad
+// (D-pad or left stick; bottom button = A, right or left face button = B).
 export class Controls {
   private keys: Record<string, Phaser.Input.Keyboard.Key>;
   constructor(private scene: Phaser.Scene) {
-    this.keys = scene.input.keyboard!.addKeys('UP,DOWN,LEFT,RIGHT,W,A,S,D,SPACE,J') as Record<string, Phaser.Input.Keyboard.Key>;
+    this.keys = scene.input.keyboard!.addKeys('UP,DOWN,LEFT,RIGHT,W,A,S,D,SPACE,J,X,K') as Record<string, Phaser.Input.Keyboard.Key>;
   }
 
   get pad(): Phaser.Input.Gamepad.Gamepad | undefined {
@@ -25,7 +27,8 @@ export class Controls {
       down: k.DOWN.isDown || k.S.isDown || !!p?.down || ay > 0.5,
       left: k.LEFT.isDown || k.A.isDown || !!p?.left || ax < -0.5,
       right: k.RIGHT.isDown || k.D.isDown || !!p?.right || ax > 0.5,
-      attack: k.SPACE.isDown || k.J.isDown || !!p?.A || !!p?.B,
+      attack: k.SPACE.isDown || k.J.isDown || !!p?.A,
+      item: k.X.isDown || k.K.isDown || !!p?.B || !!p?.X,
     };
   }
 }
