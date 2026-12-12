@@ -1,4 +1,4 @@
-# Pam's Quest
+# Pamelot
 
 A Zelda 1-style browser game: Pam delivers presents to her grandkids.
 

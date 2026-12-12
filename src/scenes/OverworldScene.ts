@@ -81,7 +81,7 @@ export class OverworldScene extends Phaser.Scene {
     this.miniDot = hud(this.add.rectangle(mx, my, 2, 2, 0xfc4040).setOrigin(0)) as Phaser.GameObjects.Rectangle;
     this.tweens.add({ targets: this.miniDot, alpha: 0.2, duration: 300, yoyo: true, repeat: -1 });
 
-    text(92, 10, "PAM'S QUEST");
+    text(92, 10, 'PAMELOT');
     text(196, 10, '-LIFE-', '#d82800');
     for (let i = 0; i < 3; i++) hud(this.add.image(204 + i * 9, 22, 'heart').setOrigin(0));
     text(92, 26, 'BACKYARD', '#bcbcbc');
