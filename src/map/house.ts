@@ -87,6 +87,8 @@ const SPAWN_TILES: Record<string, [number, number]> = {
 export const HOUSE: Interior = {
   id: 'house', name: 'HOUSE', screensX: 3, screensY: 4,
   rows: grid.map(r => r.join('')),
+  // Striped kitchen rug (local x1-3, y5-8) sounds like carpet.
+  surfaceAt: (tx, ty) => (tx >= KX + 1 && tx <= KX + 3 && ty >= KY + 5 && ty <= KY + 8 ? 'carpet' : undefined),
   blocks: [...KITCHEN_BLOCKS, ...DINING_BLOCKS, ...LIVING_TOP_BLOCKS, ...LIVING_BOTTOM_BLOCKS],
   // One hook for all room art + interactions (paint, E-talk spots).
   setup: (scene, api) => {

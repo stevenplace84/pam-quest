@@ -21,6 +21,8 @@ const INDOOR: [RegExp, Surface][] = [
   [/HALL|DINING/, 'wood'],
 ];
 export function interiorSurface(def: Interior, tx: number, ty: number): Surface {
+  const o = def.surfaceAt?.(tx, ty) as Surface | undefined;
+  if (o) return o;
   const n = (def.nameAt?.(tx, ty) ?? def.name).toUpperCase();
   return INDOOR.find(([re]) => re.test(n))?.[1] ?? 'gravel';
 }
