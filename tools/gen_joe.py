@@ -54,8 +54,8 @@ HEAD_SIDE = [
  '....oHSSTMSo....',
 ]
 BODY_DOWN = [
- '...oJltggtlJo...',
- '...oJltggtlJo...',
+ '...oJlttttlJo...',
+ '...oJlttttlJo...',
  '...oJjlttljJo...',
  '...ojJJjjJJjo...',
 ]
