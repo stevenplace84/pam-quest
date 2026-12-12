@@ -27,7 +27,7 @@ export class ErteStatue implements Interactable {
       tex.refresh();
     }
     this.cx = tx * TILE + TILE / 2;
-    this.cy = ty * TILE + TILE;
+    this.cy = (ty + 1) * TILE + 10; // island is 2 rows deep and sits against the north wall: stand near its front so 32px fits on screen
     // 48x64 -> 24x32: two tiles tall, rising over the island north edge; depth just above the island, below Pam when she is south of it.
     this.sprite = scene.add.image(this.cx, this.cy, key).setOrigin(0.5, 1).setScale(0.5).setDepth(5);
   }
