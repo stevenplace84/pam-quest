@@ -39,7 +39,7 @@ const STORY = [
 const IDLE_BEFORE_STORY_MS = 12000;
 
 // Title screen: big pixel "PAMELOT" over the front of Pam's house, "PRESS START"
-// blinking below. Enter/Space/click or any controller button starts the game.
+// blinking below. Enter/Space or any controller button starts the game.
 export class TitleScene extends Phaser.Scene {
   private started = false;
   private story?: Phaser.GameObjects.Container;
@@ -69,7 +69,7 @@ export class TitleScene extends Phaser.Scene {
     this.tweens.add({ targets: title, y: 26, duration: 900, ease: 'Bounce.easeOut' });
     this.tweens.add({ targets: [spoon, sub], alpha: 1, delay: 900, duration: 400 });
 
-    const press = this.add.text(W / 2, 156, 'PRESS START', {
+    const press = this.add.text(W / 2, 156, 'PRESS ENTER', {
       fontFamily: FONT, fontSize: '8px', color: '#fcfcfc', stroke: '#000000', strokeThickness: 3,
     }).setOrigin(0.5, 0).setShadow(1, 1, '#000000', 0, false, true);
     this.time.addEvent({ delay: 500, loop: true, callback: () => press.setVisible(!press.visible) });
@@ -88,9 +88,11 @@ export class TitleScene extends Phaser.Scene {
     kb.on('keydown-J', () => this.kickSwing());
     kb.on('keydown-X', () => this.kickSwing());
     kb.on('keydown-K', () => this.kickSwing());
-    // Clicking the tire swing pushes it; clicking anywhere else starts the game.
+    // Clicking only unlocks audio (music.ts listens for pointerdown) and may push the tire swing.
+    // The game starts on Enter/Space/pad button, never on a click.
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
-      if (Math.abs(p.x - 68) < 14 && p.y > 55 && p.y < 150) { this.kickSwing(); this.resetIdle(); } else this.start();
+      if (Math.abs(p.x - 68) < 14 && p.y > 55 && p.y < 150) this.kickSwing();
+      this.poke();
     });
     this.input.gamepad?.on('down', () => this.start());
 
