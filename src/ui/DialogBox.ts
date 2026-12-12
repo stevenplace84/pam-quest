@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { playSfx } from '../audio/sfx';
 import { SCREEN_WIDTH, SCREEN_HEIGHT, SCREEN_COLS, SCREEN_ROWS, TILE, FONT } from '../config';
 
 // The play area is the bottom-right 256x176 of the screen (the HUD sits above or to the left).
@@ -27,6 +28,7 @@ export class DialogBox {
     this.text.setText(s);
     this.box.setVisible(true); this.text.setVisible(true);
     this.isOpen = true;
+    playSfx('blip');
   }
 
   close() {

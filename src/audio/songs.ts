@@ -3,11 +3,12 @@
 import type { Song } from './yardSong';
 import { YARD_SONG } from './yardSong';
 import { HOUSE_SONG } from './houseSong';
+import { GARAGE_SONG } from './garageSong';
 
 export const SONGS: Record<string, Song> = {
   yard: YARD_SONG,
   house: HOUSE_SONG,
-  // garage: GARAGE_SONG,   // smooth-rock garage song (separate task); until it is added the garage uses the house song
+  garage: GARAGE_SONG,
 };
 
 export const AREA_SONG: Record<string, string> = {

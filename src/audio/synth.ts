@@ -13,6 +13,8 @@ const ARPS: Record<string, number[]> = {
   flow:    [0, -1, 1, -1, 2, -1, 3, -1, 4, -1, 3, -1, 2, -1, 1, -1],
   felt:    [0, -1, -1, -1, 1, -1, -1, -1, 2, -1, -1, 3, -1, -1, 1, -1],
   sparkle: [0, 2, 3, 4, 3, 2, 4, 5, 3, 4, 5, 4, 2, 3, 4, 2],
+  // Clean-guitar fingerpicking (eighths).
+  pick:    [0, -1, 2, -1, 3, -1, 4, -1, 3, -1, 2, -1, 4, -1, 3, -1],
 };
 
 interface Channel { input: GainNode }
@@ -97,12 +99,31 @@ export class Band {
     const i = bar % 8;
     const chord = this.song.chords[sec.chords[i]];
 
-    for (const m of chord.pad) this.pad(t, BAR, m);
+    if (sec.padVoice !== 'none') for (const m of chord.pad) {
+      if (sec.padVoice === 'epiano') this.epiano(t, m);
+      else if (sec.padVoice === 'organ') this.organ(t, BAR, m);
+      else this.pad(t, BAR, m);
+    }
+    if (sec.guitar) {
+      const root = chord.bass + 12;
+      const hits: [number, number][] = sec.guitar === 'chug'
+        ? [0, 2, 4, 6, 8, 10, 12, 14].map(s => [s, 1] as [number, number])
+        : sec.guitar === 'riff' ? [[0, 5], [6, 2], [8, 2], [10, 2], [12, 4]] : [[0, 14], [8, 6]];
+      for (const [s, len] of hits) this.power(t + s * STEP, root, sec.guitar === 'chug' ? STEP * 1.6 : STEP * len, s === 0 ? 1 : 0.8);
+    }
 
+    if (sec.arp === 'strum') {
+      for (const [s, vel] of [[0, 1], [6, 0.7], [10, 0.85], [14, 0.6]]) this.strum(t + s * STEP, chord.pad, vel, s === 14);
+    }
     const arp = ARPS[sec.arp];
     if (arp) {
       const tones = [...chord.pad.map(m => m + 12), chord.pad[1] + 24, chord.pad[2] + 24];
-      arp.forEach((idx, s) => { if (idx >= 0) this.song.keys ? this.piano(t + s * STEP, tones[idx], s % 4 === 0 ? 0.55 : 0.4, this.ch.arp.input) : this.pluck(t + s * STEP, tones[idx], s % 4 === 0 ? 1 : 0.7); });
+      arp.forEach((idx, s) => {
+        if (idx < 0) return;
+        if (sec.arp === 'pick') this.guitar(t + s * STEP, tones[idx], s % 4 === 0 ? 1 : 0.7, 0.9);
+        else if (this.song.keys) this.piano(t + s * STEP, tones[idx], s % 4 === 0 ? 0.55 : 0.4, this.ch.arp.input);
+        else this.pluck(t + s * STEP, tones[idx], s % 4 === 0 ? 1 : 0.7);
+      });
     }
 
     if (sec.bass === 'pedal') {
@@ -110,6 +131,17 @@ export class Band {
     } else if (sec.bass === 'roots') {
       this.bass(t, STEP * 7, chord.bass);
       this.bass(t + STEP * 8, STEP * 6, chord.bass + 7);
+    } else if (sec.bass === 'rock') {
+      // Pumping riff: root, octave pop, then a climb through the third and fifth.
+      for (const [st, len, off] of [[0, 2, 0], [2, 1, 0], [3, 1, 12], [4, 1, 0], [5, 1, 0], [6, 1, 4], [7, 1, 7]] as const)
+        this.bass(t + st * 2 * STEP, len * 2 * STEP * 0.9, chord.bass + off);
+    } else if (sec.bass === 'drive') {
+      for (let e = 0; e < 8; e++) this.bass(t + e * 2 * STEP, STEP * 1.8, chord.bass + (e === 3 || e === 7 ? 12 : 0));
+    } else if (sec.bass === 'groove') {
+      this.bass(t, STEP * 5, chord.bass);
+      this.bass(t + STEP * 6, STEP * 2, chord.bass);
+      this.bass(t + STEP * 8, STEP * 3, chord.bass + 7);
+      this.bass(t + STEP * 12, STEP * 3, chord.bass + 12);
     } else if (sec.bass === 'walk') {
       this.bass(t, STEP * 5, chord.bass);
       this.bass(t + STEP * 6, STEP * 2, chord.bass + 12);
@@ -117,7 +149,23 @@ export class Band {
       this.bass(t + STEP * 12, STEP * 3, chord.pad[1] - 12);
     }
 
-    if (sec.drums !== 'none') {
+    if (sec.drums === 'rock') {
+      const fill = i === 7;
+      if (i === 0) this.crash(t);
+      for (let s = 0; s < 16; s += 2) this.hat(t + s * STEP, s % 4 === 0 ? 1 : 0.7, s === 14 && !fill);
+      this.kick(t, 1.5); this.kick(t + STEP * 8, 1.4); if (i % 2) this.kick(t + STEP * 10, 1.1); else this.kick(t + STEP * 6, 0.9);
+      this.snare(t + STEP * 4, 1.6);
+      if (fill) { this.snare(t + STEP * 12, 1.4); [[12, 190], [13, 160], [14, 130], [15, 100]].forEach(([s, f]) => this.tom(t + s * STEP, f, 1)); this.kick(t + STEP * 14, 1.2); }
+      else this.snare(t + STEP * 12, 1.6);
+    } else if (sec.drums === 'kit') {
+      for (let s = 0; s < 16; s += 2) this.hat(t + s * STEP, s % 4 === 0 ? 0.8 : 0.5, s === 14);
+      this.kick(t, 0.8); this.kick(t + STEP * 7, 0.45); this.kick(t + STEP * 10, 0.7);
+      this.snare(t + STEP * 4, 1); this.snare(t + STEP * 12, 1);
+    } else if (sec.drums === 'brush') {
+      for (let s = 0; s < 16; s += 2) this.hat(t + s * STEP, 0.35, false);
+      this.kick(t, 0.5); this.kick(t + STEP * 10, 0.35);
+      this.snare(t + STEP * 4, 0.35); this.snare(t + STEP * 12, 0.35);
+    } else if (sec.drums !== 'none') {
       for (let s = 2; s < 16; s += 4) this.shaker(t + s * STEP, 0.8);
       if (sec.drums === 'soft') {
         for (let s = 0; s < 16; s += 2) if (s % 4 === 0) this.shaker(t + s * STEP, 0.35);
@@ -127,6 +175,7 @@ export class Band {
 
     if (sec.lead) for (const n of this.bars(sec.lead)[i]) {
       if (this.song.keys) this.piano(t + n.step * STEP, n.midi, 0.9, this.ch.lead.input, n.len * STEP);
+      else if (sec.leadVoice === 'guitar' || sec.leadVoice === 'slide') this.guitarLead(t + n.step * STEP, n.len * STEP, n.midi, sec.leadVoice === 'slide');
       else this.flute(t + n.step * STEP, n.len * STEP, n.midi);
     }
     if (sec.bell) for (const n of this.bars(sec.bell)[i]) this.bell(t + n.step * STEP, n.midi + (sec.bellOctave ?? 0));
@@ -223,6 +272,142 @@ export class Band {
     o.connect(f); s.connect(f); f.connect(g).connect(this.ch.bass.input);
     this.env(g, t, 0.01, 0.8, 0.55, t + dur, 0.12);
     o.start(t); s.start(t); o.stop(t + dur + 0.3); s.stop(t + dur + 0.3);
+  }
+
+
+  // ---- soft-rock instruments (garage song) ----
+
+  /** Clean electric guitar pluck: detuned triangle+saw through a closing low-pass. */
+  private guitar(t: number, m: number, vel: number, dur: number) {
+    const c = this.ctx, f = c.createBiquadFilter(), g = c.createGain();
+    f.type = 'lowpass'; f.Q.value = 1;
+    f.frequency.setValueAtTime(3000, t); f.frequency.exponentialRampToValueAtTime(700, t + dur * 0.6);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.32 * vel, t + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    f.connect(g).connect(this.ch.arp.input);
+    for (const [type, det, amp] of [['triangle', -5, 1], ['sawtooth', 6, 0.25]] as const) {
+      const o = c.createOscillator(), og = c.createGain();
+      o.type = type; o.frequency.value = hz(m); o.detune.value = det; og.gain.value = amp;
+      o.connect(og).connect(f); o.start(t); o.stop(t + dur + 0.05);
+    }
+  }
+
+  /** Down-strum: the chord's notes rolled a few milliseconds apart. */
+  private strum(t: number, notes: number[], vel: number, up: boolean) {
+    const order = up ? [...notes].reverse() : notes;
+    order.forEach((m, k) => this.guitar(t + k * 0.012, m + 12, vel * 0.7, 0.7));
+  }
+
+  /** Singing guitar lead, optionally sliding up into each note. */
+  private guitarLead(t: number, dur: number, m: number, slide: boolean) {
+    const c = this.ctx, g = c.createGain(), f = c.createBiquadFilter();
+    f.type = 'lowpass'; f.frequency.value = 2600; f.Q.value = 2;
+    const o = c.createOscillator(); o.type = 'sawtooth';
+    const o2 = c.createOscillator(); o2.type = 'triangle';
+    const o2g = c.createGain(); o2g.gain.value = 0.6;
+    if (slide) {
+      for (const x of [o, o2]) {
+        x.frequency.setValueAtTime(hz(m - 3), t);
+        x.frequency.exponentialRampToValueAtTime(hz(m), t + 0.09);
+      }
+    } else { o.frequency.value = hz(m); o2.frequency.value = hz(m); }
+    const lfo = c.createOscillator(); lfo.frequency.value = 5.5;
+    const depth = c.createGain(); depth.gain.setValueAtTime(0, t);
+    depth.gain.linearRampToValueAtTime(dur > 0.5 ? 16 : 0, t + Math.min(dur, 0.8));
+    lfo.connect(depth); depth.connect(o.detune); depth.connect(o2.detune);
+    o.connect(f); o2.connect(o2g).connect(f);
+    if (slide) { const sh = c.createWaveShaper(); sh.curve = this.drive().curve; sh.oversample = '2x'; f.connect(sh).connect(g); } else f.connect(g);
+    g.connect(this.ch.lead.input);
+    const end = t + dur * 0.96;
+    this.env(g, t, 0.02, 0.5, 0.4, end, 0.3);
+    for (const s of [o, o2, lfo]) { s.start(t); s.stop(end + 0.5); }
+  }
+
+  /** Warm electric piano: sine body with a short tine on the attack. */
+  private epiano(t: number, m: number) {
+    const c = this.ctx, g = c.createGain();
+    g.connect(this.ch.pad.input);
+    for (const [ratio, amp, decay] of [[1, 0.5, 2.4], [2, 0.12, 1.2], [7, 0.05, 0.25]]) {
+      const o = c.createOscillator(); o.type = 'sine'; o.frequency.value = hz(m) * ratio;
+      const og = c.createGain();
+      og.gain.setValueAtTime(0, t); og.gain.linearRampToValueAtTime(amp, t + 0.006);
+      og.gain.exponentialRampToValueAtTime(0.001, t + decay);
+      o.connect(og).connect(g); o.start(t); o.stop(t + decay + 0.05);
+    }
+  }
+
+  private snare(t: number, vel: number) {
+    const c = this.ctx, n = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+    n.buffer = this.noise; f.type = 'bandpass'; f.frequency.value = 2200; f.Q.value = 0.8;
+    g.gain.setValueAtTime(0.5 * vel, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+    n.connect(f).connect(g).connect(this.ch.drum.input);
+    n.start(t, Math.random() * 0.8); n.stop(t + 0.2);
+    const o = c.createOscillator(), og = c.createGain();
+    o.type = 'triangle'; o.frequency.setValueAtTime(220, t); o.frequency.exponentialRampToValueAtTime(150, t + 0.08);
+    og.gain.setValueAtTime(0.4 * vel, t); og.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
+    o.connect(og).connect(this.ch.drum.input); o.start(t); o.stop(t + 0.12);
+  }
+
+  private hat(t: number, vel: number, open: boolean) {
+    const c = this.ctx, n = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+    n.buffer = this.noise; f.type = 'highpass'; f.frequency.value = 8000;
+    const len = open ? 0.22 : 0.045;
+    g.gain.setValueAtTime(0.22 * vel, t); g.gain.exponentialRampToValueAtTime(0.001, t + len);
+    n.connect(f).connect(g).connect(this.ch.drum.input);
+    n.start(t, Math.random() * 0.8); n.stop(t + len + 0.03);
+  }
+
+  // ---- rock band ----
+  private shaper?: WaveShaperNode;
+  private drive() {
+    if (!this.shaper) {
+      const s = this.ctx.createWaveShaper(), n = 1024, k = new Float32Array(n);
+      for (let i = 0; i < n; i++) { const x = (i / (n - 1)) * 2 - 1; k[i] = Math.tanh(x * 5) * 0.8; }
+      s.curve = k; s.oversample = '2x'; this.shaper = s;
+    }
+    return this.shaper;
+  }
+
+  /** Distorted power chord (root, fifth, octave) with an amp-like low-pass. */
+  private power(t: number, root: number, dur: number, vel: number) {
+    const c = this.ctx, g = c.createGain(), f = c.createBiquadFilter(), pre = c.createGain();
+    f.type = 'lowpass'; f.frequency.value = 2800; f.Q.value = 0.7; pre.gain.value = 0.5;
+    const sh = c.createWaveShaper(); sh.curve = this.drive().curve; sh.oversample = '2x';
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.42 * vel, t + 0.006);
+    g.gain.setTargetAtTime(0.28 * vel, t + 0.01, 0.25); g.gain.setTargetAtTime(0, t + dur, 0.04);
+    pre.connect(sh).connect(f).connect(g).connect(this.ch.arp.input);
+    for (const [m, det] of [[root, -6], [root + 7, 5], [root + 12, -4], [root, 7]]) {
+      const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = hz(m); o.detune.value = det;
+      o.connect(pre); o.start(t); o.stop(t + dur + 0.4);
+    }
+  }
+
+  /** Drawbar organ with a slow leslie shimmer. */
+  private organ(t: number, dur: number, m: number) {
+    const c = this.ctx, g = c.createGain(), lfo = c.createOscillator(), d = c.createGain();
+    lfo.frequency.value = 6.2; d.gain.value = 6; lfo.connect(d);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.16, t + 0.02);
+    g.gain.setTargetAtTime(0, t + dur * 0.95, 0.06);
+    g.connect(this.ch.pad.input);
+    for (const [r, a] of [[1, 1], [2, 0.7], [3, 0.35], [4, 0.2]]) {
+      const o = c.createOscillator(), og = c.createGain(); o.type = 'sine'; o.frequency.value = hz(m) * r; og.gain.value = a;
+      d.connect(o.detune); o.connect(og).connect(g); o.start(t); o.stop(t + dur + 0.4);
+    }
+    lfo.start(t); lfo.stop(t + dur + 0.4);
+  }
+
+  private tom(t: number, f: number, vel: number) {
+    const c = this.ctx, o = c.createOscillator(), g = c.createGain();
+    o.frequency.setValueAtTime(f * 1.4, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.1);
+    g.gain.setValueAtTime(0.8 * vel, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+    o.connect(g).connect(this.ch.drum.input); o.start(t); o.stop(t + 0.28);
+  }
+
+  private crash(t: number) {
+    const c = this.ctx, n = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+    n.buffer = this.noise; n.loop = true; f.type = 'highpass'; f.frequency.value = 5500;
+    g.gain.setValueAtTime(0.5, t); g.gain.exponentialRampToValueAtTime(0.001, t + 1.6);
+    n.connect(f).connect(g).connect(this.ch.drum.input); n.start(t); n.stop(t + 1.7);
   }
 
   private shaker(t: number, vel: number) {
