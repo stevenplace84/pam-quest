@@ -37,7 +37,7 @@ const STORY = [
 ];
 const IDLE_BEFORE_STORY_MS = 12000;
 
-// Title screen: big pixel "PAMELOT" over a night sky and castle, "PRESS START"
+// Title screen: big pixel "PAMELOT" over the front of Pam's house, "PRESS START"
 // blinking below. Enter/Space/click or any controller button starts the game.
 export class TitleScene extends Phaser.Scene {
   private started = false;
@@ -50,8 +50,7 @@ export class TitleScene extends Phaser.Scene {
   create() {
     this.started = false;
     this.story = undefined;
-    this.drawSky();
-    this.drawCastle();
+    this.drawHouseFront();
 
     this.titleLayer = this.add.container(0, 0);
     this.makeTitleTexture();
@@ -59,7 +58,7 @@ export class TitleScene extends Phaser.Scene {
     this.makeSpoonTexture();
     const spoon = this.add.image(W / 2, 51, 'title-spoon');
     const sub = this.add.text(W / 2, 59, "A GRANDMA'S QUEST", {
-      fontFamily: FONT, fontSize: '8px', color: '#fcfcfc',
+      fontFamily: FONT, fontSize: '8px', color: '#fcfcfc', stroke: '#000000', strokeThickness: 3,
     }).setOrigin(0.5, 0);
 
     // Logo drops in from above, NES style.
@@ -68,12 +67,12 @@ export class TitleScene extends Phaser.Scene {
     this.tweens.add({ targets: [spoon, sub], alpha: 1, delay: 900, duration: 400 });
 
     const press = this.add.text(W / 2, 156, 'PRESS START', {
-      fontFamily: FONT, fontSize: '8px', color: '#fcfcfc',
+      fontFamily: FONT, fontSize: '8px', color: '#fcfcfc', stroke: '#000000', strokeThickness: 3,
     }).setOrigin(0.5, 0).setShadow(1, 1, '#000000', 0, false, true);
     this.time.addEvent({ delay: 500, loop: true, callback: () => press.setVisible(!press.visible) });
 
     const foot = this.add.text(W / 2, 168, '©2026 FOR PAM', {
-      fontFamily: FONT, fontSize: '8px', color: '#9cb4fc',
+      fontFamily: FONT, fontSize: '8px', color: '#fce4a0', stroke: '#000000', strokeThickness: 3,
     }).setOrigin(0.5, 0);
     this.titleLayer.add([title, spoon, sub, press, foot]);
 
@@ -144,76 +143,173 @@ export class TitleScene extends Phaser.Scene {
     this.titleLayer.setAlpha(1);
   }
 
-  // Night sky in NES-like bands, with twinkling stars and a moon.
-  private drawSky() {
+  // Front of Pam's house, drawn from the street-view photo: a sage ranch house with a
+  // covered porch on the left, a maroon front gable with a round window, a brick
+  // chimney, tall pines and oaks all around, and the tire swing on the left.
+  private drawHouseFront() {
     const g = this.add.graphics();
-    const bands = [0x080828, 0x0c1040, 0x141c58, 0x1c2870, 0x283888, 0x3448a0];
-    const bandH = 18;
-    bands.forEach((c, i) => { g.fillStyle(c); g.fillRect(0, i * bandH, W, bandH); });
-    g.fillStyle(bands[bands.length - 1]); g.fillRect(0, bands.length * bandH, W, H);
-    // Moon
-    g.fillStyle(0xfcf0c0); g.fillCircle(284, 22, 10);
-    g.fillStyle(0x080828); g.fillCircle(289, 19, 9);
-
     const rng = new Phaser.Math.RandomDataGenerator(['pamelot']);
-    for (let i = 0; i < 50; i++) {
-      const s = this.add.rectangle(rng.between(2, W - 3), rng.between(2, 110), 1, 1, 0xfcfcfc);
-      if (i % 3 === 0) {
-        this.tweens.add({ targets: s, alpha: 0.15, duration: rng.between(400, 1200), yoyo: true, repeat: -1, delay: rng.between(0, 1500) });
-      }
+    const C = {
+      sky: 0xc4d8e4, farTree: 0x4c6a44, farTree2: 0x5e7c4c,
+      roof: 0x5e5b50, roofDark: 0x45433a, roofLine: 0x6e6a5e,
+      siding: 0xb0aa70, sidingDark: 0x8a8550, trim: 0xe8e2c8,
+      gable: 0x6a2c1e, gableDark: 0x52200f, brick: 0x7a3e2c, brickDark: 0x5c2c1e,
+      glass: 0x2a3038, glassHi: 0x5a6878, shutter: 0x1c1c1c,
+      hedge: 0x3e5a4c, hedgeHi: 0x58786a,
+      grass: 0x6f7b44, grassSun: 0x8f9c58, grassDark: 0x55602f,
+      trunk: 0x4a4238, trunkHi: 0x635a4c,
+      leaf1: 0x2c4228, leaf2: 0x3c5a32, leaf3: 0x547a40,
+    };
+    const GROUND = 140;
+
+    // Sky and the woods behind the house
+    g.fillStyle(C.sky); g.fillRect(0, 0, W, GROUND);
+    for (let x = -8; x < W + 8; x += 10) {
+      g.fillStyle(rng.pick([C.farTree, C.farTree2])); g.fillCircle(x, rng.between(62, 80), rng.between(10, 16));
     }
+    g.fillStyle(C.farTree); g.fillRect(0, 76, W, GROUND - 76);
+
+    // Their yellow garage on the right, with its big two-car door
+    g.fillStyle(0x5e5b50); g.fillTriangle(262, 108, 330, 108, 296, 92);
+    g.fillStyle(0xe8e2c8); g.fillRect(262, 107, 68, 2);
+    g.fillStyle(0xd8c884); g.fillRect(266, 109, 64, 31);
+    g.fillStyle(0xbcac68); for (let y = 112; y < 140; y += 3) g.fillRect(266, y, 64, 1);
+    g.fillStyle(0xe8e2c8); g.fillRect(270, 114, 48, 26); // door trim
+    g.fillStyle(0xdcd8cc); g.fillRect(272, 116, 44, 24); // door
+    g.fillStyle(0xb4b0a4);
+    for (let y = 121; y < 140; y += 6) g.fillRect(272, y, 44, 1); // sections
+    for (let x = 283; x < 316; x += 11) g.fillRect(x, 116, 1, 24); // panels
+    g.fillStyle(0x8a8478); g.fillRect(272, 116, 44, 1);
+
+    // Lawn with sunny dapples (the photo is in shade; these are the sunlit greens)
+    g.fillStyle(C.grass); g.fillRect(0, GROUND, W, H - GROUND);
+    g.fillStyle(0xb4aea0); g.fillPoints([{ x: 270, y: GROUND }, { x: 318, y: GROUND }, { x: 330, y: H }, { x: 240, y: H }], true); // driveway
+    for (let i = 0; i < 26; i++) {
+      g.fillStyle(rng.pick([C.grassSun, C.grassDark]));
+      g.fillEllipse(rng.between(0, 236), rng.between(GROUND + 4, H), rng.between(8, 22), rng.between(3, 6));
+    }
+
+    // House body
+    const L = 70, GL = 182, GR = 252; // left end, gable left/right edges
+    g.fillStyle(C.sidingDark); g.fillRect(L, 114, GL - L, GROUND - 114); // porch wall, in shadow
+    g.fillStyle(C.siding); g.fillRect(GL, 114, GR - GL, GROUND - 114);
+    g.fillStyle(C.sidingDark); for (let y = 117; y < GROUND; y += 3) g.fillRect(GL, y, GR - GL, 1); // lap siding
+
+    // Chimney (behind the gable's right side)
+    g.fillStyle(C.brick); g.fillRect(244, 82, 9, 32);
+    g.fillStyle(C.brickDark); for (let y = 85; y < 114; y += 4) g.fillRect(244, y, 9, 1);
+    g.fillRect(243, 81, 11, 2);
+
+    // Main roof over the porch (low hip)
+    g.fillStyle(C.roof); g.fillPoints([{ x: L - 6, y: 112 }, { x: L + 14, y: 96 }, { x: GL + 4, y: 96 }, { x: GL + 4, y: 112 }], true);
+    g.fillStyle(C.roofLine); for (let y = 99; y < 112; y += 4) g.fillRect(L + 12 - (y - 96), y, GL - L - 6 + (y - 96), 1);
+    g.fillStyle(C.trim); g.fillRect(L - 6, 112, GL - L + 10, 2); // porch fascia
+
+    // Front gable: maroon board siding, cream trim, round window
+    const peakX = (GL + GR) / 2, peakY = 86;
+    g.fillStyle(C.roofDark); g.fillTriangle(GL - 5, 116, GR + 5, 116, peakX, peakY - 4);
+    g.fillStyle(C.trim); g.fillTriangle(GL - 2, 115, GR + 2, 115, peakX, peakY - 1);
+    g.fillStyle(C.gable); g.fillTriangle(GL + 1, 114, GR - 1, 114, peakX, peakY + 2);
+    g.fillStyle(C.gableDark); for (let x = GL + 6; x < GR - 4; x += 4) g.fillRect(x, 100, 1, 14);
+    g.fillStyle(C.trim); g.fillRect(GL - 2, 114, GR - GL + 4, 2);
+    g.fillCircle(peakX, 100, 5);
+    g.fillStyle(C.glass); g.fillCircle(peakX, 100, 3);
+    g.fillStyle(C.trim); g.fillRect(peakX, 97, 1, 7); g.fillRect(peakX - 3, 100, 7, 1);
+
+    // Windows with black shutters on the gable wall
+    for (const wx of [192, 228]) {
+      g.fillStyle(C.shutter); g.fillRect(wx - 4, 120, 3, 14); g.fillRect(wx + 13, 120, 3, 14);
+      g.fillStyle(C.trim); g.fillRect(wx - 1, 119, 14, 16);
+      g.fillStyle(C.glass); g.fillRect(wx, 120, 12, 14);
+      g.fillStyle(C.glassHi); g.fillRect(wx + 1, 121, 4, 3);
+      g.fillStyle(C.trim); g.fillRect(wx + 6, 120, 1, 14); g.fillRect(wx, 126, 12, 1);
+    }
+
+    // Porch: windows, screen door, posts and railing
+    g.fillStyle(C.glass); g.fillRect(80, 120, 14, 12); g.fillRect(108, 120, 14, 12);
+    g.fillStyle(C.trim); g.fillRect(150, 118, 14, 22); // door frame
+    g.fillStyle(0x3a3c38); g.fillRect(152, 120, 10, 20);
+    g.fillStyle(C.trim); g.fillRect(152, 128, 10, 1);
+    g.fillStyle(C.trim);
+    for (const px of [L, 104, 140, 168, GL - 2]) g.fillRect(px, 114, 3, GROUND - 114);
+    g.fillRect(L, 130, 80, 2); g.fillRect(166, 130, GL - 166, 2); // rails
+    for (let x = L + 3; x < 150; x += 3) g.fillRect(x, 132, 1, 8);
+    for (let x = 169; x < GL - 2; x += 3) g.fillRect(x, 132, 1, 8);
+    // Flag by the door
+    g.fillStyle(0x8a8a8a); g.fillRect(168, 104, 1, 12);
+    g.fillStyle(0xb02020); g.fillRect(169, 104, 6, 8);
+    g.fillStyle(0xe8e8e8); g.fillRect(169, 106, 6, 1); g.fillRect(169, 109, 6, 1);
+    g.fillStyle(0x2a3a7a); g.fillRect(169, 104, 3, 3);
+
+    // Hedge of shrubs along the front
+    for (let x = L - 8; x < GR + 10; x += 7) {
+      g.fillStyle(C.hedge); g.fillCircle(x, GROUND + 1, rng.between(4, 6));
+      g.fillStyle(C.hedgeHi); g.fillRect(x - 2, GROUND - 3, 2, 1);
+    }
+
+    // Tall trunks in front, like the photo: big oak on the left (tire swing), pines by
+    // the porch and right of the house
+    const trunk = (x: number, w: number, bottom: number) => {
+      g.fillStyle(C.trunk); g.fillRect(x, 0, w, bottom);
+      g.fillStyle(C.trunkHi); g.fillRect(x + 1, 0, 1, bottom);
+      g.fillStyle(C.grassDark); g.fillEllipse(x + w / 2, bottom, w + 8, 4);
+    };
+    trunk(24, 9, 152);
+    trunk(116, 6, 148);
+    trunk(258, 7, 150);
+    trunk(6, 4, 144);
+
+    // Leaf canopy across the top, with sky showing through
+    for (let i = 0; i < 70; i++) {
+      const x = rng.between(-10, W + 10), y = rng.between(-6, 44 + (i % 3) * 8);
+      g.fillStyle(rng.pick([C.leaf1, C.leaf1, C.leaf2, C.leaf3]));
+      g.fillCircle(x, y, rng.between(7, 15));
+    }
+    // Hanging leaf clumps around the swing branch
+    g.fillStyle(C.leaf2); g.fillCircle(46, 56, 9); g.fillCircle(76, 54, 7);
+    g.fillStyle(C.leaf3); g.fillCircle(56, 54, 6);
+
+    // The swing branch off the left oak, in front of the leaves
+    g.fillStyle(C.trunk); g.fillRect(32, 64, 34, 4); g.fillRect(64, 62, 8, 3);
+    g.fillStyle(C.trunkHi); g.fillRect(32, 64, 34, 1);
+
+    // Mailbox by the street
+    g.fillStyle(0xeeeeee); g.fillRect(311, 146, 3, 28); g.fillRect(307, 150, 11, 2);
+    g.fillStyle(0x1c1c1c); g.fillRect(304, 140, 16, 7); g.fillRect(305, 139, 14, 1);
+
+    // Tire swing: rope from the branch, tire at the end; sways gently from the branch.
+    this.makeSwingTexture();
+    const swing = this.add.image(68, 65, 'title-swing').setOrigin(0.5, 0);
+    swing.setAngle(-7);
+    this.tweens.add({ targets: swing, angle: 7, duration: 1500, ease: 'Sine.easeInOut', yoyo: true, repeat: -1 });
+    // Its shadow on the lawn slides with it
+    const shadow = this.add.ellipse(68, 144, 16, 3, 0x3c4424, 0.7);
+    this.tweens.add({ targets: shadow, x: { from: 62, to: 74 }, duration: 1500, ease: 'Sine.easeInOut', yoyo: true, repeat: -1 });
+
+    // Pam on the lawn with a present
+    makePixelTexture(this, 'title-pam', PAM_FRAMES['down-0']);
+    this.add.image(230, 146, 'title-pam');
+    g.fillStyle(0xd82800); g.fillRect(239, 148, 8, 7);
+    g.fillStyle(0xfcd860); g.fillRect(242, 148, 2, 7); g.fillRect(239, 150, 8, 1);
+    g.fillRect(240, 146, 2, 2); g.fillRect(244, 146, 2, 2);
   }
 
-  // Pamelot castle on a green hill, with Pam at the gate holding a present.
-  private drawCastle() {
-    // Drawn in the original 240px-tall layout, then raised to fit the 180px screen.
-    const DY = -52;
-    const g = this.add.graphics().setY(DY);
-    const stone = 0x8c8c9c, shade = 0x5c5c70, dark = 0x24243c;
-    const cx = W / 2;
-
-    // Hill
-    g.fillStyle(0x0c5c1c); g.fillEllipse(cx, 236, 360, 90);
-    g.fillStyle(0x187c28); g.fillEllipse(cx, 240, 300, 70);
-    // Pine trees on the wider 16:9 hillsides
-    for (const [tx, ty] of [[28, 200], [52, 206], [268, 204], [294, 198]] as const) {
-      g.fillStyle(0x4c2c0c); g.fillRect(tx - 1, ty, 3, 6);
-      g.fillStyle(0x0c4c1c); g.fillTriangle(tx - 9, ty + 1, tx + 9, ty + 1, tx, ty - 22);
-      g.fillStyle(0x146c24); g.fillTriangle(tx - 6, ty - 8, tx + 6, ty - 8, tx, ty - 24);
+  private makeSwingTexture() {
+    if (this.textures.exists('title-swing')) return;
+    const rope = 60, w = 18, h = rope + 16;
+    const tex = this.textures.createCanvas('title-swing', w, h)!;
+    const ctx = tex.getContext();
+    ctx.fillStyle = '#c8b48a'; ctx.fillRect(8, 0, 2, rope + 2); // rope
+    ctx.fillStyle = '#9a8660'; ctx.fillRect(9, 0, 1, rope + 2);
+    // Tire hanging upright: a dark ring with a hole
+    const cx = 9, cy = rope + 8, rx = 8, ry = 8;
+    for (let y = -ry; y < ry; y++) for (let x = -rx; x < rx; x++) {
+      const d = ((x + 0.5) / rx) ** 2 + ((y + 0.5) / ry) ** 2;
+      if (d > 1 || d < 0.3) continue;
+      ctx.fillStyle = d > 0.85 ? '#0e0e0e' : (x < -2 && y < 0) ? '#3a3a3a' : '#1e1e1e';
+      ctx.fillRect(cx + x, cy + y, 1, 1);
     }
-
-    const crenels = (x: number, y: number, w: number) => {
-      for (let i = 0; i < w; i += 6) g.fillRect(x + i, y - 4, 4, 4);
-    };
-    // Back wall
-    g.fillStyle(shade); g.fillRect(cx - 60, 160, 120, 44); crenels(cx - 60, 160, 120);
-    // Towers
-    for (const tx of [cx - 72, cx + 52]) {
-      g.fillStyle(stone); g.fillRect(tx, 136, 20, 68); crenels(tx, 136, 20);
-      g.fillStyle(dark); g.fillRect(tx + 8, 148, 4, 8); // window
-      g.fillStyle(0xfcd860); g.fillRect(tx + 9, 150, 2, 4); // lit
-    }
-    // Keep
-    g.fillStyle(stone); g.fillRect(cx - 18, 140, 36, 64); crenels(cx - 18, 140, 36);
-    g.fillStyle(0xfcd860); g.fillRect(cx - 10, 150, 4, 6); g.fillRect(cx + 6, 150, 4, 6);
-    // Gate
-    g.fillStyle(dark); g.fillRect(cx - 9, 180, 18, 24); g.fillCircle(cx, 180, 9);
-    // Flags
-    for (const [fx, fy] of [[cx - 62, 122], [cx + 62, 122], [cx, 124]] as const) {
-      g.fillStyle(0xdcdcdc); g.fillRect(fx, fy, 1, 14);
-      g.fillStyle(0xd82800); g.fillTriangle(fx + 1, fy, fx + 10, fy + 3, fx + 1, fy + 6);
-    }
-    // Stone detail lines
-    g.fillStyle(shade);
-    for (let y = 168; y < 204; y += 8) { g.fillRect(cx - 18, y, 9, 1); g.fillRect(cx + 9, y, 9, 1); }
-
-    // Pam beside the gate
-    makePixelTexture(this, 'title-pam', PAM_FRAMES['down-0']);
-    this.add.image(cx + 26, 196 + DY, 'title-pam');
-    // Present (red box, gold ribbon) in front of her
-    g.fillStyle(0xd82800); g.fillRect(cx + 36, 198, 8, 7);
-    g.fillStyle(0xfcd860); g.fillRect(cx + 39, 198, 2, 7); g.fillRect(cx + 36, 200, 8, 1);
-    g.fillRect(cx + 37, 196, 2, 2); g.fillRect(cx + 41, 196, 2, 2);
+    tex.refresh();
   }
 
   private makeTitleTexture() {
