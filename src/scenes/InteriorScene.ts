@@ -3,6 +3,8 @@ import { Controls } from '../input';
 import { Player, Facing } from '../Player';
 import { Hearts } from '../ui/Hearts';
 import { TILE, SCREEN_COLS, SCREEN_ROWS, SCREEN_WIDTH, SCREEN_HEIGHT, HUD_WIDTH, PLAY_X, PLAY_Y, FONT } from '../config';
+import { setArea } from '../audio/music';
+import { areaForInterior } from '../audio/songs';
 import { INTERIORS, INTERIOR_LEGEND, Interior } from '../map/interiors';
 
 const SCREEN_W = SCREEN_COLS * TILE;
@@ -44,6 +46,8 @@ export class InteriorScene extends Phaser.Scene {
 
   create() {
     const d = this.def;
+    setArea(areaForInterior(d.id, d.music));
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => setArea('outdoors'));
     const g = this.add.graphics();
     d.rows.forEach((row, ty) => [...row].forEach((c, tx) => {
       const col = c === '.' ? (d.colorAt?.(tx, ty) ?? d.floor) : undefined;
