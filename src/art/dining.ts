@@ -13,6 +13,10 @@ export const DINING_BLOCKS: Block[] = [
   { x: 18, y: 1, w: 1, h: 2, color: '#5a2c1c' },   // grandfather clock (3 tiles tall: hood on the wall row)
   { x: 29, y: 1, w: 2, h: 1, color: '#6a4228' },   // small wooden mantel table under the east-end clock
   { x: 17, y: 3, w: 1, h: 5, color: '#5a3220' },   // buffet table along the west wall
+  { x: 24, y: 10, w: 4, h: 1, color: '#a58a63' },  // island overflow into the dining room (continues the kitchen island, x24-27)
+  { x: 25, y: 9, w: 1, h: 1, color: '#5a3220' },   // bar stool
+  { x: 26, y: 9, w: 1, h: 1, color: '#5a3220' },   // bar stool
+  { x: 30, y: 8, w: 2, h: 2, color: '#4a2a1a' },   // antique cabinet (lower right); row 10 stays open to the kitchen
   { x: 20, y: 3, w: 3, h: 3, color: '#e9e4d6' },   // round dining table (seats 6), near the window
 ];
 
@@ -104,4 +108,25 @@ export function paintDining(scene: Phaser.Scene) {
     const a = (i / 6) * Math.PI * 2 + Math.PI / 6;
     r(tcx + Math.round(Math.cos(a) * 15) - 3, tcy + Math.round(Math.sin(a) * 14) - 3, 6, 6, '#ffffff');
   }
+
+  // Island overflow: tan speckled granite top (x24-27, row 10), overhang edge on the north side.
+  const ox = 24 * T, oy = 10 * T;
+  r(ox, oy, 4 * T, T, '#7a6446'); r(ox, oy, 4 * T, T - 2, '#b39a70'); r(ox, oy, 4 * T, 2, '#cdb78a'); r(ox, oy + T - 3, 4 * T, 1, '#8c7550');
+  for (let i = 0; i < 40; i++) { r(ox + ((i * 37) % (4 * T - 1)), oy + 2 + ((i * 11) % (T - 6)), 1, 1, i % 3 ? '#8f7852' : '#d8c59c'); }
+
+  // Two bar stools just north of the overflow (x25, x26 at row 9): round dark-wood seats on a post.
+  for (const sx of [25, 26]) {
+    const scx = sx * T + 8, scy = 9 * T + 8;
+    for (let y = -6; y <= 6; y++) { const w = Math.floor(Math.sqrt(36 - y * y)); r(scx - w, scy + y, 2 * w, 1, y < -3 ? '#8a5a38' : '#5a3220'); }
+    r(scx - 3, scy - 3, 4, 2, '#a0704a'); r(scx - 1, scy + 6, 2, 2, '#2b1a10');
+  }
+
+  // Antique cabinet (x30-31, rows 8-9): dark wood, glass-front doors, carved top, brass pulls.
+  const kx = 30 * T, ky = 8 * T;
+  r(kx, ky, 2 * T, 2 * T, '#2b1a10'); r(kx + 1, ky + 1, 2 * T - 2, 2 * T - 2, '#4a2a1a');
+  r(kx + 3, ky + 3, 12, 11, '#2e3a42'); r(kx + 17, ky + 3, 12, 11, '#2e3a42');        // glass doors
+  r(kx + 4, ky + 4, 4, 9, '#4a5a66'); r(kx + 18, ky + 4, 4, 9, '#4a5a66');           // glass glints
+  r(kx + 3, ky + 17, 26, 11, '#5a3320'); r(kx + 15, ky + 20, 2, 3, '#d4a840');        // lower drawers + pull
+  r(kx + 7, ky + 21, 2, 2, '#d4a840'); r(kx + 23, ky + 21, 2, 2, '#d4a840');
+  r(kx, ky, 2 * T, 2, '#6a4228');                                                      // carved top edge
 }
