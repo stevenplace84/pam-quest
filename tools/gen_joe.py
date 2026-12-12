@@ -8,7 +8,7 @@ PAL = {
     'o': '#1b1714',  # outline
     'B': '#8c6c47', 'b': '#6b4f31', 'd': '#2b221b',  # hat straw, brim shade, band
     'S': '#e9bb9a', 's': '#c68f72',                  # skin, shadow
-    'H': '#d6d6d2', 'h': '#9d9da0',                  # gray-white hair, shade
+    'H': '#b99a70', 'h': '#8f7552',                  # sandy light-brown hair, shade
     'E': '#23232b', 'T': '#f7f1e6', 'M': '#a8523f',  # eye, teeth, mouth
     'J': '#6e5c4e', 'j': '#4d4037', 'l': '#8a7562',  # blazer, shade, lapel
     't': '#70838f', 'u': '#56686f', 'g': '#dcd0b0',  # tee, shade, graphic
