@@ -1,3 +1,4 @@
+import { interiorSurface } from '../audio/surfaces';
 import Phaser from 'phaser';
 import { Controls } from '../input';
 import { Player, Facing } from '../Player';
@@ -56,6 +57,7 @@ export class InteriorScene extends Phaser.Scene {
     }));
 
     this.pam = new Player(this, new Controls(this), (this.spawnOverride ?? d.spawn).x, (this.spawnOverride ?? d.spawn).y, 'pam', this.solid);
+    this.pam.surfaceAt = (tx, ty) => interiorSurface(d, tx, ty);
     this.pam.hp = this.hp;
     this.screen = this.screenAt();
     this.cameras.main.setScroll(this.screen.x * SCREEN_W - PLAY_X, this.screen.y * SCREEN_H - PLAY_Y);
