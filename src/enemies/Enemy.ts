@@ -93,10 +93,13 @@ export abstract class Enemy {
 
   protected abstract think(dtMs: number, world: EnemyWorld): void;
 
+  /** 'side' for left/right (side art faces right and is flipped for left), else the facing. */
+  protected get view() { return this.facing === 'left' || this.facing === 'right' ? 'side' : this.facing; }
+
+  /** 4-frame walk cycle. */
   protected frameKey() {
-    const f = Math.floor(this.walkTime / 180) % 2;
-    const side = this.facing === 'left' || this.facing === 'right';
-    return `${this.prefix}-${side ? 'side' : this.facing}-${f}`;
+    const f = Math.floor(this.walkTime / 130) % 4;
+    return `${this.prefix}-${this.view}-${f}`;
   }
 
   draw() {
@@ -117,6 +120,16 @@ export abstract class Enemy {
  */
 export abstract class GridWalker extends Enemy {
   protected target: { x: number; y: number } | null = null;
+
+  /** A hit interrupts whatever it was doing; it picks a fresh tile after the knockback. */
+  hit(fromX: number, fromY: number): boolean {
+    if (!super.hit(fromX, fromY)) return false;
+    this.target = null;
+    this.interrupt();
+    return true;
+  }
+
+  protected interrupt() {}
 
   /** Move toward the current target tile at `speed` px/s. Returns true when standing on a tile. */
   protected walk(dtMs: number, speed: number): boolean {

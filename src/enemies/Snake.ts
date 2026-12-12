@@ -5,6 +5,7 @@ import { TILE } from '../config';
 
 const SLITHER = 28;  // px/s while wandering
 const LUNGE = 120;   // px/s when it spots Pam
+const COIL_MS = 260; // pulls back before striking, so Pam gets a split second to react
 
 /**
  * Corn snake. Slithers slowly at random, but the moment Pam crosses its row or column
@@ -14,11 +15,19 @@ const LUNGE = 120;   // px/s when it spots Pam
 export class Snake extends GridWalker {
   hp = 1;
   private lunging = false;
+  private coilMs = 0;
   private rest = Phaser.Math.Between(0, 600);
 
   constructor(scene: Phaser.Scene, tx: number, ty: number) { super(scene, tx, ty, 'snake'); }
 
   protected think(dtMs: number, w: EnemyWorld) {
+    if (this.coilMs > 0) {
+      this.coilMs -= dtMs;
+      if (this.coilMs <= 0) {
+        if (this.tryStep(this.facing, w.bounds)) this.lunging = true;
+      }
+      return;
+    }
     if (!this.walk(dtMs, this.lunging ? LUNGE : SLITHER)) return;
 
     // On a tile.
@@ -29,7 +38,7 @@ export class Snake extends GridWalker {
       return;
     }
     const spot = this.spot(w.pam);
-    if (spot && this.tryStep(spot, w.bounds)) { this.lunging = true; return; }
+    if (spot) { this.facing = spot; this.coilMs = COIL_MS; return; }
     if (this.rest > 0) { this.rest -= dtMs; return; }
     if (Math.random() < 0.15) { this.rest = Phaser.Math.Between(300, 900); return; } // coil and wait
     this.wander(w.bounds, 0.5);
@@ -51,10 +60,11 @@ export class Snake extends GridWalker {
     return dir;
   }
 
+  protected interrupt() { this.lunging = false; this.coilMs = 0; }
+
   protected frameKey() {
-    // Slithers faster when lunging.
-    const side = this.facing === 'left' || this.facing === 'right';
-    const f = Math.floor(this.walkTime / (this.lunging ? 80 : 200)) % 2;
-    return `snake-${side ? 'side' : this.facing}-${f}`;
+    if (this.coilMs > 0) return `snake-coil-${this.view}`;
+    if (this.lunging) return `snake-lunge-${this.view}-${Math.floor(this.walkTime / 70) % 2}`; // jaws open
+    return `snake-${this.view}-${Math.floor(this.walkTime / 160) % 4}`;
   }
 }

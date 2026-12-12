@@ -132,8 +132,11 @@ export class EnemyManager {
     const { x, y } = e;
     e.destroy();
     this.enemies.splice(this.enemies.indexOf(e), 1);
-    const puff = this.scene.add.image(x, y, 'puff-1').setOrigin(0).setDepth(12);
-    this.scene.time.delayedCall(250, () => puff.destroy());
+    // Zelda-style sparkle burst: 3 frames.
+    const poof = this.scene.add.image(x, y, 'poof-0').setOrigin(0).setDepth(12);
+    this.scene.time.delayedCall(80, () => poof.setTexture('poof-1'));
+    this.scene.time.delayedCall(170, () => poof.setTexture('poof-2'));
+    this.scene.time.delayedCall(280, () => poof.destroy());
     if (Math.random() < HEART_DROP) {
       this.pickups.push({ img: this.scene.add.image(x + 4, y + 5, 'heart').setOrigin(0).setDepth(9), life: HEART_LIFE });
     }
