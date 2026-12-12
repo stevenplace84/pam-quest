@@ -1,8 +1,7 @@
+import type Phaser from 'phaser';
 import { SCREEN_COLS, SCREEN_ROWS } from '../config';
 import { HOUSE } from './house';
-import type Phaser from 'phaser';
 import type { Block } from './blocks';
-import type { Interactables } from '../interact';
 
 // Interior maps. One char per tile; a screen is 16x11 tiles like the overworld, an interior may be
 // N screens wide/tall (the camera flips between screens, see scenes/InteriorScene.ts).
@@ -19,10 +18,10 @@ export interface Interior {
   spawn: { x: number; y: number }; // tile Pam appears on when entering
   colorAt?: (tx: number, ty: number) => string | undefined; // optional per-tile floor tint
   nameAt?: (tx: number, ty: number) => string | undefined;  // optional HUD label by tile
-  decor?: (scene: Phaser.Scene, interactables: Interactables, say: (t: string) => void) => void; // optional painted art + interactions
   blocks?: Block[];  // solid furniture rects (tinted + labelled placeholders), see map/blocks.ts
   plants?: { x: number; y: number }[]; // potted plants (tile coords): solid, Pam can water them with E
   barriers?: { id: string; char: string; tiles: { x: number; y: number }[] }[]; // toggleable walls, see map/Barrier.ts
+  setup?: (scene: Phaser.Scene, api: { interactables: { add(i: any): any }; dialog: { open(t: string, top?: boolean): void } }) => void; // the single hook for room art + E-interactions (paint, talk spots, props); see map/house.ts
   exitAt?: (tx: number, ty: number) => string | undefined;  // optional: which door id an 'E' tile returns to
 }
 

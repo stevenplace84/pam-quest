@@ -5,6 +5,7 @@ export interface Block {
   color: string;
   label?: string;
   solid?: boolean; // default true
+  painted?: boolean; // real art is painted over it (Interior.paint): the tint/label only show with ?blocklabels
 }
 
 /** Pixel-rect overlap against solid blocks (TILE = tile size). */

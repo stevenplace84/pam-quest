@@ -1,8 +1,11 @@
 import { SCREEN_COLS as SC, SCREEN_ROWS as SR } from '../config';
 import type { Interior } from './interiors';
 import type { Block } from './blocks';
+import { paintKitchen } from '../art/kitchen';
 import type { Door } from './doors';
+import { LIVING_TOP_BLOCKS, setupLivingTop } from '../art/livingTop';
 import { LIVING_BOTTOM_BLOCKS, decorateLivingBottom } from '../art/livingBottom';
+import { DINING_BLOCKS, DINING_CLOCK_LINES, CLOCK_TILE, paintDining } from '../art/dining';
 
 // Pam's house interior (skeleton, generic rooms; Steve's layout). Screens 16x11 on a 3x4 grid:
 //   row0:  [black]     dining       living (top)
@@ -46,11 +49,11 @@ S(0, 2, 8, 1, 14, 9, 'guest-bath');       S(0, 2, 15, 4, 15, 5, 'hall');
 
 // Kitchen furniture (screen (1,1): origin KX,KY). Placeholder blocks; real art comes later.
 const KX = SC, KY = SR;
-const kb = (x: number, y: number, w: number, h: number, color: string, label?: string): Block => ({ x: KX + x, y: KY + y, w, h, color, label });
+const kb = (x: number, y: number, w: number, h: number, color: string, label?: string): Block => ({ x: KX + x, y: KY + y, w, h, color, label, painted: true });
 const GR = '#a58a63';
 const KITCHEN_BLOCKS: Block[] = [
   // West wall run, south to north: microwave (SW corner), sink, dishwasher, coffee (one block extended north).
-  kb(0, 9, 1, 1, '#9aa0a8', 'MICRO'), kb(0, 6, 1, 3, GR, 'SINK'), kb(0, 5, 1, 1, '#b9bcc2', 'DISH'), kb(0, 4, 1, 1, '#333', 'COFFEE'),
+  kb(0, 9, 1, 1, '#9aa0a8', 'MICRO'), kb(0, 6, 1, 3, GR, 'SINK'), kb(0, 5, 1, 1, '#b9bcc2', 'DISH+COFFEE'), kb(0, 4, 1, 1, GR, 'COUNTER'),
   // South wall, left to right: counter, stove, a little counter, pantry (abuts the hall opening x11-13). Living entrance (east, rows 8-9) stays open.
   kb(1, 9, 4, 1, GR), kb(5, 9, 3, 1, '#9aa0a8', 'STOVE'), kb(8, 9, 1, 1, GR), kb(9, 9, 2, 1, '#5a3b26', 'PANTRY'),
   kb(13, 0, 2, 2, '#c9ced4', 'FRIDGE'),                              // doors open south: row 2 stays clear
@@ -80,8 +83,21 @@ const SPAWN_TILES: Record<string, [number, number]> = {
 export const HOUSE: Interior = {
   id: 'house', name: 'HOUSE', screensX: 3, screensY: 4,
   rows: grid.map(r => r.join('')),
-  blocks: [...KITCHEN_BLOCKS, ...LIVING_BOTTOM_BLOCKS],
-  decor: (scene, ia, say) => { decorateLivingBottom(scene, ia, say); },
+  blocks: [...KITCHEN_BLOCKS, ...DINING_BLOCKS, ...LIVING_TOP_BLOCKS, ...LIVING_BOTTOM_BLOCKS],
+  // One hook for all room art + interactions (paint, E-talk spots).
+  setup: (scene, api) => {
+    paintKitchen(scene, grid.map(r => r.join('')), KX, KY);
+    paintDining(scene);
+    setupLivingTop(scene, api);
+    decorateLivingBottom(scene, api.interactables as any, (t) => api.dialog.open(t));
+    const clock = { x: CLOCK_TILE.x, y: CLOCK_TILE.y, h: 3 };
+    let n = 0;
+    api.interactables.add({
+      center: () => ({ x: (clock.x + 0.5) * 16, y: (clock.y + clock.h / 2) * 16 }),
+      reach: 30,
+      onInteract: () => api.dialog.open(DINING_CLOCK_LINES[n++ % DINING_CLOCK_LINES.length]),
+    });
+  },
   spawn: { x: SPAWN_TILES.laundry[0], y: SPAWN_TILES.laundry[1] },
   plants: [{ x: 17, y: 12 }, { x: 45, y: 2 }], // kitchen corner, living room corner
   colorAt: (tx, ty) => ROOMS[room[ty]?.[tx]]?.color,

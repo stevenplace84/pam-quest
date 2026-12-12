@@ -9,7 +9,7 @@ import type { Interactables } from '../interact';
 const SX = 2 * SCREEN_COLS, SY = 1 * SCREEN_ROWS;
 const W = SCREEN_COLS * TILE, H = SCREEN_ROWS * TILE;
 
-const fb = (lx: number, ly: number, w: number, h: number, color: string): Block => ({ x: SX + lx, y: SY + ly, w, h, color });
+const fb = (lx: number, ly: number, w: number, h: number, color: string): Block => ({ x: SX + lx, y: SY + ly, w, h, color, painted: true });
 export const LIVING_BOTTOM_BLOCKS: Block[] = [
   // Rows ly8-9 stay clear: future foyer with a door to the front porch (south wall).
   fb(1, 7, 2, 1, '#3a2a1e'),   // record player console
