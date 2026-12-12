@@ -32,7 +32,9 @@ S(1, 1, 0, 0, 15, 9, 'kitchen');          S(1, 1, 11, 10, 13, 10, 'kitchen');   
 S(1, 0, 1, 1, 15, 10, 'dining');
 for (let y = 0; y <= 9; y++) if (y < 8) grid[SR + y][2 * SC - 1] = '#'; // kitchen east wall; living entrance = rows 8-9 (bottom)
 S(2, 0, 0, 1, 14, 10, 'living');          S(2, 1, 0, 0, 14, 9, 'living');
-S(2, 1, 9, 8, 14, 9, 'foyer');            S(2, 1, 15, 8, 15, 9, 'foyer', 'E'); // foyer: tile floor + front door in the east wall
+S(2, 1, 10, 7, 12, 7, 'foyer');           S(2, 1, 10, 8, 14, 9, 'foyer');
+for (const [x, y] of [[9, 7], [9, 8], [9, 9], [13, 7], [14, 7]]) { grid[SR + y][2 * SC + x] = '#'; room[SR + y][2 * SC + x] = ''; } // foyer partition walls
+            S(2, 1, 15, 8, 15, 9, 'foyer', 'E'); // foyer: tile floor + front door in the east wall
 S(1, 2, 4, 0, 9, 10, 'hall');          S(1, 2, 10, 0, 13, 0, 'hall');       // top of hall runs east under the kitchen's lower-right opening
 S(1, 3, 4, 0, 9, 9, 'hall');
 S(1, 2, 0, 4, 3, 5, 'hall');              S(1, 2, 10, 4, 15, 5, 'hall');        // to baths / office
