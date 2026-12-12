@@ -15,6 +15,7 @@ const STEEL = '#c3c7cd', STEEL_D = '#8e949b', STEEL_L = '#e6e9ec';
 const TRIM = '#3a2519';
 
 export function paintKitchen(scene: Phaser.Scene, rows: string[], ox: number, oy: number): void {
+  if (scene.textures.exists('kitchen-art')) scene.textures.remove('kitchen-art'); // re-entry: createCanvas returns null when the key already exists
   const tex = scene.textures.createCanvas('kitchen-art', W, H);
   if (!tex) return;
   const c = tex.getContext();
