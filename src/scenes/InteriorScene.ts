@@ -46,7 +46,7 @@ export class InteriorScene extends Phaser.Scene {
     const d = this.def;
     const g = this.add.graphics();
     d.rows.forEach((row, ty) => [...row].forEach((c, tx) => {
-      const col = c === '.' ? d.colorAt?.(tx, ty) : undefined;
+      const col = c === '.' ? (d.colorAt?.(tx, ty) ?? d.floor) : undefined;
       g.fillStyle(Phaser.Display.Color.HexStringToColor(col ?? INTERIOR_LEGEND[c].color).color, 1);
       g.fillRect(tx * TILE, ty * TILE, TILE, TILE);
     }));

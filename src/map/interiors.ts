@@ -11,6 +11,7 @@ export interface Interior {
   screensX: number;
   screensY: number;
   rows: string[];    // screensY*11 rows of screensX*16 chars
+  floor?: string;    // optional floor tint (hex) so rooms are told apart
   spawn: { x: number; y: number }; // tile Pam appears on when entering
   colorAt?: (tx: number, ty: number) => string | undefined; // optional per-tile floor tint
   nameAt?: (tx: number, ty: number) => string | undefined;  // optional HUD label by tile
@@ -41,8 +42,8 @@ function box(sx: number, sy: number, exitX: number, exitW = 2): string[] {
 
 export const INTERIORS: Record<string, Interior> = {
   'test-room':     { id: 'test-room', name: 'TEST ROOM', screensX: 1, screensY: 1, rows: box(1, 1, 7), spawn: { x: 8, y: 8 } },
-  'garage':        { id: 'garage', name: 'GARAGE', screensX: 2, screensY: 1, rows: box(2, 1, 6, 4), spawn: { x: 7, y: 8 } },
-  'shed-dungeon':  { id: 'shed-dungeon', name: 'SHED', screensX: 1, screensY: 1, rows: box(1, 1, 7), spawn: { x: 8, y: 8 } },
+  'garage':        { id: 'garage', name: 'GARAGE', screensX: 2, screensY: 1, rows: box(2, 1, 6, 4), floor: '#7d7f84', spawn: { x: 7, y: 8 } },
+  'shed-dungeon':  { id: 'shed-dungeon', name: 'SHED', screensX: 1, screensY: 1, rows: box(1, 1, 7), floor: '#8fa38c', spawn: { x: 8, y: 8 } },
+  'shed-gray':     { id: 'shed-gray', name: 'GRAY SHED', screensX: 1, screensY: 1, rows: box(1, 1, 7), floor: '#6f7a8c', spawn: { x: 8, y: 8 } },
   'house': HOUSE,
-  'shed-gray':     { id: 'shed-gray', name: 'GRAY SHED', screensX: 1, screensY: 1, rows: box(1, 1, 7), spawn: { x: 8, y: 8 } },
 };
