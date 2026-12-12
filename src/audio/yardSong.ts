@@ -52,10 +52,11 @@ export interface Section {
   bell?: string[];        // bell part
   bellOctave?: number;    // semitone shift for the bell part
   arp: ArpName;
-  bass: 'none' | 'pedal' | 'roots' | 'walk' | 'groove';
-  drums: 'none' | 'shaker' | 'soft' | 'brush' | 'kit';
+  bass: 'none' | 'pedal' | 'roots' | 'walk' | 'groove' | 'rock' | 'drive';
+  drums: 'none' | 'shaker' | 'soft' | 'brush' | 'kit' | 'rock';
+  guitar?: 'chug' | 'riff' | 'open';          // distorted power-chord rhythm guitar
   leadVoice?: 'flute' | 'guitar' | 'slide';  // default flute
-  padVoice?: 'saw' | 'epiano';                // default saw
+  padVoice?: 'saw' | 'epiano' | 'organ' | 'none';                // default saw
 }
 
 export const SECTIONS: Section[] = [
