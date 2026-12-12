@@ -74,7 +74,10 @@ export class InteriorScene extends Phaser.Scene {
       g.fillRect(tx * TILE, ty * TILE, TILE, TILE);
     }));
 
+    d.paint?.(this);
+    const debugBlocks = new URLSearchParams(location.search).has('blocklabels');
     for (const b of d.blocks ?? []) {
+      if (b.painted && !debugBlocks) continue;
       g.fillStyle(Phaser.Display.Color.HexStringToColor(b.color).color, 1).fillRect(b.x * TILE, b.y * TILE, b.w * TILE, b.h * TILE);
       g.lineStyle(1, 0x000000, 0.5).strokeRect(b.x * TILE + 0.5, b.y * TILE + 0.5, b.w * TILE - 1, b.h * TILE - 1);
       if (b.label) this.add.text(b.x * TILE + 1, b.y * TILE + 1, b.label, { fontFamily: FONT, fontSize: '5px', color: '#fff', wordWrap: { width: b.w * TILE - 2 } }).setDepth(2);

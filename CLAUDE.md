@@ -39,6 +39,10 @@ Read this file, then only the files for your task. Don't re-read the whole repo.
 
 - Erté west-facing prop art: `ERTE_ART['erte-west']` (48x64, left-facing profile, no flames) in `src/art/erte.ts`, from `tools/gen_boss.py`; `makeErteTexture(scene, 'erte-west')` creates the texture (scale 0.5 for ~24x32; pixelArt keeps it crisp).
 
+- Interior furniture: `src/map/blocks.ts` `Block` (tile rect + tint + label, solid) via `Interior.blocks`; InteriorScene draws/collides them. House kitchen (screen (1,1)) is blocked out in `house.ts` (west run S to N: microwave, sink, dishwasher, coffee; south wall: stove, pantry abutting the hall opening; fridge NE; island x8-11 rows 0-1, Erte statue 1x2 at x12 rows 0-1 beside the fridge); laundry door is upper-left, hall opening lower-right of the south wall (x11-13), living entrance east rows 8-9; `ERTE_SPOT` ({tx,ty,facing:'west'}) exported from `house.ts`. Interior doorways are 2-3 tiles wide. Layout only, no art yet.
+
+- Kitchen art (PR on top of kitchen layout blocks): `src/art/kitchen.ts` `paintKitchen` paints one canvas texture `kitchen-art` over kitchen screen (1,1) via `Interior.paint` (hook called in InteriorScene.create); `Block.painted` blocks keep collision but hide their tint/label unless the URL has `?blocklabels`. Edit footprints in `house.ts` KITCHEN_BLOCKS and the matching draw calls in kitchen.ts.
+
 ## Grid and screen
 - Tile 16px. One Zelda screen = 16x11 tiles (256x176). Map is 64x44 tiles = 4x4 screens. Screen lines must align with environment lines.
 - Map chars: `rows` of one char per tile; `legend` gives name, color (sampled from Steve's photos), `solid`.
