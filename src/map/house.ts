@@ -25,12 +25,12 @@ S(0, 0, 0, 0, 15, 10, '', '0');           // unused corner screen: blacked out
 S(0, 1, 0, 0, 4, 10, '', '0');            // laundry is skinny: black out its left side
 S(0, 1, 5, 1, 10, 9, 'laundry');          S(0, 1, 11, 8, 15, 9, 'laundry');
 S(0, 1, 6, 0, 9, 0, 'laundry', 'E');      S(0, 1, 6, 10, 9, 10, 'laundry', 'E'); // north / south exits
-S(1, 1, 0, 0, 15, 9, 'kitchen');          S(1, 1, 8, 10, 13, 10, 'kitchen');     // + way south into hallway
+S(1, 1, 0, 0, 15, 9, 'kitchen');          S(1, 1, 4, 10, 9, 10, 'kitchen');     // + way south into hallway
 S(1, 0, 1, 1, 15, 10, 'dining');
 S(2, 0, 0, 1, 14, 10, 'living');          S(2, 1, 0, 0, 14, 9, 'living');
-S(1, 2, 8, 0, 13, 10, 'hall');            S(1, 3, 8, 0, 13, 9, 'hall');
-S(1, 2, 0, 4, 7, 5, 'hall');              S(1, 2, 14, 4, 15, 5, 'hall');        // to baths / office
-S(1, 3, 0, 6, 7, 7, 'hall');              S(1, 3, 14, 6, 15, 7, 'hall');        // to master bed / guest bed
+S(1, 2, 4, 0, 9, 10, 'hall');             S(1, 3, 4, 0, 9, 9, 'hall');
+S(1, 2, 0, 4, 3, 5, 'hall');              S(1, 2, 10, 4, 15, 5, 'hall');        // to baths / office
+S(1, 3, 0, 6, 3, 7, 'hall');              S(1, 3, 10, 6, 15, 7, 'hall');        // to master bed / guest bed
 S(2, 2, 0, 1, 14, 9, 'office');           S(2, 2, 0, 4, 0, 5, 'hall');
 S(2, 3, 1, 1, 14, 9, 'guest-bed');        S(2, 3, 0, 6, 0, 7, 'hall');
 S(0, 3, 1, 1, 14, 9, 'master-bed');       S(0, 3, 15, 6, 15, 7, 'hall');
@@ -53,7 +53,7 @@ const ROOMS: Record<string, { name: string; color: string; spawn: [number, numbe
 };
 // Debug spawn tile (global) per room for ?room=house-<id>
 const SPAWN_TILES: Record<string, [number, number]> = {
-  laundry: [8, 16], kitchen: [24, 16], dining: [24, 5], living: [40, 10], hall: [26, 26],
+  laundry: [8, 16], kitchen: [24, 16], dining: [24, 5], living: [40, 10], hall: [22, 26],
   office: [40, 28], 'guest-bed': [40, 38], 'guest-bath': [11, 28], 'master-bed': [8, 38], 'master-bath': [3, 26],
 };
 
