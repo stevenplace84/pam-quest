@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { TILE } from '../config';
-import { makeJoeTextures } from './joePlaceholder'; // swap for '../art/joe' when the real art merges
+import { makeJoeTextures } from '../art/joe';
 import type { Facing } from '../Player';
 
 const DIRS: Record<Facing, [number, number]> = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
