@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { TitleScene } from './scenes/TitleScene';
 import { OverworldScene } from './scenes/OverworldScene';
+import { InteriorScene } from './scenes/InteriorScene';
 import { SCREEN_WIDTH, SCREEN_HEIGHT } from './config';
 
 // Pixel-art screen (size set in config.ts), scaled up with crisp pixels.
@@ -14,7 +15,7 @@ function start() {
     pixelArt: true,
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
     input: { gamepad: true },
-    scene: [TitleScene, OverworldScene],
+    scene: [TitleScene, OverworldScene, InteriorScene],
   });
 }
 

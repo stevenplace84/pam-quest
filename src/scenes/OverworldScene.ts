@@ -15,6 +15,7 @@ import { DialogBox } from '../ui/DialogBox';
 import { Flamethrower } from '../items/Flamethrower';
 import { playYardMusic } from '../audio/music';
 import { PauseMenu } from '../ui/PauseMenu';
+import { DOORS, doorAt, Door } from '../map/doors';
 
 const SCREEN_W = SCREEN_COLS * TILE; // 256
 const SCREEN_H = SCREEN_ROWS * TILE; // 176
@@ -95,6 +96,37 @@ export class OverworldScene extends Phaser.Scene {
     this.cameras.main.setScroll(...this.cameraScrollFor(this.screen.x, this.screen.y));
     this.updateMinimap();
     this.enemies.enterScreen(this.screen.x, this.screen.y, pam);
+
+    // Doors (map/doors.ts): dark marker, entering sleeps this scene and starts the interior.
+    for (const d of DOORS) this.add.rectangle(d.x * TILE, d.y * TILE, d.w * TILE, d.h * TILE, 0x1c120a, 0.8).setOrigin(0).setDepth(1);
+    this.events.on(Phaser.Scenes.Events.WAKE, (_s: unknown, data: { doorId: string; hp: number }) => this.exitDoor(data));
+  }
+
+  private enterDoor(d: Door) {
+    this.scrolling = true; // freezes update until we wake
+    this.murray.setIndoors(true);
+    this.enemies.clear();
+    this.cameras.main.fadeOut(200, 0, 0, 0);
+    this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
+      this.scene.sleep();
+      this.scene.run('interior', { interior: d.to, doorId: d.id, hp: this.players[0].hp });
+    });
+  }
+
+  /** Back from an interior: stand just outside the door Pam used. */
+  private exitDoor(data: { doorId: string; hp: number }) {
+    const d = DOORS.find(x => x.id === data.doorId)!;
+    const pam = this.players[0];
+    pam.respawn(d.exit.x, d.exit.y);
+    pam.hp = data.hp;
+    this.hearts.update(pam.hp);
+    this.murray.setIndoors(false);
+    this.screen = this.screenAt(pam.feet.x, pam.feet.y);
+    this.cameras.main.setScroll(...this.cameraScrollFor(this.screen.x, this.screen.y));
+    this.updateMinimap();
+    this.enemies.enterScreen(this.screen.x, this.screen.y, pam);
+    this.cameras.main.fadeIn(200);
+    this.scrolling = false;
   }
 
   private makeTextures() {
@@ -186,6 +218,8 @@ export class OverworldScene extends Phaser.Scene {
     this.tire?.update(dt, pam.spoonBox);
     this.enemies.update(dt, pam);
     this.hearts.update(pam.hp);
+    const door = doorAt(Math.floor(f.x / TILE), Math.floor(f.y / TILE));
+    if (door) { this.enterDoor(door); return; }
     if (pam.hp <= 0) { this.faint(); return; }
     this.updateMinimap();
 
