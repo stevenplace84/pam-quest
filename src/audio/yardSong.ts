@@ -44,7 +44,7 @@ const ECHOES = [
   '-:4 f#5:2 a5:2', 'b5:4 d6:4', '-:4 e6:2 d6:2', 'c#6:6 -:2',
 ];
 
-export type ArpName = 'none' | 'sparse' | 'flow' | 'sparkle' | 'felt';
+export type ArpName = 'none' | 'sparse' | 'flow' | 'sparkle' | 'felt' | 'pick' | 'strum';
 export interface Section {
   name: string;
   chords: string[];       // one per bar
@@ -52,8 +52,10 @@ export interface Section {
   bell?: string[];        // bell part
   bellOctave?: number;    // semitone shift for the bell part
   arp: ArpName;
-  bass: 'none' | 'pedal' | 'roots' | 'walk';
-  drums: 'none' | 'shaker' | 'soft';
+  bass: 'none' | 'pedal' | 'roots' | 'walk' | 'groove';
+  drums: 'none' | 'shaker' | 'soft' | 'brush' | 'kit';
+  leadVoice?: 'flute' | 'guitar' | 'slide';  // default flute
+  padVoice?: 'saw' | 'epiano';                // default saw
 }
 
 export const SECTIONS: Section[] = [
