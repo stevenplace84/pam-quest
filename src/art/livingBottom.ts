@@ -28,17 +28,16 @@ export const RECORD_PLAYER_SPOT = { tx: SX + 1, ty: SY + 6, w: 2, h: 1 };
 const px = (lx: number, ly: number) => ({ x: (SX + lx) * TILE + TILE / 2, y: (SY + ly) * TILE + TILE / 2 });
 
 /** Paints the screen into a texture and registers the E interactions. `say` opens a dialog box. */
+import { paintLivingCarpet } from './livingCarpet';
 export function decorateLivingBottom(scene: Phaser.Scene, interactables: Interactables, say: (t: string) => void) {
   const key = 'living-bottom';
   if (scene.textures.exists(key)) scene.textures.remove(key);
   const tex = scene.textures.createCanvas(key, W, H)!;
   const c = tex.getContext();
   const R = (x: number, y: number, w: number, h: number, col: string) => { c.fillStyle = col; c.fillRect(x, y, w, h); };
-  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 
   // Carpet (warm beige, speckled) over the whole screen, then walls.
-  R(0, 0, W, H, '#c8bc9c');
-  for (let i = 0; i < 900; i++) R(Math.floor(rnd() * W), Math.floor(rnd() * H), 1, 1, rnd() < 0.5 ? '#bbb08f' : '#d4c9aa');
+  paintLivingCarpet(c, W, H);
   const paneled = (x: number, y: number, w: number, h: number) => {
     R(x, y, w, h, '#5b3a25');
     for (let xx = x; xx < x + w; xx += 4) { R(xx, y, 1, h, '#472b1a'); R(xx + 2, y, 1, h, '#6a4630'); }
