@@ -174,6 +174,35 @@ const ATTACK_SIDE = compose(
   [LEGS_SIDE[0], 0, 15],
 );
 
+// ---------- flamethrower poses: feet braced wide, both hands on the wand ----------
+// Two frames each: steady, then recoil (head and body rock back a pixel).
+const LEGS_BRACED: Art = ['...oSSo..oSSo...', '..oBBBo..oBBBo..'];
+const GRIP_FRONT: Art = ['.oooo.', 'oSSSSo', 'osSSso', '.oooo.']; // both hands together, low and centered
+function fireDown(recoil: number): Art {
+  return compose(
+    [HEAD_DOWN, 0, 1 - recoil], [BODY_DOWN, 0, 9 - recoil],
+    [ARM_FWD[0], 2, 10 - recoil], [mirror(ARM_FWD[0]), W - 2 - 3, 10 - recoil],
+    [GRIP_FRONT, 5, 12 - recoil],
+    [LEGS_BRACED, 0, 15],
+  );
+}
+function fireUp(recoil: number): Art {
+  const arm: Art = ['..oS', '.oS.', 'oS..']; // elbows out, hands up in front of her
+  return compose(
+    [HEAD_UP, 0, 1 + recoil], [BODY_UP, 0, 9 + recoil],
+    [arm, 2, 9 + recoil], [mirror(arm), W - 2 - 4, 9 + recoil],
+    [LEGS_BRACED, 0, 15],
+  );
+}
+function fireSide(recoil: number): Art {
+  return compose(
+    [HEAD_SIDE, -recoil, 1], [BODY_SIDE, -recoil, 9],
+    [['.....oo', 'SSSSSSo', 'sssSSSo', 'oooooo.'], 7 - recoil, 9], // both arms thrust out, hands stacked on the grip
+    [['oS', 'oS'], 5 - recoil, 10],                                 // far shoulder
+    [LEGS_SIDE[0], 0, 15],
+  );
+}
+
 export const PAM_FRAMES: Record<string, Art> = {};
 walkFront(HEAD_DOWN, BODY_DOWN).forEach((f, i) => { PAM_FRAMES[`down-${i}`] = f; });
 walkFront(HEAD_UP, BODY_UP).forEach((f, i) => { PAM_FRAMES[`up-${i}`] = f; });
@@ -181,6 +210,11 @@ walkSide().forEach((f, i) => { PAM_FRAMES[`side-${i}`] = f; }); // faces right; 
 PAM_FRAMES['attack-down'] = ATTACK_DOWN;
 PAM_FRAMES['attack-up'] = ATTACK_UP;
 PAM_FRAMES['attack-side'] = ATTACK_SIDE;
+for (const r of [0, 1]) {
+  PAM_FRAMES[`fire-down-${r}`] = fireDown(r);
+  PAM_FRAMES[`fire-up-${r}`] = fireUp(r);
+  PAM_FRAMES[`fire-side-${r}`] = fireSide(r);
+}
 export const WALK_FRAMES = 4;
 
 // Wooden spoon, pointing up (bowl at the top). Kept for scenes that still use it.
