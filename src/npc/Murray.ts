@@ -19,6 +19,22 @@ const LINES = [
   'Murray sniffs the wooden spoon.\nHe thinks it smells like gravy.',
   'Murray is guarding the yard from squirrels. Very seriously.',
   'Murray stares at the hot tub.\nHe is not allowed in the hot tub.',
+  'Murray tilts his head.\nHis big corgi ears swivel like satellite dishes.',
+  'Murray drops a soggy tennis ball at your feet.\nIt is a gift.',
+  'Murray does three happy spins and forgets why.',
+  'Murray sneezes, surprising himself.',
+  'Murray leans against your leg.\nWorld\'s best leaning.',
+  '"Ari says hi!" Murray did not say that.\nBut he is thinking it.',
+  'Murray sniffs the grass very carefully.\nIt is the most important grass.',
+  'Murray yawns a huge yawn.\nYou can see all his teeth and one tiny tongue.',
+  'Murray hears a distant crinkle and bolts upright.\nFalse alarm. Probably cheese.',
+  'Murray does a play bow.\nHis little legs are so short!',
+  'Murray lies down on your foot.\nYou are not going anywhere now.',
+  'Murray carries a stick that is bigger than he is.\nHe is very proud.',
+  'Murray gives a tiny "boof".\nThat means "good job, Pam".',
+  'Murray rolls in something. You decide not to look.',
+  'Murray stares deeply at your pocket.\nDo you have a treat? He is certain.',
+  'Murray wags so hard he walks sideways.',
 ];
 
 /** Ari's dog. Wanders the backyard, stops to sniff, and has something to say when Pam talks to him. */
