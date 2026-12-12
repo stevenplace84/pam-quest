@@ -8,6 +8,8 @@ import { TILE, SCREEN_COLS, SCREEN_ROWS, SCREEN_WIDTH, SCREEN_HEIGHT, HUD_WIDTH,
 import { setArea } from '../audio/music';
 import { areaForInterior } from '../audio/songs';
 import { Joe } from '../npc/Joe';
+import { ErteStatue } from '../props/ErteStatue';
+import { ERTE_SPOT } from '../map/house';
 import { DialogBox } from '../ui/DialogBox';
 import { PauseMenu } from '../ui/PauseMenu';
 import { Interactables } from '../interact';
@@ -98,6 +100,7 @@ export class InteriorScene extends Phaser.Scene {
     this.pauseMenu = new PauseMenu(this);
     this.interactables = new Interactables();
     this.spawnJoe();
+    if (d.id === 'house') this.interactables.add(new ErteStatue(this, ERTE_SPOT.tx, ERTE_SPOT.ty, t => this.dialog.open(t)));
     this.watering = new Watering(this, this.pam);
     for (const p of d.plants ?? []) addPlant(this, this.interactables, this.watering, p.x * TILE + 8, p.y * TILE + 8, true);
     this.cameras.main.fadeIn(200);
