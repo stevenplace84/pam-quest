@@ -1,4 +1,4 @@
-# Pam's Quest
+# Pamelot
 
 A Zelda 1-style browser game: Pam delivers presents to her grandkids.
 
@@ -13,7 +13,7 @@ A Zelda 1-style browser game: Pam delivers presents to her grandkids.
 - To change the map, edit the draft and copy the new JSON over `src/map/overworld-map.json`. Tile textures are drawn in code (`src/art/tiles.ts`) from the legend colors.
 - Pam is a stand-in sprite (`src/art/pam.ts`) until real sprite art is made.
 
-## Develop
+## Develop (see CLAUDE.md for the full guide)
 
 ```
 npm install
