@@ -14,6 +14,7 @@ class MusicPlayer {
   private band?: Band;
   private master?: GainNode;
   private bar = 0;
+  private loopBars = BARS;
   private nextBarTime = 0;
   private timer?: number;
   private playing = false;
@@ -31,9 +32,10 @@ class MusicPlayer {
     });
   }
 
-  play() {
+  play(loopBars = BARS) {
     if (this.playing) return;
     this.playing = true;
+    this.loopBars = loopBars;
     this.bar = 0;
     if (this.ctx?.state === 'running') this.startClock();
   }
@@ -88,7 +90,7 @@ class MusicPlayer {
     this.resync();
     while (this.nextBarTime < ctx.currentTime + LOOKAHEAD + BAR) {
       this.band.scheduleBar(this.bar, this.nextBarTime);
-      this.bar = (this.bar + 1) % BARS;
+      this.bar = (this.bar + 1) % this.loopBars;
       this.nextBarTime += BAR;
     }
   }
@@ -107,5 +109,12 @@ let player: MusicPlayer | undefined;
 export function playYardMusic(scene: Phaser.Scene) {
   player ??= new MusicPlayer();
   player.play();
+  scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => player?.stop());
+}
+
+/** Title screen intro: the song's intro and first theme (16 bars) on loop, until the scene ends. */
+export function playTitleMusic(scene: Phaser.Scene) {
+  player ??= new MusicPlayer();
+  player.play(16);
   scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => player?.stop());
 }
