@@ -95,6 +95,10 @@ export const EFFECTS: Record<string, SfxFn> = {
     noiseBurst(c, d, t, { type: 'highpass', freq: 3500, dur: 0.15, gain: 0.12, attack: 0.03 });
   },
   'blip': (c, d, t, r) => tone(c, d, t, { type: 'square', from: 660 * r, to: 880 * r, dur: 0.06, gain: 0.22 }),
+  // Hallway antique clocks: very quiet dry click; tick is a touch higher than tock.
+  'clockTick': (c, d, t, r) => { noiseBurst(c, d, t, { type: 'bandpass', freq: 2600 * r, q: 3, dur: 0.025, gain: 0.07 }); tone(c, d, t, { type: 'triangle', from: 1500 * r, to: 900 * r, dur: 0.035, gain: 0.03 }); },
+  'clockTock': (c, d, t, r) => { noiseBurst(c, d, t, { type: 'bandpass', freq: 1900 * r, q: 3, dur: 0.03, gain: 0.07 }); tone(c, d, t, { type: 'triangle', from: 1100 * r, to: 650 * r, dur: 0.04, gain: 0.03 }); },
+  'cuckoo': (c, d, t, r) => { tone(c, d, t, { from: 880 * r, dur: 0.18, gain: 0.12 }); tone(c, d, t + 0.22, { from: 700 * r, dur: 0.22, gain: 0.12 }); },
   'tick': (c, d, t, r) => tone(c, d, t, { type: 'square', from: 440 * r, dur: 0.03, gain: 0.15 }),
   'throw': (c, d, t, r) => {
     noiseBurst(c, d, t, { type: 'bandpass', freq: 1800 * r, q: 1, dur: 0.14, gain: 0.4, attack: 0.04 });
