@@ -7,6 +7,8 @@ import { makeTileset } from '../art/tiles';
 import { PAM_FRAMES, SPOON_UP, makePixelTexture, rotateArt } from '../art/pam';
 import { Murray } from '../npc/Murray';
 import { DialogBox } from '../ui/DialogBox';
+import { Flamethrower } from '../items/Flamethrower';
+import { playYardMusic } from '../audio/music';
 
 const SCREEN_W = SCREEN_COLS * TILE; // 256
 const SCREEN_H = SCREEN_ROWS * TILE; // 176
@@ -33,10 +35,12 @@ export class OverworldScene extends Phaser.Scene {
   private murray!: Murray;
   private dialog!: DialogBox;
   private attackWasDown = false;
+  private flamer!: Flamethrower; // hidden bonus B item
 
   constructor() { super('overworld'); }
 
   create() {
+    playYardMusic(this);
     this.makeTextures();
 
     // Tile layer from the map grid.
@@ -52,6 +56,7 @@ export class OverworldScene extends Phaser.Scene {
 
     this.makeHud();
     this.dialog = new DialogBox(this);
+    this.flamer = new Flamethrower(this, pam);
     this.screen = this.screenAt(pam.feet.x, pam.feet.y);
     this.cameras.main.setScroll(...this.cameraScrollFor(this.screen.x, this.screen.y));
     this.updateMinimap();
@@ -134,7 +139,7 @@ export class OverworldScene extends Phaser.Scene {
       return;
     }
 
-    pam.update(dt, input);
+    pam.update(dt, this.flamer.update(dt, input));
     const f = pam.feet;
     this.murray.update(dt, { x: f.x - 5, y: f.y - 4, w: 10, h: 8 });
     this.murray.sprite.setDepth(this.murray.y > pam.y ? 10.5 : 9.5); // whoever is lower draws in front
