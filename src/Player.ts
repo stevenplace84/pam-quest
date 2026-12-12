@@ -85,6 +85,7 @@ export class Player {
     if (this.hurtMs > 0 || this.hp <= 0) return false;
     this.hp = Math.max(0, this.hp - damage);
     this.hurtMs = HURT_MS;
+    playSfx('hurt');
     // Shoved straight away from the hit along one axis, like Link.
     const f = this.feet, dx = f.x - fromX, dy = f.y - fromY;
     this.knockDir = Math.abs(dx) > Math.abs(dy) ? [Math.sign(dx) || 1, 0] : [0, Math.sign(dy) || 1];
@@ -118,7 +119,7 @@ export class Player {
       return;
     }
     // One swing per press, like Zelda (holding the button doesn't auto-repeat).
-    if (input.attack && !this.attackHeld && this.swingMs <= 0) this.swingMs = SWING.total;
+    if (input.attack && !this.attackHeld && this.swingMs <= 0) { this.swingMs = SWING.total; playSfx('swipe', { volume: 0.8, pitchVar: 0.15 }); }
     this.attackHeld = input.attack;
     if (this.swingMs > 0) { this.swingMs -= dtMs; this.draw(); return; } // Zelda: no walking mid-swing
 

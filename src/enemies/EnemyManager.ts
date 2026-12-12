@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { playSfx } from '../audio/sfx';
 import { TILE, SCREEN_COLS, SCREEN_ROWS } from '../config';
 import { rectHitsWall } from '../map/overworld';
 import { CRITTER_ART, CRITTER_PALETTE } from '../art/critters';
@@ -102,7 +103,7 @@ export class EnemyManager {
     for (const e of [...this.enemies]) {
       e.update(dtMs, world);
       e.sprite.setDepth(e.y > pam.y ? 10.5 : 9.5); // lower on screen draws in front
-      if (spoon && overlaps(spoon, e.box) && e.hit(pam.feet.x, pam.feet.y) && e.dead) this.defeat(e);
+      if (spoon && overlaps(spoon, e.box) && e.hit(pam.feet.x, pam.feet.y)) { playSfx('thwack', { pitchVar: 0.15 }); if (e.dead) this.defeat(e); }
       else if (!e.dead && !e.stunned && overlaps(body, e.box)) pam.hurt(e.contactDamage, e.center.x, e.center.y);
     }
 
@@ -114,9 +115,9 @@ export class EnemyManager {
       const r = { x: s.img.x - 3, y: s.img.y - 3, w: 6, h: 6 };
       const b = this.bounds;
       let gone = r.x < b.x || r.y < b.y || r.x > b.x + b.w || r.y > b.y + b.h || rectHitsWall(r.x + 1, r.y + 1, 4, 4);
-      if (!gone && spoon && overlaps(spoon, r)) gone = true;
+      if (!gone && spoon && overlaps(spoon, r)) { gone = true; playSfx('thwack', { volume: 0.5 }); }
       if (!gone && overlaps(body, r) && pam.hurt(1, s.img.x, s.img.y)) gone = true;
-      if (gone) { s.img.destroy(); this.shots.splice(this.shots.indexOf(s), 1); }
+      if (gone) { if (!(spoon && overlaps(spoon, r))) playSfx('splat', { volume: 0.7 }); s.img.destroy(); this.shots.splice(this.shots.indexOf(s), 1); }
     }
 
     // Hearts: walk over to heal one heart; they blink, then fade away.
@@ -124,12 +125,13 @@ export class EnemyManager {
       p.life -= dtMs;
       p.img.setVisible(p.life > 2000 || Math.floor(p.life / 100) % 2 === 0);
       const r = { x: p.img.x, y: p.img.y, w: 8, h: 7 };
-      if (overlaps(body, r) && pam.hp < pam.maxHp) { pam.heal(2); p.life = 0; }
+      if (overlaps(body, r) && pam.hp < pam.maxHp) { pam.heal(2); p.life = 0; playSfx('heart'); }
       if (p.life <= 0) { p.img.destroy(); this.pickups.splice(this.pickups.indexOf(p), 1); }
     }
   }
 
   private shoot(x: number, y: number, dir: Facing) {
+    playSfx('throw');
     const img = this.scene.add.image(x, y, 'apple-core').setDepth(11);
     this.shots.push({ img, dir: DIRS[dir] });
   }
@@ -137,6 +139,7 @@ export class EnemyManager {
   private defeat(e: Enemy) {
     const { x, y } = e;
     e.destroy();
+    playSfx('poof');
     this.enemies.splice(this.enemies.indexOf(e), 1);
     // Zelda-style sparkle burst: 3 frames.
     const poof = this.scene.add.image(x, y, 'poof-0').setOrigin(0).setDepth(12);
