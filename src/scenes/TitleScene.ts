@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { SCREEN_WIDTH as W, SCREEN_HEIGHT as H, FONT } from '../config';
+import { playTitleMusic } from '../audio/music';
 import { PAM_FRAMES, makePixelTexture } from '../art/pam';
 
 // 5x7 block letters for the big title, drawn 4 game pixels per cell.
@@ -44,6 +45,7 @@ export class TitleScene extends Phaser.Scene {
   private story?: Phaser.GameObjects.Container;
   private idleTimer?: Phaser.Time.TimerEvent;
   private titleLayer!: Phaser.GameObjects.Container;
+  private kickSwing: () => void = () => {};
 
   constructor() { super('title'); }
 
@@ -51,6 +53,7 @@ export class TitleScene extends Phaser.Scene {
     this.started = false;
     this.story = undefined;
     this.drawHouseFront();
+    playTitleMusic(this);
 
     this.titleLayer = this.add.container(0, 0);
     this.makeTitleTexture();
@@ -82,7 +85,13 @@ export class TitleScene extends Phaser.Scene {
     kb.on('keydown-ENTER', () => this.start());
     kb.on('keydown-SPACE', () => this.start());
     kb.on('keydown', (e: KeyboardEvent) => { if (e.key !== 'Enter' && e.key !== ' ') this.poke(); });
-    this.input.on('pointerdown', () => this.start());
+    kb.on('keydown-J', () => this.kickSwing());
+    kb.on('keydown-X', () => this.kickSwing());
+    kb.on('keydown-K', () => this.kickSwing());
+    // Clicking the tire swing pushes it; clicking anywhere else starts the game.
+    this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
+      if (Math.abs(p.x - 68) < 14 && p.y > 55 && p.y < 150) { this.kickSwing(); this.resetIdle(); } else this.start();
+    });
     this.input.gamepad?.on('down', () => this.start());
 
     this.resetIdle();
@@ -280,11 +289,24 @@ export class TitleScene extends Phaser.Scene {
     // Tire swing: rope from the branch, tire at the end; sways gently from the branch.
     this.makeSwingTexture();
     const swing = this.add.image(68, 65, 'title-swing').setOrigin(0.5, 0);
-    swing.setAngle(-7);
-    this.tweens.add({ targets: swing, angle: 7, duration: 1500, ease: 'Sine.easeInOut', yoyo: true, repeat: -1 });
-    // Its shadow on the lawn slides with it
     const shadow = this.add.ellipse(68, 144, 16, 3, 0x3c4424, 0.7);
-    this.tweens.add({ targets: shadow, x: { from: 62, to: 74 }, duration: 1500, ease: 'Sine.easeInOut', yoyo: true, repeat: -1 });
+    // Gentle idle sway; a hit swings it wide, then it settles back into the sway.
+    const sway = (from: number) => {
+      swing.setAngle(from);
+      this.tweens.add({ targets: swing, angle: { from, to: -from }, duration: 1500, ease: 'Sine.easeInOut', yoyo: true, repeat: -1 });
+    };
+    const shadowX = () => 68 + 20 * Math.sin(Phaser.Math.DegToRad(swing.angle));
+    sway(-7);
+    this.events.on('update', () => { shadow.x = shadowX(); });
+    this.kickSwing = () => {
+      this.tweens.killTweensOf(swing);
+      const a0 = swing.angle >= 0 ? -1 : 1; // push away from where it is heading
+      this.tweens.addCounter({
+        from: 0, to: 1, duration: 3200,
+        onUpdate: t => { const v = t.getValue() ?? 0; swing.setAngle(a0 * 32 * Math.cos(v * Math.PI * 5) * (1 - v) ** 1.5); },
+        onComplete: () => sway(Math.abs(swing.angle) < 1 ? -7 : Math.sign(swing.angle || 1) * 7),
+      });
+    };
 
     // Pam on the lawn with a present
     makePixelTexture(this, 'title-pam', PAM_FRAMES['down-0']);

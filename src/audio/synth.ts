@@ -1,6 +1,6 @@
 // Small Web Audio band: pad, plucked arpeggio, flute lead, bell, bass, and light percussion,
 // with a shared reverb and echo for an open-air sound. Works with live or offline contexts.
-import { BPM, CHORDS, SECTIONS, BARS, parseBar, NoteEv } from './yardSong';
+import { BPM, BARS, parseBar, NoteEv, YARD_SONG, Song } from './yardSong';
 
 const hz = (m: number) => 440 * Math.pow(2, (m - 69) / 12);
 export const STEP = 60 / BPM / 4;         // one sixteenth note, seconds
@@ -24,7 +24,12 @@ export class Band {
   private ch: Record<'pad' | 'arp' | 'lead' | 'bell' | 'bass' | 'drum', Channel>;
   private parsed = new Map<string, NoteEv[]>();
 
-  constructor(private ctx: BaseAudioContext, destination: AudioNode) {
+  readonly step: number;
+  readonly barLen: number;
+  readonly bars_: number;
+
+  constructor(private ctx: BaseAudioContext, destination: AudioNode, private song: Song = YARD_SONG) {
+    this.step = 60 / song.bpm / 4; this.barLen = this.step * 16; this.bars_ = song.sections.length * 8;
     this.out = ctx.createGain();
     const comp = ctx.createDynamicsCompressor();
     comp.threshold.value = -14; comp.ratio.value = 3;
@@ -37,7 +42,7 @@ export class Band {
 
     // Dotted-eighth echo, darkened, feeding the reverb as well.
     this.echoIn = ctx.createGain();
-    const delay = ctx.createDelay(2); delay.delayTime.value = STEP * 3;
+    const delay = ctx.createDelay(2); delay.delayTime.value = this.step * 3;
     const fb = ctx.createGain(); fb.gain.value = 0.32;
     const tone = ctx.createBiquadFilter(); tone.type = 'lowpass'; tone.frequency.value = 2400;
     this.echoIn.connect(delay).connect(tone).connect(fb).connect(delay);
@@ -86,9 +91,10 @@ export class Band {
 
   /** Schedule every note of song bar `bar` (0..BARS-1) starting at time t. */
   scheduleBar(bar: number, t: number) {
-    const sec = SECTIONS[Math.floor(bar / 8) % SECTIONS.length];
+    const STEP = this.step, BAR = this.barLen;
+    const sec = this.song.sections[Math.floor(bar / 8) % this.song.sections.length];
     const i = bar % 8;
-    const chord = CHORDS[sec.chords[i]];
+    const chord = this.song.chords[sec.chords[i]];
 
     for (const m of chord.pad) this.pad(t, BAR, m);
 
