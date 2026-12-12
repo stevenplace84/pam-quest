@@ -57,7 +57,8 @@ export class Player {
   private step(dir: Facing, dist: number) {
     const [dx, dy] = DIRS[dir];
     const nx = this.x + dx * dist, ny = this.y + dy * dist;
-    if (!this.blocked(nx, ny)) { this.x = nx; this.y = ny; return; }
+    // Already overlapping a wall (shouldn't happen, but never leave Pam frozen): let her walk out.
+    if (!this.blocked(nx, ny) || this.blocked(this.x, this.y)) { this.x = nx; this.y = ny; return; }
     // Move flush against the wall.
     let moved = 0;
     while (moved + 1 <= dist && !this.blocked(this.x + dx, this.y + dy)) { this.x += dx; this.y += dy; moved++; }
@@ -76,10 +77,11 @@ export class Player {
     }
   }
 
-  /** Walk a fixed distance ignoring walls (used during screen scrolls). */
+  /** Step in from the screen edge during a screen scroll, stopping at walls
+   *  (a fence right by the edge used to swallow Pam and freeze her). */
   nudge(dir: Facing, dist: number) {
     const [dx, dy] = DIRS[dir];
-    this.x += dx * dist; this.y += dy * dist;
+    if (!this.blocked(this.x + dx * dist, this.y + dy * dist)) { this.x += dx * dist; this.y += dy * dist; }
     this.walkTime += 16;
     this.draw();
   }
