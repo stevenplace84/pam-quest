@@ -10,14 +10,14 @@ export const DINING = { x0: 17, x1: 31, y0: 1, y1: 10 };
 export const CLOCK_TILE = { x: 18, y: 0 };
 
 export const DINING_BLOCKS: Block[] = [
-  { x: 18, y: 1, w: 1, h: 2, color: '#5a2c1c' },   // grandfather clock (3 tiles tall: hood on the wall row)
-  { x: 29, y: 1, w: 2, h: 1, color: '#6a4228' },   // small wooden mantel table under the east-end clock
-  { x: 17, y: 3, w: 1, h: 5, color: '#5a3220' },   // buffet table along the west wall
-  { x: 24, y: 10, w: 4, h: 1, color: '#a58a63' },  // island overflow into the dining room (continues the kitchen island, x24-27)
-  { x: 25, y: 9, w: 1, h: 1, color: '#5a3220' },   // bar stool
-  { x: 26, y: 9, w: 1, h: 1, color: '#5a3220' },   // bar stool
-  { x: 30, y: 8, w: 2, h: 2, color: '#4a2a1a' },   // antique cabinet (lower right); row 10 stays open to the kitchen
-  { x: 20, y: 3, w: 3, h: 3, color: '#e9e4d6' },   // round dining table (seats 6), near the window
+  { x: 18, y: 1, w: 1, h: 2, color: '#5a2c1c', painted: true },   // grandfather clock (3 tiles tall: hood on the wall row)
+  { x: 29, y: 1, w: 2, h: 1, color: '#6a4228', painted: true },   // small wooden mantel table under the east-end clock
+  { x: 17, y: 3, w: 1, h: 5, color: '#5a3220', painted: true },   // buffet table along the west wall
+  { x: 24, y: 10, w: 4, h: 1, color: '#a58a63', painted: true },  // island overflow into the dining room (continues the kitchen island, x24-27)
+  { x: 25, y: 9, w: 1, h: 1, color: '#5a3220', painted: true },   // bar stool
+  { x: 26, y: 9, w: 1, h: 1, color: '#5a3220', painted: true },   // bar stool
+  { x: 30, y: 8, w: 2, h: 2, color: '#4a2a1a', painted: true },   // antique cabinet (lower right); row 10 stays open to the kitchen
+  { x: 20, y: 3, w: 3, h: 3, color: '#e9e4d6', painted: true },   // round dining table (seats 6), near the window
 ];
 
 export const DINING_CLOCK_LINES = [
@@ -109,16 +109,22 @@ export function paintDining(scene: Phaser.Scene) {
     r(tcx + Math.round(Math.cos(a) * 15) - 3, tcy + Math.round(Math.sin(a) * 14) - 3, 6, 6, '#ffffff');
   }
 
-  // Island overflow: tan speckled granite top (x24-27, row 10), overhang edge on the north side.
-  const ox = 24 * T, oy = 10 * T;
-  r(ox, oy, 4 * T, T, '#7a6446'); r(ox, oy, 4 * T, T - 2, '#b39a70'); r(ox, oy, 4 * T, 2, '#cdb78a'); r(ox, oy + T - 3, 4 * T, 1, '#8c7550');
-  for (let i = 0; i < 40; i++) { r(ox + ((i * 37) % (4 * T - 1)), oy + 2 + ((i * 11) % (T - 6)), 1, 1, i % 3 ? '#8f7852' : '#d8c59c'); }
+  // Island overflow (x24-27, row 10): same granite, speckle, outline and edge highlight as the kitchen island
+  // it continues (art/kitchen.ts), so the two read as one slab. Seam to the island below is left open.
+  const ox = 24 * T, oy = 10 * T, GRAN = '#b8966a', GRAN_D = '#8a6c46', GRAN_L = '#d9c29a';
+  r(ox, oy, 4 * T, T, GRAN);
+  let sd = 7; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 4 * T * T / 7; i++) r(ox + ((rnd() * 4 * T) | 0), oy + ((rnd() * T) | 0), 1, 1, rnd() < 0.5 ? GRAN_D : GRAN_L);
+  r(ox, oy, 4 * T, 1, '#d6bc8c'); // overhang highlight on the dining side
+  g.lineStyle(1, 0x1e140a, 0.55); g.beginPath();
+  g.moveTo(ox + 0.5, oy + T); g.lineTo(ox + 0.5, oy + 0.5); g.lineTo(ox + 4 * T - 0.5, oy + 0.5); g.lineTo(ox + 4 * T - 0.5, oy + T); g.strokePath();
 
-  // Two bar stools just north of the overflow (x25, x26 at row 9): round dark-wood seats on a post.
-  for (const sx of [25, 26]) {
-    const scx = sx * T + 8, scy = 9 * T + 8;
-    for (let y = -6; y <= 6; y++) { const w = Math.floor(Math.sqrt(36 - y * y)); r(scx - w, scy + y, 2 * w, 1, y < -3 ? '#8a5a38' : '#5a3220'); }
-    r(scx - 3, scy - 3, 4, 2, '#a0704a'); r(scx - 1, scy + 6, 2, 2, '#2b1a10');
+  // Two bar stools just north of the overflow (x25, x26 at row 9): same round seats as the kitchen's.
+  for (const sx of [25.5, 26.5]) {
+    const scx = sx * T, scy = 9 * T + 8;
+    g.fillStyle(hex('#2a1a10'), 1).fillCircle(scx, scy, 5.5);
+    g.fillStyle(hex('#6b4428'), 1).fillCircle(scx, scy, 4);
+    g.fillStyle(hex('#8a5a36'), 1).fillCircle(scx - 1, scy - 1, 1.8);
   }
 
   // Antique cabinet (x30-31, rows 8-9): dark wood, glass-front doors, carved top, brass pulls.
