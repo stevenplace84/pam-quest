@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { Controls } from '../input';
+import { Interactables } from '../interact';
 import { Player, Facing } from '../Player';
 import { TILE, SCREEN_COLS, SCREEN_ROWS, SCREEN_WIDTH, SCREEN_HEIGHT, HUD_WIDTH, PLAY_X, PLAY_Y, FONT } from '../config';
 import { rows, legend, tileChars, WIDTH, HEIGHT, START, SCREENS_ACROSS, SCREENS_DOWN, nearestOpenTile } from '../map/overworld';
@@ -40,6 +41,8 @@ export class OverworldScene extends Phaser.Scene {
   private hearts!: Hearts;
   private fainting = false;
   private murray!: Murray;
+  private interactables = new Interactables();
+  private interactWasDown = false;
   private dialog!: DialogBox;
   private pauseMenu!: PauseMenu;
   private attackWasDown = false;
@@ -62,6 +65,15 @@ export class OverworldScene extends Phaser.Scene {
     const pam = new Player(this, new Controls(this), start.x, start.y);
     this.players.push(pam);
     this.murray = new Murray(this);
+    this.interactables.add({
+      center: () => this.murray.center,
+      onInteract: () => {
+        const pf = this.players[0].feet;
+        this.murray.lookAt(pf.x, pf.y);
+        this.murray.paused = true;
+        this.dialog.open(this.murray.nextLine(), this.murray.y % (SCREEN_ROWS * TILE) > (SCREEN_ROWS * TILE) / 2);
+      },
+    });
 
     this.enemies = new EnemyManager(this);
 
@@ -142,19 +154,19 @@ export class OverworldScene extends Phaser.Scene {
     this.status.setText(pam.controls.pad ? 'PAD' : 'KEYS');
     if (this.scrolling || this.fainting) return;
 
-    // Talking to Murray: press attack next to him while facing him. Presses are edge-triggered.
+    // Interact key (E): edge-triggered. Spoon never talks. Dialog closes with interact or attack.
     const input = pam.controls.read();
-    const pressed = input.attack && !this.attackWasDown;
+    const pressed = !!input.interact && !this.interactWasDown;
+    const spoonPressed = input.attack && !this.attackWasDown;
+    this.interactWasDown = !!input.interact;
     this.attackWasDown = input.attack;
     if (this.dialog.isOpen) {
-      if (pressed) { this.dialog.close(); this.murray.paused = false; }
+      if (pressed || spoonPressed) { this.dialog.close(); this.murray.paused = false; }
       return;
     }
-    if (pressed && this.facingMurray()) {
-      this.murray.lookAt(pam.feet.x, pam.feet.y);
-      this.murray.paused = true;
-      this.dialog.open(this.murray.nextLine(), this.murray.y % (SCREEN_ROWS * TILE) > (SCREEN_ROWS * TILE) / 2);
-      return;
+    if (pressed) {
+      const target = this.interactables.find(pam.feet, pam.facing);
+      if (target) { target.onInteract(); return; }
     }
 
     pam.update(dt, this.flamer.update(dt, input));
@@ -168,15 +180,6 @@ export class OverworldScene extends Phaser.Scene {
 
     const next = this.screenAt(pam.feet.x, pam.feet.y);
     if (next.x !== this.screen.x || next.y !== this.screen.y) this.flipTo(next, pam.facing);
-  }
-
-  /** Pam is right next to Murray and turned toward him. */
-  private facingMurray() {
-    const pam = this.players[0];
-    const dx = this.murray.center.x - pam.feet.x, dy = this.murray.center.y - pam.feet.y;
-    if (Math.hypot(dx, dy) > 22) return false;
-    const [fx, fy] = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[pam.facing];
-    return fx * dx + fy * dy > 0;
   }
 
   /** Zelda 1 screen scroll: freeze play, slide the camera, walk Pam in from the edge. */
