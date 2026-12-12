@@ -6,7 +6,6 @@ import type { Interior } from '../map/interiors';
 const TILE = 16, OX = 32, OY = 0; // screen origin in tiles
 const lb = (x: number, y: number, w: number, h: number): Block => ({ x: OX + x, y: OY + y, w, h, color: '#000', painted: true });
 export const LIVING_TOP_BLOCKS: Block[] = [
-  lb(0, 1, 3, 1),   // record player cabinet + record stack
   lb(6, 1, 4, 1),   // brick hearth
   lb(5, 1, 1, 1),   // mantel clock on the floor beside the hearth
   lb(3, 2, 2, 2),   // wooden-armed lounge chair
@@ -49,7 +48,11 @@ export function paintLivingTop(scene: Phaser.Scene) {
   R('#3a2012', 82, 18, 12, 12); R('#3a2012', 84, 16, 8, 2); R('#e9dfc4', 84, 20, 8, 7); R('#2a1a10', 87, 21, 1, 4); R('#2a1a10', 87, 24, 3, 1);
   // TV on wall + console
   R('#14161c', 176, 2, 44, 12); R('#3a7ab0', 178, 3, 40, 10); R('#d86a4a', 190, 5, 10, 6); R('#e8d8a8', 202, 6, 6, 5);
-  R('#3b2416', 176, 16, 48, 16); R('#2a180d', 176, 24, 48, 1); R('#2a180d', 199, 16, 1, 16); R('#c4a070', 186, 20, 3, 1); R('#c4a070', 209, 20, 3, 1);
+  // record player under the TV (tiles 11-13, row 1): bright red base, platter + vinyl, tonearm
+  R('#8a0e12', 176, 17, 48, 15); R('#e0242a', 176, 17, 48, 12); R('#ff5a4a', 177, 17, 46, 1); R('#5a0608', 176, 29, 48, 3);
+  R('#111114', 182, 18, 28, 10); R('#1d1d22', 185, 19, 22, 8); R('#2c2c34', 189, 20, 14, 6); R('#e8c23a', 194, 22, 4, 2); R('#c02a2a', 195, 21, 2, 4);
+  R('#cfcfd4', 213, 19, 4, 3); R('#9a9aa2', 212, 22, 1, 5); R('#cfcfd4', 205, 25, 7, 1); R('#2a2a2a', 203, 25, 2, 2);
+  R('#e8e0c8', 214, 25, 4, 3); R('#e8e0c8', 183, 29, 3, 2); R('#e8c23a', 190, 29, 3, 2); R('#2a2a2a', 216, 30, 4, 1);
   // east windows (white blinds) with royal-blue curtains: y32-64 and y96-128
   for (const wy of [32, 96]) {
     R('#e8eef2', 240, wy, 16, 32); R('#c7d0d6', 240, wy, 16, 1);
@@ -59,26 +62,20 @@ export function paintLivingTop(scene: Phaser.Scene) {
   }
   // colorful framed painting between the windows
   R('#161210', 241, 70, 14, 22); R('#d8c8a0', 243, 72, 10, 18); R('#3a6ab0', 243, 72, 10, 6); R('#c8402a', 245, 80, 5, 5); R('#4a8a3a', 243, 85, 10, 5);
-  // chest of drawers + vase of flowers (tile 14, rows 1-2)
-  R('#4a2c1b', 224, 16, 16, 32); R('#2a180d', 224, 25, 16, 1); R('#2a180d', 224, 34, 16, 1); R('#2a180d', 224, 43, 16, 1);
-  for (const y of [20, 29, 38]) R('#c4a070', 231, y, 2, 1);
-  R('#cfe0e8', 229, 10, 4, 6); R('#3a7a3a', 228, 8, 6, 3); R('#8a3a9a', 228, 5, 2, 3); R('#e8782a', 231, 4, 2, 3); R('#c04a6a', 233, 6, 2, 2);
+  // record stacks on the floor (tile 14, rows 1-2), albums leaning on the wall
+  const rec = ['#2e6ab0', '#e8a02a', '#c8402a', '#3a8a4a', '#8a3a9a', '#e8e0c8', '#d86a2a', '#2a8a8a'];
+  R('#e8e0c8', 226, 8, 5, 8); R('#c8402a', 227, 9, 3, 3); R('#2e6ab0', 232, 7, 6, 9); R('#e8a02a', 233, 8, 4, 4);
+  for (let i = 0; i < 8; i++) { const y = 46 - i * 3; R(rec[i], 225 + (i % 2), y, 13, 3); R('#111114', 225 + (i % 2), y + 2, 13, 1); R('#fff', 228 + (i % 3) * 3, y, 2, 1); }
+  for (let i = 0; i < 5; i++) { const y = 30 - i * 3; R(rec[(i + 3) % 8], 226 + ((i + 1) % 2), y, 11, 3); R('#111114', 226 + ((i + 1) % 2), y + 2, 11, 1); }
   // tufted leather armchair (tiles 12-13, rows 3-4) + ottoman (12,5)
   R('#1c2630', 192, 48, 32, 32); R('#2a3844', 196, 52, 24, 24);
   for (const [x, y] of [[200, 56], [208, 56], [216, 56], [204, 64], [212, 64], [200, 70], [208, 70], [216, 70]]) R('#0e141a', x, y, 2, 2);
   R('#1c2630', 192, 82, 16, 14); R('#2a3844', 194, 84, 12, 10);
-  // wooden-armed lounge chair w/ blue cushion (tiles 3-4, rows 2-3)
-  R('#8a5a32', 48, 32, 32, 32); R('#5a3a1e', 48, 32, 32, 2); R('#3b3b3a', 52, 36, 24, 24); R('#2e4a8c', 54, 38, 14, 14); R('#3d5fb0', 56, 40, 6, 5);
-  // record player on a walnut cabinet (tiles 0-2, row 1): bright red base, platter + vinyl, tonearm, stack of records
-  R('#3b2416', 0, 21, 48, 11); R('#5a3822', 0, 21, 48, 2); R('#2a180d', 0, 31, 48, 1); R('#2a180d', 23, 23, 1, 8);
-  R('#c4a070', 10, 26, 3, 1); R('#c4a070', 34, 26, 3, 1);
-  R('#8a0e12', 3, 12, 25, 10); R('#e0242a', 3, 12, 25, 8); R('#ff5a4a', 4, 12, 23, 1); R('#5a0608', 3, 20, 25, 2);
-  R('#111114', 6, 13, 15, 6); R('#1d1d22', 8, 13, 11, 5); R('#2c2c34', 10, 14, 7, 3); R('#e8c23a', 12, 15, 3, 1); R('#c02a2a', 13, 14, 1, 3);
-  R('#cfcfd4', 24, 13, 2, 2); R('#9a9aa2', 23, 15, 1, 1); R('#cfcfd4', 20, 16, 3, 1); R('#8a8a92', 19, 17, 2, 1); R('#2a2a2a', 18, 17, 1, 1);
-  R('#f2e6a0', 24, 19, 2, 1); R('#2a2a2a', 4, 18, 2, 1);
-  const rec = ['#2e6ab0', '#e8a02a', '#c8402a', '#3a8a4a', '#8a3a9a', '#e8e0c8', '#d86a2a'];
-  for (let i = 0; i < 6; i++) { const y = 20 - i * 2; R(rec[i], 31 + (i % 2), y, 14, 2); R('#111114', 31 + (i % 2), y + 1, 14, 1); R('#ffffff', 33 + (i % 3) * 3, y, 2, 1); }
-  R('#e8e0c8', 40, 6, 5, 8); R('#c8402a', 41, 7, 3, 3); R('#161210', 40, 13, 5, 1); // album leaning on the wall
+  // dark brown Eames lounge chair, black leather cushions (tiles 3-4, rows 2-3)
+  R('#3a2012', 50, 33, 28, 28); R('#5a3420', 52, 34, 24, 3); R('#2a180d', 50, 58, 28, 3);
+  R('#0c0c0e', 53, 37, 22, 16); R('#26262c', 55, 38, 18, 3); R('#1a1a1e', 54, 41, 20, 10); R('#3a3a42', 58, 39, 6, 1);
+  R('#0c0c0e', 53, 53, 22, 6); R('#26262c', 55, 54, 18, 1); R('#3a2012', 49, 40, 3, 16); R('#3a2012', 76, 40, 3, 16);
+  R('#9a9aa2', 56, 61, 3, 2); R('#9a9aa2', 69, 61, 3, 2);
   tex.refresh();
 }
 
@@ -92,7 +89,9 @@ export function setupLivingTop(scene: Phaser.Scene, api: { interactables: { add(
   api.interactables.add({ center: () => spot(5, 1), reach: 26, onInteract: () => api.dialog.open(clock[n++ % clock.length], false) });
   const oldies = ['Pam: some oldies... Joe, is this the Eagles?', 'The red record player hums. Nobody dares touch the needle.'];
   let m = 0;
-  api.interactables.add({ center: () => spot(0, 1, 3, 1), reach: 28, onInteract: () => api.dialog.open(oldies[m++ % oldies.length], false) });
+  api.interactables.add({ center: () => spot(11, 1, 3, 1), reach: 28, onInteract: () => api.dialog.open(oldies[m++ % oldies.length], false) });
+  api.interactables.add({ center: () => spot(14, 1, 1, 2), reach: 26, onInteract: () => api.dialog.open("A tall stack of records. Mostly Joe's. Mostly polka.", false) });
+  api.interactables.add({ center: () => spot(3, 2, 2, 2), reach: 28, onInteract: () => api.dialog.open("A dark Eames lounge chair, black leather. Joe's throne.", false) });
   api.interactables.add({ center: () => spot(12, 3, 2, 2), reach: 30, onInteract: () => api.dialog.open('A tufted leather chair. Very fancy. Nobody dares sit.', false) });
 }
 
