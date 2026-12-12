@@ -7,7 +7,7 @@ export type Surface = 'grass' | 'gravel' | 'wood' | 'tile' | 'carpet';
 /** Overworld tile name -> surface (anything not listed is grass). */
 const OUTDOOR: Record<string, Surface> = {
   'deck boards': 'wood', 'deck seam': 'wood',
-  'patio paver': 'gravel', 'driveway': 'gravel', 'street': 'gravel', 'dark opening / door': 'gravel',
+  'patio paver': 'gravel', 'patio paver alt': 'gravel', 'sidewalk': 'gravel', 'wooden gate': 'wood', 'driveway': 'gravel', 'street': 'gravel', 'dark opening / door': 'gravel',
 };
 export function overworldSurface(tx: number, ty: number): Surface {
   const c = charAt(tx, ty);
