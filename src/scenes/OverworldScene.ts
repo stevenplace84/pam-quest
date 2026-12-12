@@ -16,6 +16,7 @@ import { Joe, JOE_KEEP_AWAY } from '../npc/Joe';
 import { Enemy } from '../enemies/Enemy';
 import { TireSwing } from '../props/TireSwing';
 import { Mailbox } from '../props/Mailbox';
+import { HotTub } from '../props/HotTub';
 import { DialogBox } from '../ui/DialogBox';
 import { Flamethrower } from '../items/Flamethrower';
 import { playYardMusic } from '../audio/music';
@@ -54,6 +55,7 @@ export class OverworldScene extends Phaser.Scene {
   private interactables = new Interactables();
   private interactWasDown = false;
   private watering!: Watering;
+  private hotTub!: HotTub;
   private dialog!: DialogBox;
   private pauseMenu!: PauseMenu;
   private attackWasDown = false;
@@ -100,6 +102,8 @@ export class OverworldScene extends Phaser.Scene {
     });
 
     if (yardProps.tire) this.tire = new TireSwing(this, yardProps.tire[0], yardProps.tire[1]);
+    this.hotTub = new HotTub(this);
+    this.interactables.add(this.hotTub);
     const mail = new Mailbox();
     for (const [mx, my] of yardProps.mailboxes) this.interactables.add({
       center: () => ({ x: mx + 8, y: my + 8 }),
@@ -238,7 +242,7 @@ export class OverworldScene extends Phaser.Scene {
       if (target) { target.onInteract(); return; }
     }
 
-    pam.update(dt, this.flamer.update(dt, input));
+    if (!this.hotTub.busy) pam.update(dt, this.flamer.update(dt, input));
     const f = pam.feet;
     this.murray.update(dt, { x: f.x - 5, y: f.y - 4, w: 10, h: 8 }, { x: f.x, y: f.y });
     this.murray.sprite.setDepth(this.murray.y > pam.y ? 10.5 : 9.5); // whoever is lower draws in front

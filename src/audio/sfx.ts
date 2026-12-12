@@ -127,6 +127,25 @@ export const EFFECTS: Record<string, SfxFn> = {
       noiseBurst(c, d, s, { type: 'bandpass', freq: 1200, q: 1.5, dur: 0.06, gain: 0.25, attack: 0.002 });
     }
   },
+  'bubbles': (c, d, t, r) => {
+    for (let i = 0; i < 9; i++) {
+      const s = t + i * 0.07 + Math.random() * 0.04, f = (300 + Math.random() * 500) * r;
+      tone(c, d, s, { type: 'sine', from: f, to: f * 1.8, dur: 0.07, gain: 0.18 });
+    }
+    noiseBurst(c, d, t, { type: 'lowpass', freq: 600, dur: 0.7, gain: 0.12, attack: 0.1 });
+  },
+  'splash': (c, d, t, r) => {
+    noiseBurst(c, d, t, { type: 'bandpass', freq: 2200 * r, q: 0.6, dur: 0.3, gain: 0.45, attack: 0.01 });
+    noiseBurst(c, d, t + 0.04, { type: 'lowpass', freq: 900 * r, dur: 0.25, gain: 0.3, attack: 0.02 });
+  },
+  'coverThump': (c, d, t, r) => {
+    tone(c, d, t, { type: 'sine', from: 140 * r, to: 55 * r, dur: 0.15, gain: 0.5 });
+    noiseBurst(c, d, t, { type: 'lowpass', freq: 400, dur: 0.1, gain: 0.35, attack: 0.002 });
+  },
+  'snorkelSpurt': (c, d, t, r) => {
+    noiseBurst(c, d, t, { type: 'bandpass', freq: 3000 * r, q: 1.5, dur: 0.25, gain: 0.4, attack: 0.02 });
+    tone(c, d, t, { type: 'triangle', from: 500 * r, to: 900 * r, dur: 0.2, gain: 0.15 });
+  },
 };
 
 const MUTE_KEY = 'pamelot.muted';
