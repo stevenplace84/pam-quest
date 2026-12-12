@@ -25,6 +25,7 @@ export function charAt(tx: number, ty: number): string | undefined {
 export function isSolidTile(tx: number, ty: number): boolean {
   if (doorAt(tx, ty)) return false; // door tiles are walkable even if the painted tile is a wall
   const c = charAt(tx, ty);
+  if (c === 'k') return true; // garage rolling doors are a wall (entrances are the side doors)
   return c === undefined || legend[c]?.solid !== false;
 }
 

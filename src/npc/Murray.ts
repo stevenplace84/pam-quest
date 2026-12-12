@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { TILE } from '../config';
 import { rectHitsWall, nearestOpenTile } from '../map/overworld';
-import { makeMurrayTextures } from '../art/murray';
+import { makeMurrayTextures, makeMurrayPooTextures } from '../art/murray';
 import type { Facing } from '../Player';
 
 const DIRS: Record<Facing, [number, number]> = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
@@ -48,7 +48,9 @@ export class Murray {
   private idleMs = 1200;
   private lineIdx = 0;
   paused = false;
-  /** After Pam's first chat he tags along, staying within ~3 tiles of her (outdoors only). */
+  private scene: Phaser.Scene;
+  private pooMs = 0; // >0 while doing his business (rare gag)
+  /** After Pam's first chat he tags along, staying within ~2 tiles of her (outdoors only). */
   companion = false;
   private indoors = false;
   private follow?: { x: number; y: number };
@@ -57,7 +59,9 @@ export class Murray {
   setIndoors(v: boolean) { this.indoors = v; this.sprite.setVisible(!v); }
 
   constructor(scene: Phaser.Scene) {
+    this.scene = scene;
     makeMurrayTextures(scene);
+    makeMurrayPooTextures(scene);
     const t = nearestOpenTile(HOME.x, HOME.y);
     this.x = t.x * TILE;
     this.y = t.y * TILE;
@@ -90,6 +94,17 @@ export class Murray {
   update(dtMs: number, avoid?: { x: number; y: number; w: number; h: number }, follow?: { x: number; y: number }) {
     if (this.paused || this.indoors) return;
     this.follow = follow;
+    if (this.pooMs > 0) {
+      const before = this.pooMs;
+      this.pooMs -= dtMs;
+      const side = this.facing === 'left' || this.facing === 'right';
+      if (!side) this.facing = 'right';
+      const frame = this.pooMs > 1100 ? 0 : this.pooMs > 300 ? 1 : 0;
+      if (before > 1100 && this.pooMs <= 1100) this.dropPile();
+      this.sprite.setTexture(`murray-poo-${frame}`).setFlipX(this.facing === 'left')
+        .setPosition(Math.round(this.x), Math.round(this.y));
+      return;
+    }
     if (this.walkMs > 0) {
       this.walkMs -= dtMs;
       this.walkTime += dtMs;
@@ -106,14 +121,22 @@ export class Murray {
     this.draw();
   }
 
+  private dropPile() {
+    const px = this.x + (this.facing === 'left' ? 13 : 0) - 1, py = this.y + 13;
+    const pile = this.scene.add.image(Math.round(px), Math.round(py), 'murray-pile').setOrigin(0).setDepth(5);
+    this.scene.tweens.add({ targets: pile, alpha: 0, delay: Phaser.Math.Between(20000, 30000), duration: 3000, onComplete: () => pile.destroy() });
+  }
+
   private pickWalk() {
+    // Rare gag: roughly once every 2-4 minutes of wandering.
+    if (Math.random() < 0.012) { this.pooMs = 1900; return; }
     const home = { x: HOME.x * TILE + 8, y: HOME.y * TILE + 8 };
     const c = this.center;
     const far = !this.companion && Math.hypot(c.x - home.x, c.y - home.y) > 6 * TILE;
     const dirs: Facing[] = ['up', 'down', 'left', 'right'];
     if (this.companion && this.follow) {
       const dx = this.follow.x - c.x, dy = this.follow.y - c.y;
-      if (Math.hypot(dx, dy) > 3 * TILE) {
+      if (Math.hypot(dx, dy) > 2 * TILE) {
         // Too far from Pam: trot toward her along the longer axis.
         this.facing = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down');
         this.walkMs = Phaser.Math.Between(500, 1200);
