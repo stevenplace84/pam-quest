@@ -149,21 +149,12 @@ function field(x: number, y: number, char: string): number {
   return (v(ix, iy) * (1 - tx) + v(ix + 1, iy) * tx) * (1 - ty) + (v(ix, iy + 1) * (1 - tx) + v(ix + 1, iy + 1) * tx) * ty;
 }
 function grassPx(x: number, y: number, c: string, ty: number): RGB {
-  const n1 = noise(x, y, 11, 1), n2 = noise(x, y, 4, 2), r = hash(x, y, 3);
-  // vertical-ish blade streaks so it reads as grass, not felt
-  const blade = hash(x, Math.floor(y / 3) + (x & 1), 4) < 0.18 ? 0.16 : 0;
-  let v = n1 * 0.55 + n2 * 0.35 + (r - 0.5) * 0.22 + blade;
-  v -= field(x, y, 'G') * 0.12;
-  if (isWoods(ty)) v -= 0.08;
-  const i = Math.max(0, Math.min(4, Math.floor(v * 5.2 - 0.3)));
-  let col = G[i];
-  const patch = noise(x, y, 17, 5);
-  if (patch > 0.72) col = mix(col, DRY, Math.min(0.6, (patch - 0.72) * 3));
-  const m = field(x, y, 'M') + (noise(x, y, 5, 7) - 0.5) * 0.7;
-  if (m > 0.45) col = mix(col, DIRT, Math.min(0.7, (m - 0.45) * 2.5));
-  const st = noise(x, y, 9, 6) + (r - 0.5) * 0.15;
-  if (isWoods(ty) && st > 0.66) col = mix(col, STRAW, Math.min(0.6, (st - 0.66) * 4)); // pine straw under the woods
-  return col;
+  // clean two-tone grass: broad soft light/dark bands plus sparse short blade ticks
+  const band = noise(x, y, 24, 1) > 0.5 ? 1 : 0;
+  const tick = hash(x, Math.floor(y / 2) + (x & 1), 4) < 0.1 ? 1 : 0;
+  let i = 2 + band - (isWoods(ty) ? 1 : 0) + tick;
+  if (hash(x, y, 9) < 0.04) i -= 1;
+  return G[Math.max(0, Math.min(4, i))];
 }
 function deckPx(x: number, y: number): RGB {
   const plank = Math.floor(y / 5), gy = y % 5;
@@ -894,7 +885,7 @@ function drawGrassDetail(g: Ctx) {
     const c = at(tx, ty);
     if (!'gGM'.includes(c)) continue;
     const X = tx * TILE, Y = ty * TILE, r = rand(tx * 7919 + ty * 104729 + 1);
-    const leaves = c === 'M' ? 7 : isWoods(ty) ? 3 : r() < 0.6 ? 1 : 0;
+    const leaves = c === 'M' ? 7 : isWoods(ty) ? 3 : 0;
     for (let i = 0; i < leaves; i++) {
       const lx = X + r() * 15, ly = Y + r() * 15, lc = leafCols[Math.floor(r() * leafCols.length)];
       R(g, lx, ly, 2, 1, lc); if (r() < 0.5) P(g, lx + 1, ly + 1, shade(lc, 0.8));
