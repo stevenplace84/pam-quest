@@ -352,7 +352,8 @@ function drawGarage(g: Ctx, b: Box) {
     lamp(g, dx0 - 7, wallTop + 10);
   }
   // white side door, OPEN sign, Toro thermometer, banana plant
-  for (const [tx] of inBox(b, 'p')) {
+  const sideDoors = inBox(b, 'p').sort((a, c) => a[0] - c[0]);
+  sideDoors.forEach(([tx], i) => {
     const dx = tx * TILE + 2, dy = wallTop + 6;
     R(g, dx - 1, dy - 1, 14, Y + H - dy, C.trimDk);
     R(g, dx, dy, 12, Y + H - dy - 1, '#ece8dc');
@@ -360,6 +361,7 @@ function drawGarage(g: Ctx, b: Box) {
     for (let yy = dy + 3; yy < dy + 14; yy += 2) R(g, dx + 2, yy, 8, 1, '#aab3b6');
     P(g, dx + 9, dy + 22, '#c8a040'); P(g, dx + 9, dy + 23, '#8a6a20');
     lamp(g, dx - 6, wallTop + 9);
+    if (i < sideDoors.length - 1) return;
     R(g, dx - 16, wallTop + 14, 9, 6, '#f4f4ee'); outlineRect(g, dx - 16, wallTop + 14, 9, 6, '#7a7a74');
     R(g, dx - 15, wallTop + 17, 7, 1, '#2a2a2a');
     // thermometer
@@ -367,7 +369,7 @@ function drawGarage(g: Ctx, b: Box) {
     oval(g, tx2, ty2, 5, 5, '#9a9a96'); oval(g, tx2, ty2, 4, 4, '#fbfbf6');
     R(g, tx2 - 2, ty2 + 1, 5, 2, '#c8202a'); line(g, tx2, ty2, tx2 + 2, ty2 - 3, '#222');
     banana(g, dx + 16, Y + H + 1);
-  }
+  });
 }
 function lamp(g: Ctx, x: number, y: number) {
   R(g, x + 1, y - 2, 3, 2, '#9aa0a4');
@@ -524,6 +526,12 @@ function drawHouse(g: Ctx, b: Box) {
   const { X, Y, W, H } = px(b);
   buildingShadow(g, X, Y, W, H);
   bricks(g, X, Y, W, H);
+  // purple doors: side doors on the west/east walls, and the driveway entrance on the north wall
+  for (const run of regions('k').filter(r => r.x0 >= b.x0 && r.x1 <= b.x1 && r.y0 >= b.y0 && r.y1 <= b.y1)) {
+    const side = run.x0 === b.x0 ? 'w' : run.x0 === b.x1 ? 'e' : run.y0 === b.y0 ? 'n' : 's';
+    houseDoor(g, run, side);
+  }
+  houseDoor(g, { x0: b.x0 + 1, x1: b.x0 + 1, y0: b.y0, y1: b.y0, tiles: [] }, 'n', true);
   // roof over the R tiles with a 3px eave
   const rs = inBox(b, 'R');
   if (!rs.length) return;
@@ -557,32 +565,48 @@ function drawHouse(g: Ctx, b: Box) {
   bricks(g, chx, chy, 16, 22); outlineRect(g, chx, chy, 16, 22);
   R(g, chx - 1, chy - 2, 18, 4, '#6e6a62'); R(g, chx + 4, chy, 8, 3, '#141414');
   for (const [vx, vy] of [[rx1 - 40, ry0 + 30], [rx0 + 70, ry1 - 30]]) { oval(g, vx, vy, 3, 3, '#5a5c5e'); oval(g, vx - 1, vy - 1, 2, 2, '#9a9c9e'); }
-  // doors in the brick rim (purple, cream trim)
-  for (const [tx, ty] of inBox(b, 'k')) purpleDoorTile(g, tx, ty, b);
-  // driveway-side entrance on the north wall, by the gate (purple door, lantern, glazed pot)
-  const nx = X + 22, ny = Y;
-  R(g, nx - 1, ny + 1, 14, 15, C.trim); R(g, nx, ny + 2, 12, 14, C.purple); R(g, nx + 2, ny + 3, 6, 6, '#c9d2d6');
-  for (let yy = ny + 4; yy < ny + 9; yy += 2) R(g, nx + 2, yy, 6, 1, '#8a979c');
-  P(g, nx + 10, ny + 10, '#d8c060'); R(g, nx + 15, ny + 4, 4, 6, '#2a2a28'); R(g, nx + 16, ny + 5, 2, 4, '#f0d890');
-  R(g, nx - 9, ny + 8, 7, 8, '#7a4a1e'); R(g, nx - 9, ny + 8, 7, 2, '#a86a2a'); R(g, nx - 8, ny + 6, 5, 2, '#4f8a3a');
   // south wall: brick face below the eave with two windows
   const wallY = (b.y1) * TILE;
   if (ry1 <= wallY + 3) {
     windowPane(g, X + 40, wallY + 4, 10, 9); windowPane(g, X + W - 56, wallY + 4, 10, 9);
   }
 }
-function purpleDoorTile(g: Ctx, tx: number, ty: number, b: Box) {
-  const X = tx * TILE, Y = ty * TILE;
-  const vertical = tx === b.x0 || tx === b.x1;
-  if (vertical) {
-    const top = at(tx, ty - 1) !== 'k', bot = at(tx, ty + 1) !== 'k';
-    R(g, X + 2, Y, 12, 16, C.trim);
-    R(g, X + 4, Y + (top ? 2 : 0), 8, 16 - (top ? 2 : 0) - (bot ? 2 : 0), C.purple);
-    R(g, X + 5, Y + (top ? 3 : 0), 1, 16, C.purpleLt);
-    if (top) { R(g, X + 6, Y + 4, 4, 6, '#c9d2d6'); }
-    if (bot) { P(g, X + 10, Y + 4, '#d8c060'); R(g, X, Y + 15, 16, 1, '#6a645a'); }
-  } else {
-    R(g, X + 1, Y + 2, 14, 14, C.trim); R(g, X + 3, Y + 4, 10, 12, C.purple); P(g, X + 11, Y + 10, '#d8c060');
+/**
+ * A purple door set into the brick wall, seen from above like the rest of the house: a cream
+ * door frame and sill across the wall's thickness, the closed purple door inside it, a coir
+ * mat and a lantern outside. `side` is the wall it sits in; the outside is away from the roof.
+ */
+function houseDoor(g: Ctx, run: Box, side: 'n' | 's' | 'e' | 'w', entrance = false) {
+  const vertical = side === 'w' || side === 'e';
+  const X = run.x0 * TILE, Y = run.y0 * TILE;
+  const len = ((vertical ? run.y1 - run.y0 : run.x1 - run.x0) + 1) * TILE;
+  const span = Math.min(len - 6, 22), a = Math.round((len - span) / 2); // door width along the wall
+  // Work in wall coordinates: u runs along the wall, v goes from outside (0) to inside (16).
+  const rect = (u: number, v: number, w: number, h: number, c: string) => {
+    if (vertical) { const vx = side === 'w' ? v : 16 - v - h; R(g, X + vx, Y + u, h, w, c); }
+    else { const vy = side === 'n' ? v : 16 - v - h; R(g, X + u, Y + vy, w, h, c); }
+  };
+  const outside = (u: number, d: number, w: number, h: number, c: string) => rect(u, -d - h, w, h, c);
+  // opening through the wall: dark floor inside, light sill outside
+  rect(a - 3, 0, span + 6, 12, '#4a3a2c');
+  rect(a, 0, span, 4, '#cfc8b8'); rect(a, 3, span, 1, '#9e9686');
+  // frame (jambs at both ends of the opening)
+  rect(a - 3, 0, 3, 12, C.trim); rect(a + span, 0, 3, 12, C.trim);
+  rect(a - 3, 0, 1, 12, C.trimDk); rect(a + span + 2, 0, 1, 12, C.trimDk);
+  // the closed door: a thick purple slab with a lit edge, a glass panel and a brass knob
+  rect(a, 4, span, 7, C.purple); rect(a, 4, span, 1, C.purpleLt); rect(a, 10, span, 1, C.purpleDk);
+  rect(a + 3, 6, Math.max(4, span - 12), 3, '#b9c4ca'); rect(a + 3, 7, Math.max(4, span - 12), 1, '#8a979c');
+  rect(a + span - 3, 4, 1, 1, '#e0c060');
+  // step + doormat outside
+  outside(a - 2, 0, span + 4, 3, '#bcb5a6'); outside(a - 2, 2, span + 4, 1, '#8f897c');
+  outside(a + 2, 3, span - 4, 6, '#8a6a3c'); outside(a + 3, 4, span - 6, 4, '#a8844c');
+  // lantern on the wall beside the door
+  const lu = a + span + 4;
+  rect(lu, 0, 4, 4, '#262624'); rect(lu + 1, 1, 2, 2, '#f2d890');
+  if (entrance) { // glazed pot with a peperomia on the other side of the door
+    const pu = a + span + 10;
+    outside(pu, 0, 8, 8, '#6a3c16'); outside(pu + 1, 1, 6, 5, '#a8642a'); outside(pu + 2, 2, 3, 2, '#d08a3a');
+    outside(pu, 6, 8, 3, '#4f8a3a'); outside(pu + 2, 8, 4, 2, '#6aa84a');
   }
 }
 
@@ -798,8 +822,8 @@ function drawProps(g: Ctx, lights: Ctx) {
     }
     if (c === 'n') fountain(g, X, Y, lights);
     if (c === 'k' && !'BRZr'.includes(at(tx - 1, ty)) && !'BRZr'.includes(at(tx + 1, ty)) && !'BRZrk'.includes(at(tx, ty - 1))) {
-      // lone k in the front yard: water meter lid
-      R(g, X + 4, Y + 5, 8, 6, '#3a3a38'); outlineRect(g, X + 4, Y + 5, 8, 6, '#7a7a72'); R(g, X + 6, Y + 7, 4, 1, '#55554f');
+      // lone k in the front yard: the tire swing under its tree (ropes come down from the canopy)
+      tireSwing = [X, Y];
     }
   }
   // patio bistro table: black iron mesh, a dish of seashells
@@ -834,6 +858,7 @@ function ironChair(g: Ctx, cx: number, cy: number) {
   P(g, cx - 4, cy - 8, '#141414'); P(g, cx, cy - 8, '#141414'); P(g, cx + 3, cy - 8, '#141414'); // little flower finials
 }
 let buildingBoxes: Box[] = [];
+let tireSwing: [number, number] | null = null;
 const inAnyBuilding = (tx: number, ty: number) => buildingBoxes.some(b => tx >= b.x0 && tx <= b.x1 && ty >= b.y0 && ty <= b.y1);
 function mailbox(g: Ctx, X: number, Y: number) {
   shadow(g, () => R(g, X + 8, Y + 12, 8, 3, '#000'), 0.3);
@@ -950,6 +975,12 @@ export function drawYard(base: Ctx, over: Ctx, lights: Ctx) {
     egret(base, gx + 4, gy + 6);
   }
   drawTrees(base, over);
+  if (tireSwing) {
+    const [X, Y] = tireSwing;
+    shadow(base, () => oval(base, X + 10, Y + 13, 7, 3, '#000'), 0.3);
+    R(over, X + 5, Y - 26, 1, 30, '#c8b890'); R(over, X + 11, Y - 26, 1, 30, '#c8b890');
+    oval(over, X + 8, Y + 7, 7, 5, '#1c1c1e'); oval(over, X + 8, Y + 7, 3, 2, C.grass[1]); R(over, X + 3, Y + 4, 4, 1, '#3c3c40');
+  }
   drawStringLights(over, lights, garage);
 }
 
