@@ -1,3 +1,4 @@
+import type Phaser from 'phaser';
 import { SCREEN_COLS, SCREEN_ROWS } from '../config';
 import { HOUSE } from './house';
 import type { Block } from './blocks';
@@ -20,6 +21,7 @@ export interface Interior {
   paint?: (scene: Phaser.Scene) => void; // optional: paint room art (called once in InteriorScene.create)
   blocks?: Block[];  // solid furniture rects (tinted + labelled placeholders), see map/blocks.ts
   plants?: { x: number; y: number }[]; // potted plants (tile coords): solid, Pam can water them with E
+  talk?: { x: number; y: number; w?: number; h?: number; reach?: number; lines: string[] }[]; // E-interact spots (tile rect), lines rotate
   barriers?: { id: string; char: string; tiles: { x: number; y: number }[] }[]; // toggleable walls, see map/Barrier.ts
   exitAt?: (tx: number, ty: number) => string | undefined;  // optional: which door id an 'E' tile returns to
 }
