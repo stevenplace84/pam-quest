@@ -2,6 +2,7 @@ import { SCREEN_COLS as SC, SCREEN_ROWS as SR } from '../config';
 import type { Interior } from './interiors';
 import type { Block } from './blocks';
 import type { Door } from './doors';
+import { DINING_BLOCKS, DINING_CLOCK_LINES, CLOCK_TILE, paintDining } from '../art/dining';
 
 // Pam's house interior (skeleton, generic rooms; Steve's layout). Screens 16x11 on a 3x4 grid:
 //   row0:  [black]     dining       living (top)
@@ -79,7 +80,9 @@ const SPAWN_TILES: Record<string, [number, number]> = {
 export const HOUSE: Interior = {
   id: 'house', name: 'HOUSE', screensX: 3, screensY: 4,
   rows: grid.map(r => r.join('')),
-  blocks: KITCHEN_BLOCKS,
+  blocks: [...KITCHEN_BLOCKS, ...DINING_BLOCKS],
+  paint: paintDining,
+  talk: [{ x: CLOCK_TILE.x, y: CLOCK_TILE.y, h: 2, reach: 28, lines: DINING_CLOCK_LINES }],
   spawn: { x: SPAWN_TILES.laundry[0], y: SPAWN_TILES.laundry[1] },
   colorAt: (tx, ty) => ROOMS[room[ty]?.[tx]]?.color,
   nameAt: (tx, ty) => ROOMS[room[ty]?.[tx]]?.name,

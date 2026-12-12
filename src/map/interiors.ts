@@ -1,3 +1,4 @@
+import type Phaser from 'phaser';
 import { SCREEN_COLS, SCREEN_ROWS } from '../config';
 import { HOUSE } from './house';
 import type { Block } from './blocks';
@@ -18,6 +19,8 @@ export interface Interior {
   colorAt?: (tx: number, ty: number) => string | undefined; // optional per-tile floor tint
   nameAt?: (tx: number, ty: number) => string | undefined;  // optional HUD label by tile
   blocks?: Block[];  // solid furniture rects (tinted + labelled placeholders), see map/blocks.ts
+  paint?: (scene: Phaser.Scene) => void; // optional painted decor drawn over the floor/blocks (e.g. art/dining.ts)
+  talk?: { x: number; y: number; w?: number; h?: number; reach?: number; lines: string[] }[]; // E-interact spots (tile rect), lines rotate
   barriers?: { id: string; char: string; tiles: { x: number; y: number }[] }[]; // toggleable walls, see map/Barrier.ts
   exitAt?: (tx: number, ty: number) => string | undefined;  // optional: which door id an 'E' tile returns to
 }

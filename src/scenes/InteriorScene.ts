@@ -74,6 +74,7 @@ export class InteriorScene extends Phaser.Scene {
       g.lineStyle(1, 0x000000, 0.5).strokeRect(b.x * TILE + 0.5, b.y * TILE + 0.5, b.w * TILE - 1, b.h * TILE - 1);
       if (b.label) this.add.text(b.x * TILE + 1, b.y * TILE + 1, b.label, { fontFamily: FONT, fontSize: '5px', color: '#fff', wordWrap: { width: b.w * TILE - 2 } }).setDepth(2);
     }
+    d.paint?.(this);
     this.pam = new Player(this, new Controls(this), (this.spawnOverride ?? d.spawn).x, (this.spawnOverride ?? d.spawn).y, 'pam', this.solid);
     this.pam.surfaceAt = (tx, ty) => interiorSurface(d, tx, ty);
     this.pam.hp = this.hp;
@@ -94,6 +95,14 @@ export class InteriorScene extends Phaser.Scene {
     this.dialog = new DialogBox(this);
     this.pauseMenu = new PauseMenu(this);
     this.interactables = new Interactables();
+    for (const t of d.talk ?? []) {
+      let n = 0;
+      this.interactables.add({
+        center: () => ({ x: (t.x + (t.w ?? 1) / 2) * TILE, y: (t.y + (t.h ?? 1) / 2) * TILE }),
+        reach: t.reach,
+        onInteract: () => this.dialog.open(t.lines[n++ % t.lines.length], t.y % SCREEN_ROWS > SCREEN_ROWS / 2),
+      });
+    }
     this.spawnJoe();
     this.cameras.main.fadeIn(200);
   }
