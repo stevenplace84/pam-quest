@@ -82,7 +82,7 @@ export const HOUSE: Interior = {
   rows: grid.map(r => r.join('')),
   blocks: [...KITCHEN_BLOCKS, ...DINING_BLOCKS],
   paint: paintDining,
-  talk: [{ x: CLOCK_TILE.x, y: CLOCK_TILE.y, h: 2, reach: 28, lines: DINING_CLOCK_LINES }],
+  talk: [{ x: CLOCK_TILE.x, y: CLOCK_TILE.y, h: 3, reach: 30, lines: DINING_CLOCK_LINES }],
   spawn: { x: SPAWN_TILES.laundry[0], y: SPAWN_TILES.laundry[1] },
   colorAt: (tx, ty) => ROOMS[room[ty]?.[tx]]?.color,
   nameAt: (tx, ty) => ROOMS[room[ty]?.[tx]]?.name,

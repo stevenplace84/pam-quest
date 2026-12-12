@@ -10,11 +10,10 @@ export const DINING = { x0: 17, x1: 31, y0: 1, y1: 10 };
 export const CLOCK_TILE = { x: 18, y: 0 };
 
 export const DINING_BLOCKS: Block[] = [
-  { x: 18, y: 1, w: 1, h: 1, color: '#5a2c1c' },   // grandfather clock base (hood is on the wall row above)
+  { x: 18, y: 1, w: 1, h: 2, color: '#5a2c1c' },   // grandfather clock (3 tiles tall: hood on the wall row)
   { x: 29, y: 1, w: 2, h: 1, color: '#6a4228' },   // small wooden mantel table under the east-end clock
-  { x: 17, y: 2, w: 1, h: 4, color: '#e8782a' },   // sunset painting (west wall)
-  { x: 17, y: 6, w: 1, h: 2, color: '#d5651c' },   // tall castle painting
-  { x: 17, y: 8, w: 1, h: 2, color: '#4a2f20' },   // dark-framed doorway with white door
+  { x: 17, y: 3, w: 1, h: 5, color: '#5a3220' },   // buffet table along the west wall
+  { x: 20, y: 3, w: 3, h: 3, color: '#e9e4d6' },   // round dining table (seats 6), near the window
 ];
 
 export const DINING_CLOCK_LINES = [
@@ -49,15 +48,15 @@ export function paintDining(scene: Phaser.Scene) {
   // Recessed ceiling lights.
   for (const lx of [20, 27]) { r(lx * T + 4, 3, 8, 1, '#fff7d8', 0.9); }
 
-  // Grandfather clock: x18, rows 0-1.
-  const cx = 18 * T;
-  r(cx + 2, 0, 12, 2 * T - 1, '#4e2417'); r(cx + 3, 1, 10, 2 * T - 3, '#6b3724');
+  // Grandfather clock: x18, rows 0-2 (3 tiles tall).
+  const cx = 18 * T, ch = 3 * T;
+  r(cx + 2, 0, 12, ch - 1, '#4e2417'); r(cx + 3, 1, 10, ch - 3, '#6b3724');
   r(cx + 1, 0, 14, 3, '#3b1a10');                                        // hood cap
   r(cx + 4, 4, 8, 8, '#e9e0c2'); r(cx + 4, 4, 8, 1, '#c8a45a'); r(cx + 4, 11, 8, 1, '#c8a45a'); // dial
   r(cx + 8, 5, 1, 4, '#222'); r(cx + 8, 8, 3, 1, '#222');                // hands
-  r(cx + 5, 14, 6, 11, '#2b150d'); r(cx + 6, 15, 4, 9, '#3a2a22');       // pendulum window
-  r(cx + 7, 20, 2, 2, '#d4a840');                                        // brass pendulum bob
-  r(cx + 2, 2 * T - 4, 12, 3, '#3b1a10');                                // base
+  r(cx + 5, 15, 6, 22, '#2b150d'); r(cx + 6, 16, 4, 20, '#3a2a22');      // pendulum window
+  r(cx + 7, 30, 2, 3, '#d4a840');                                        // brass pendulum bob
+  r(cx + 2, ch - 5, 12, 4, '#3b1a10');                                   // base
 
   // Window with white blind + slate curtains: x20-22.
   const wx = 20 * T;
@@ -81,15 +80,28 @@ export function paintDining(scene: Phaser.Scene) {
   r(mx + 6, 2, 8, 9, '#5a3220'); r(mx + 8, 4, 4, 4, '#e9e0c2'); r(mx + 9, 5, 1, 2, '#222');
   r(mx, T + 1, 2 * T, T - 2, '#6a4228'); r(mx, T + 1, 2 * T, 2, '#8a5a38'); r(mx + 2, T + 4, 2 * T - 4, T - 8, '#5a3820');
 
-  // West wall paintings (x17 strip): sunset 3 tiles, castle 2 tiles, doorway 2 tiles.
-  const wx2 = 17 * T;
-  r(wx2 + 1, 2 * T, T - 2, 4 * T, '#2a1a12'); r(wx2 + 3, 2 * T + 2, T - 6, 4 * T - 4, '#e8782a'); // sunset
-  r(wx2 + 3, 2 * T + 2, T - 6, 14, '#f2b24a'); r(wx2 + 3, 3 * T + 2, T - 6, 10, '#e8782a'); r(wx2 + 3, 4 * T, T - 6, 12, '#a8451c');
-  r(wx2 + 4, 4 * T + 6, 4, 14, '#3a1a10'); r(wx2 + 9, 4 * T + 10, 3, 12, '#4a2418');          // silhouetted trees
-  r(wx2 + 5, 2 * T + 8, 5, 5, '#fbe28a');                                                        // sun
-  r(wx2 + 1, 6 * T, T - 2, 2 * T, '#2a1a12'); r(wx2 + 3, 6 * T + 2, T - 6, 2 * T - 4, '#d5651c'); // castle
-  r(wx2 + 5, 6 * T + 8, 6, 14, '#1c1410'); r(wx2 + 4, 6 * T + 5, 3, 5, '#1c1410'); r(wx2 + 9, 6 * T + 5, 3, 5, '#1c1410');
-  r(wx2 + 7, 6 * T + 14, 2, 3, '#f2b24a');
-  r(wx2, 8 * T, T, 2 * T, '#4a2f20'); r(wx2 + 3, 8 * T + 2, T - 6, 2 * T - 2, '#f3f1ea'); r(wx2 + 4, 8 * T + 4, T - 8, 2 * T - 6, '#e4e2da'); // doorway + white door
-  r(wx2 + T - 6, 9 * T, 2, 2, '#c8a45a');
+  // Buffet table along the west wall: x17, rows 3-7 (dark wood, runner, covered dishes).
+  const bx = 17 * T, by = 3 * T, bh = 5 * T;
+  r(bx + 1, by, T - 2, bh, '#3b2216'); r(bx + 2, by + 1, T - 4, bh - 2, '#6a4228'); r(bx + 2, by + 1, 1, bh - 2, '#7d5232');
+  r(bx + 4, by + 3, T - 8, bh - 6, '#efe9da');                                          // runner
+  for (const [dy, c] of [[6, '#c9ced4'], [20, '#b8442a'], [34, '#c9ced4'], [48, '#d8b25a'], [62, '#c9ced4']] as const) {
+    r(bx + 5, by + dy, 6, 7, '#8a8f96'); r(bx + 6, by + dy + 1, 4, 5, c);                // dishes
+  }
+
+  // Round dining table (seats six) by the window: center (21.5, 4.5) tiles, radius 25px, six wooden chairs.
+  const tcx = 21.5 * T, tcy = 4.5 * T;
+  const disc = (cx0: number, cy0: number, rad: number, c: string) => {
+    g.fillStyle(hex(c), 1);
+    for (let y = -rad; y <= rad; y++) { const w = Math.floor(Math.sqrt(rad * rad - y * y)); g.fillRect(tcx + cx0 - w, tcy + cy0 + y, 2 * w, 1); }
+  };
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2 + Math.PI / 6, px0 = Math.round(Math.cos(a) * 33), py0 = Math.round(Math.sin(a) * 31);
+    r(tcx + px0 - 5, tcy + py0 - 5, 10, 10, '#3b2216'); r(tcx + px0 - 4, tcy + py0 - 4, 8, 8, '#7d5232');
+  }
+  disc(0, 0, 26, '#cfc6b0'); disc(0, 0, 25, '#f4f0e6'); disc(0, 0, 21, '#e7e1d2');   // white cloth with a hem
+  disc(0, 0, 6, '#8a2230'); disc(-2, -2, 3, '#c0394a'); r(tcx + 1, tcy - 8, 2, 4, '#3d6a3a'); // cranberry + greenery centerpiece
+  for (let i = 0; i < 6; i++) {                                                          // place settings
+    const a = (i / 6) * Math.PI * 2 + Math.PI / 6;
+    r(tcx + Math.round(Math.cos(a) * 15) - 3, tcy + Math.round(Math.sin(a) * 14) - 3, 6, 6, '#ffffff');
+  }
 }
