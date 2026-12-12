@@ -5,6 +5,7 @@ import { TILE, SCREEN_COLS, SCREEN_ROWS, SCREEN_WIDTH, HUD_HEIGHT, FONT } from '
 import { rows, legend, tileChars, WIDTH, HEIGHT, START, SCREENS_ACROSS, SCREENS_DOWN, nearestOpenTile } from '../map/overworld';
 import { makeTileset } from '../art/tiles';
 import { PAM_FRAMES, SPOON_UP, makePixelTexture, rotateArt } from '../art/pam';
+import { Flamethrower } from '../items/Flamethrower';
 
 const SCREEN_W = SCREEN_COLS * TILE; // 256
 const SCREEN_H = SCREEN_ROWS * TILE; // 176
@@ -28,6 +29,7 @@ export class OverworldScene extends Phaser.Scene {
   private status!: Phaser.GameObjects.Text;
   private miniDot!: Phaser.GameObjects.Rectangle;
   private miniFrame!: Phaser.GameObjects.Rectangle;
+  private flamer!: Flamethrower; // hidden bonus B item
 
   constructor() { super('overworld'); }
 
@@ -45,6 +47,7 @@ export class OverworldScene extends Phaser.Scene {
     this.players.push(pam);
 
     this.makeHud();
+    this.flamer = new Flamethrower(this, pam);
     this.screen = this.screenAt(pam.feet.x, pam.feet.y);
     this.cameras.main.setScroll(...this.cameraScrollFor(this.screen.x, this.screen.y));
     this.updateMinimap();
@@ -112,7 +115,7 @@ export class OverworldScene extends Phaser.Scene {
     this.status.setText(pam.controls.pad ? 'CONTROLLER' : 'ARROWS + SPACE');
     if (this.scrolling) return;
 
-    pam.update(dt);
+    pam.update(dt, this.flamer.update(dt, pam.controls.read()));
     this.updateMinimap();
 
     const next = this.screenAt(pam.feet.x, pam.feet.y);
