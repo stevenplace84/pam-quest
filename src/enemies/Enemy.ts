@@ -26,6 +26,8 @@ const HIT_MS = 300; // knockback + flash after a spoon hit
  * (think()) and how fast; this class handles walls, spoon hits and drawing.
  */
 export abstract class Enemy {
+  /** Set each frame by the scene when an NPC (Joe) is around: enemies stay r px from this point. */
+  static keepOut: { x: number; y: number; r: number } | null = null;
   x: number; // sprite top-left, world pixels
   y: number;
   facing: Facing = 'down';
@@ -51,6 +53,11 @@ export abstract class Enemy {
 
   /** Is this tile-aligned spot free of walls and inside the screen? */
   canStand(x: number, y: number, b: Rect) {
+    const k = Enemy.keepOut; // NPC (Joe) keep-away: no stepping closer than k.r, but moving away is always fine
+    if (k) {
+      const nd = Math.hypot(x + TILE / 2 - k.x, y + TILE / 2 - k.y);
+      if (nd < k.r && nd <= Math.hypot(this.x + TILE / 2 - k.x, this.y + TILE / 2 - k.y)) return false;
+    }
     if (x < b.x || y < b.y || x + TILE > b.x + b.w || y + TILE > b.y + b.h) return false;
     return !rectHitsWall(x + 1, y + 1, TILE - 2, TILE - 2);
   }

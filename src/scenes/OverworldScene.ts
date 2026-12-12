@@ -3,13 +3,15 @@ import { Controls } from '../input';
 import { Interactables } from '../interact';
 import { Player, Facing } from '../Player';
 import { TILE, SCREEN_COLS, SCREEN_ROWS, SCREEN_WIDTH, SCREEN_HEIGHT, HUD_WIDTH, PLAY_X, PLAY_Y, FONT } from '../config';
-import { rows, legend, tileChars, WIDTH, HEIGHT, START, SCREENS_ACROSS, SCREENS_DOWN, nearestOpenTile } from '../map/overworld';
+import { rows, legend, tileChars, WIDTH, HEIGHT, START, SCREENS_ACROSS, SCREENS_DOWN, nearestOpenTile, rectHitsWall } from '../map/overworld';
 import { makeYardTextures, yardProps } from '../art/yard';
 import { PAM_FRAMES, SPOON_UP, makePixelTexture, rotateArt } from '../art/pam';
 import { HOUSE_SPAWNS } from '../map/house';
 import { EnemyManager } from '../enemies/EnemyManager';
 import { Hearts } from '../ui/Hearts';
 import { Murray } from '../npc/Murray';
+import { Joe, JOE_KEEP_AWAY } from '../npc/Joe';
+import { Enemy } from '../enemies/Enemy';
 import { TireSwing } from '../props/TireSwing';
 import { Mailbox } from '../props/Mailbox';
 import { DialogBox } from '../ui/DialogBox';
@@ -45,6 +47,7 @@ export class OverworldScene extends Phaser.Scene {
   private hearts!: Hearts;
   private fainting = false;
   private murray!: Murray;
+  private joe!: Joe;
   private tire?: TireSwing;
   private interactables = new Interactables();
   private interactWasDown = false;
@@ -77,6 +80,18 @@ export class OverworldScene extends Phaser.Scene {
         this.murray.lookAt(pf.x, pf.y);
         this.murray.paused = true;
         this.dialog.open(this.murray.nextLine(), this.murray.y % (SCREEN_ROWS * TILE) > (SCREEN_ROWS * TILE) / 2);
+      },
+    });
+
+    const jt = nearestOpenTile(22, 26);
+    this.joe = new Joe(this, { hitsWall: rectHitsWall, bounds: { x0: 2, y0: 20, x1: 29, y1: 31 }, tx: jt.x, ty: jt.y });
+    this.interactables.add({
+      center: () => this.joe.center,
+      onInteract: () => {
+        const pf = this.players[0].feet;
+        this.joe.lookAt(pf.x, pf.y);
+        this.joe.paused = true;
+        this.dialog.open(this.joe.nextLine(), this.joe.y % (SCREEN_ROWS * TILE) > (SCREEN_ROWS * TILE) / 2);
       },
     });
 
@@ -206,7 +221,7 @@ export class OverworldScene extends Phaser.Scene {
     this.interactWasDown = !!input.interact;
     this.attackWasDown = input.attack;
     if (this.dialog.isOpen) {
-      if (pressed || spoonPressed) { this.dialog.close(); this.murray.paused = false; }
+      if (pressed || spoonPressed) { this.dialog.close(); this.murray.paused = false; this.joe.paused = false; }
       return;
     }
     if (pressed) {
@@ -218,6 +233,9 @@ export class OverworldScene extends Phaser.Scene {
     const f = pam.feet;
     this.murray.update(dt, { x: f.x - 5, y: f.y - 4, w: 10, h: 8 }, { x: f.x, y: f.y });
     this.murray.sprite.setDepth(this.murray.y > pam.y ? 10.5 : 9.5); // whoever is lower draws in front
+    this.joe.update(dt, { x: f.x - 5, y: f.y - 4, w: 10, h: 8 });
+    this.joe.sprite.setDepth(this.joe.y > pam.y ? 10.5 : 9.5);
+    Enemy.keepOut = { ...this.joe.center, r: JOE_KEEP_AWAY };
     this.tire?.update(dt, pam.spoonBox);
     this.enemies.update(dt, pam);
     this.hearts.update(pam.hp);
