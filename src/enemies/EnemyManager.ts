@@ -19,7 +19,7 @@ const MAKERS: Record<Kind, new (s: Phaser.Scene, tx: number, ty: number) => Enem
  */
 const SPAWNS: Record<string, Kind[]> = {
   '0,0': ['snake', 'snake'], '1,0': ['snake', 'raccoon'], '2,0': ['snake', 'snake'], '3,0': ['snake', 'raccoon'],
-  '0,1': ['raccoon', 'snake'], '1,1': ['raccoon', 'raccoon'], '2,1': ['raccoon', 'squirrel'],
+  '0,1': ['raccoon', 'snake'], '1,1': ['raccoon', 'raccoon'], '2,1': ['raccoon'],
   '0,2': ['raccoon', 'snake'], '1,2': ['raccoon'], '2,2': ['raccoon', 'snake'], '3,2': ['snake', 'raccoon'],
   '0,3': ['snake', 'snake', 'raccoon'], '1,3': ['raccoon', 'snake'], '2,3': ['snake', 'snake'], '3,3': ['raccoon', 'snake'],
 };
@@ -27,6 +27,7 @@ const SPAWNS: Record<string, Kind[]> = {
 const SPAWN_MS = 500;       // smoke puff before an enemy appears
 const CORE_SPEED = 110;     // apple core px/s
 const HEART_DROP = 0.3;     // chance a beaten enemy leaves a heart
+const HEART_DROP_LOW = 0.8; // chance when Pam is down to her last heart (2 half-hearts or fewer)
 const HEART_LIFE = 8000;
 
 interface Shot { img: Phaser.GameObjects.Image; dir: [number, number] }
@@ -77,7 +78,9 @@ export class EnemyManager {
     this.enemies = []; this.pending = []; this.shots = []; this.pickups = [];
   }
 
+  private pamHp = 6;
   update(dtMs: number, pam: Player) {
+    this.pamHp = pam.hp;
     // Puffs turn into enemies.
     for (const p of [...this.pending]) {
       p.ms -= dtMs;
@@ -140,7 +143,7 @@ export class EnemyManager {
     this.scene.time.delayedCall(80, () => poof.setTexture('poof-1'));
     this.scene.time.delayedCall(170, () => poof.setTexture('poof-2'));
     this.scene.time.delayedCall(280, () => poof.destroy());
-    if (Math.random() < HEART_DROP) {
+    if (Math.random() < (this.pamHp <= 2 ? HEART_DROP_LOW : HEART_DROP)) {
       this.pickups.push({ img: this.scene.add.image(x + 4, y + 5, 'heart').setOrigin(0).setDepth(9), life: HEART_LIFE });
     }
   }

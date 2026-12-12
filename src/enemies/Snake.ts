@@ -4,7 +4,7 @@ import { DIRS, Facing } from '../Player';
 import { TILE } from '../config';
 
 const SLITHER = 28;  // px/s while wandering
-const LUNGE = 120;   // px/s when it spots Pam
+const LUNGE = 75;    // px/s when it spots Pam
 const SPOT_TILES = 4; // only notices Pam this close
 const LUNGE_TILES = 3; // lunge stops after this many tiles
 const COIL_MS = 260; // pulls back before striking, so Pam gets a split second to react
@@ -19,6 +19,7 @@ export class Snake extends GridWalker {
   private lunging = false;
   private coilMs = 0;
   private lungeLeft = 0;
+  private cool = 0;
   private rest = Phaser.Math.Between(0, 600);
 
   constructor(scene: Phaser.Scene, tx: number, ty: number) { super(scene, tx, ty, 'snake'); }
@@ -37,10 +38,11 @@ export class Snake extends GridWalker {
     if (this.lunging) {
       if (this.lungeLeft > 0 && this.tryStep(this.facing, w.bounds)) { this.lungeLeft--; return; }
       this.lunging = false; // hit a wall or ran out of lunge: stop and catch its breath
-      this.rest = 500;
+      this.rest = 600; this.cool = 1800; // recovery: no new lunge for a while
       return;
     }
-    const spot = this.spot(w.pam);
+    if (this.cool > 0) this.cool -= dtMs;
+    const spot = this.cool > 0 ? null : this.spot(w.pam);
     if (spot) { this.facing = spot; this.coilMs = COIL_MS; return; }
     if (this.rest > 0) { this.rest -= dtMs; return; }
     if (Math.random() < 0.15) { this.rest = Phaser.Math.Between(300, 900); return; } // coil and wait
