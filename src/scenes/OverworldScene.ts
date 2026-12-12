@@ -4,11 +4,13 @@ import { Interactables } from '../interact';
 import { Player, Facing } from '../Player';
 import { TILE, SCREEN_COLS, SCREEN_ROWS, SCREEN_WIDTH, SCREEN_HEIGHT, HUD_WIDTH, PLAY_X, PLAY_Y, FONT } from '../config';
 import { rows, legend, tileChars, WIDTH, HEIGHT, START, SCREENS_ACROSS, SCREENS_DOWN, nearestOpenTile } from '../map/overworld';
-import { makeYardTextures } from '../art/yard';
+import { makeYardTextures, yardProps } from '../art/yard';
 import { PAM_FRAMES, SPOON_UP, makePixelTexture, rotateArt } from '../art/pam';
 import { EnemyManager } from '../enemies/EnemyManager';
 import { Hearts } from '../ui/Hearts';
 import { Murray } from '../npc/Murray';
+import { TireSwing } from '../props/TireSwing';
+import { Mailbox } from '../props/Mailbox';
 import { DialogBox } from '../ui/DialogBox';
 import { Flamethrower } from '../items/Flamethrower';
 import { playYardMusic } from '../audio/music';
@@ -41,6 +43,7 @@ export class OverworldScene extends Phaser.Scene {
   private hearts!: Hearts;
   private fainting = false;
   private murray!: Murray;
+  private tire?: TireSwing;
   private interactables = new Interactables();
   private interactWasDown = false;
   private dialog!: DialogBox;
@@ -73,6 +76,13 @@ export class OverworldScene extends Phaser.Scene {
         this.murray.paused = true;
         this.dialog.open(this.murray.nextLine(), this.murray.y % (SCREEN_ROWS * TILE) > (SCREEN_ROWS * TILE) / 2);
       },
+    });
+
+    if (yardProps.tire) this.tire = new TireSwing(this, yardProps.tire[0], yardProps.tire[1]);
+    const mail = new Mailbox();
+    for (const [mx, my] of yardProps.mailboxes) this.interactables.add({
+      center: () => ({ x: mx + 8, y: my + 8 }),
+      onInteract: () => this.dialog.open(mail.nextLine(), my % (SCREEN_ROWS * TILE) > (SCREEN_ROWS * TILE) / 2),
     });
 
     this.enemies = new EnemyManager(this);
@@ -173,6 +183,7 @@ export class OverworldScene extends Phaser.Scene {
     const f = pam.feet;
     this.murray.update(dt, { x: f.x - 5, y: f.y - 4, w: 10, h: 8 }, { x: f.x, y: f.y });
     this.murray.sprite.setDepth(this.murray.y > pam.y ? 10.5 : 9.5); // whoever is lower draws in front
+    this.tire?.update(dt, pam.spoonBox);
     this.enemies.update(dt, pam);
     this.hearts.update(pam.hp);
     if (pam.hp <= 0) { this.faint(); return; }
