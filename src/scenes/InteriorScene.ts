@@ -144,7 +144,6 @@ export class InteriorScene extends Phaser.Scene {
     if (this.pauseMenu.isOpen) return;
     if (this.scrolling || this.leaving) return;
     const dt = Math.min(delta, 50);
-    if (applianceState.busy) { this.interactWasDown = !!this.pam.controls.read().interact; return; }
     if (this.watering.busy) { this.watering.update(dt); this.interactWasDown = !!this.pam.controls.read().interact; return; }
     const input = this.pam.controls.read();
     const pressed = !!input.interact && !this.interactWasDown;
@@ -155,6 +154,7 @@ export class InteriorScene extends Phaser.Scene {
       if (pressed || spoonPressed) { this.dialog.close(); this.joe.paused = false; }
       return;
     }
+    if (applianceState.busy) return; // animation running; placed after the dialog block so E/spoon can still close its dialog
     if (pressed) {
       const target = this.interactables.find(this.pam.feet, this.pam.facing);
       if (target) { target.onInteract(); return; }
