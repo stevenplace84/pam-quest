@@ -128,6 +128,15 @@ export const EFFECTS: Record<string, SfxFn> = {
     tone(c, d, t, { type: 'sine', from: 150 * r, to: 55 * r, dur: 0.16, gain: 0.45 });
     noiseBurst(c, d, t, { type: 'lowpass', freq: 700 * r, dur: 0.1, gain: 0.35, attack: 0.002 });
   },
+  'pantryCreak': (c, d, t, r) => { // door creak: rising/wobbling squeak + latch click
+    tone(c, d, t, { type: 'sawtooth', from: 280 * r, to: 520 * r, dur: 0.4, gain: 0.07 });
+    tone(c, d, t + 0.1, { type: 'square', from: 700 * r, to: 420 * r, dur: 0.25, gain: 0.04 });
+    noiseBurst(c, d, t, { type: 'bandpass', freq: 1500 * r, q: 3, dur: 0.05, gain: 0.2, attack: 0.002 });
+  },
+  'pantryShut': (c, d, t, r) => {
+    tone(c, d, t, { type: 'sine', from: 180 * r, to: 70 * r, dur: 0.12, gain: 0.4 });
+    noiseBurst(c, d, t, { type: 'lowpass', freq: 900 * r, dur: 0.08, gain: 0.3, attack: 0.002 });
+  },
   'plantPerk': (c, d, t, r) => {
     tone(c, d, t, { type: 'triangle', from: 1200 * r, to: 1800 * r, dur: 0.07, gain: 0.18 });
     tone(c, d, t + 0.07, { type: 'triangle', from: 1800 * r, dur: 0.09, gain: 0.14 });

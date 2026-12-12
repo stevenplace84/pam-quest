@@ -4,6 +4,7 @@ import type { Block } from './blocks';
 import { paintKitchen } from '../art/kitchen';
 import type { Door } from './doors';
 import { setupFridge } from '../art/fridgeSetup';
+import { setupPantry } from '../art/pantrySetup';
 import { LIVING_TOP_BLOCKS, setupLivingTop } from '../art/livingTop';
 import { LIVING_BOTTOM_BLOCKS, decorateLivingBottom } from '../art/livingBottom';
 import { paintWallClock, type ClockStyle } from '../art/wallClocks';
@@ -108,6 +109,7 @@ export const HOUSE: Interior = {
   setup: (scene, api) => {
     paintKitchen(scene, grid.map(r => r.join('')), KX, KY);
     setupFridge(scene, api, (KX + 13) * 16, KY * 16);
+    setupPantry(scene, api, (KX + 9) * 16, (KY + 9) * 16);
     paintDining(scene);
     setupLivingTop(scene, api);
     decorateLivingBottom(scene, api.interactables as any, (t) => api.dialog.open(t));
