@@ -16,7 +16,7 @@ export function overworldSurface(tx: number, ty: number): Surface {
 
 /** Room name (Interior.nameAt / Interior.name, uppercase) -> surface. Default is gravel (garage, sheds). */
 const INDOOR: [RegExp, Surface][] = [
-  [/KITCHEN|LAUNDRY|BATH/, 'tile'],
+  [/KITCHEN|LAUNDRY|BATH|FOYER/, 'tile'],
   [/BEDROOM|LIVING|OFFICE/, 'carpet'],
   [/HALL|DINING/, 'wood'],
 ];
