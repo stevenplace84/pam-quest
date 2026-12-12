@@ -27,11 +27,12 @@ S(0, 0, 0, 0, 15, 10, '', '0');           // unused corner screen: blacked out
 S(0, 1, 0, 0, 4, 10, '', '0');            // laundry is skinny: black out its left side
 S(0, 1, 5, 1, 10, 9, 'laundry');          S(0, 1, 11, 2, 15, 3, 'laundry');        // laundry -> kitchen door: UPPER left of the kitchen, 2 wide
 S(0, 1, 7, 0, 8, 0, 'laundry', 'E');      S(0, 1, 7, 10, 8, 10, 'laundry', 'E'); // north / south exits
-S(1, 1, 0, 0, 15, 9, 'kitchen');          S(1, 1, 7, 10, 9, 10, 'kitchen');     // + way south into hallway
+S(1, 1, 0, 0, 15, 9, 'kitchen');          S(1, 1, 11, 10, 13, 10, 'kitchen');     // + way south into hallway
 S(1, 0, 1, 1, 15, 10, 'dining');
-for (let y = 0; y <= 9; y++) if (y < 4 || y > 5) grid[SR + y][2 * SC - 1] = '#'; // kitchen east wall; living entrance = rows 4-5 (below the fridge)
+for (let y = 0; y <= 9; y++) if (y < 8) grid[SR + y][2 * SC - 1] = '#'; // kitchen east wall; living entrance = rows 8-9 (bottom)
 S(2, 0, 0, 1, 14, 10, 'living');          S(2, 1, 0, 0, 14, 9, 'living');
-S(1, 2, 4, 0, 9, 10, 'hall');             S(1, 3, 4, 0, 9, 9, 'hall');
+S(1, 2, 4, 0, 9, 10, 'hall');          S(1, 2, 10, 0, 13, 0, 'hall');       // top of hall runs east under the kitchen's lower-right opening
+S(1, 3, 4, 0, 9, 9, 'hall');
 S(1, 2, 0, 4, 3, 5, 'hall');              S(1, 2, 10, 4, 15, 5, 'hall');        // to baths / office
 S(1, 3, 0, 6, 3, 7, 'hall');              S(1, 3, 10, 6, 15, 7, 'hall');        // to master bed / guest bed
 S(2, 2, 0, 1, 14, 9, 'office');           S(2, 2, 0, 4, 0, 5, 'hall');
@@ -48,8 +49,8 @@ const kb = (x: number, y: number, w: number, h: number, color: string, label?: s
 const GR = '#a58a63';
 const KITCHEN_BLOCKS: Block[] = [
   kb(0, 5, 1, 4, GR, 'SINK'), kb(0, 9, 2, 1, GR, 'DISH'),           // sink counters: west wall (lower) turning along the south wall
-  kb(2, 9, 2, 1, '#5a3b26', 'PANTRY'), kb(4, 9, 3, 1, GR, 'MICRO'),
-  kb(10, 9, 3, 1, '#9aa0a8', 'STOVE'), kb(13, 9, 1, 1, GR), kb(14, 9, 1, 1, '#333', 'COFFEE'),
+  kb(2, 9, 2, 1, '#5a3b26', 'PANTRY'), kb(4, 9, 2, 1, GR, 'MICRO'),
+  kb(6, 9, 3, 1, '#9aa0a8', 'STOVE'), kb(9, 9, 2, 1, GR), kb(14, 9, 1, 1, '#333', 'COFFEE'),
   kb(13, 0, 2, 2, '#c9ced4', 'FRIDGE'),                              // doors open south: row 2 stays clear
   kb(9, 1, 2, 2, GR, 'ISLAND'), kb(9, 0, 1, 1, GR),                                      // peninsula; Erté sits on its top
   kb(ERTE_LOCAL.x, ERTE_LOCAL.y, 1, 1, '#8c7a9e', 'ERTE'),
