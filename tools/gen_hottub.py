@@ -51,7 +51,7 @@ for f in range(3):
         R(g, rnd.randint(2, W - 4) + (f if k % 2 else -f), rnd.randint(2, H - 4), 2, 1, '#ffffff')
     grids[f'water-{f}'] = g
 # snorkeler 16x18
-SK, SKD, HR, MK, GL, TB, TBD, WA, WH = '#e8b890', '#c4906a', '#4a3322', '#1f2b52', '#8fe3f2', '#f0a020', '#b87810', '#bfeef6', '#ffffff'
+SK, SKD, HR, MK, GL, TB, TBD, WA, WH = '#e8b890', '#c4906a', '#e6c458', '#1f2b52', '#8fe3f2', '#f0a020', '#b87810', '#bfeef6', '#ffffff'
 def head(g, ox, oy, shake=0):
     R(g, ox + 3, oy, 8, 2, HR); R(g, ox + 2, oy + 1, 10, 3, HR)      # hair
     R(g, ox + 2, oy + 3, 10, 8, SK); R(g, ox + 2, oy + 9, 10, 2, SKD) # face
