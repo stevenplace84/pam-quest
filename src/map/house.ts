@@ -38,10 +38,10 @@ S(2, 0, 0, 1, 14, 10, 'living');          S(2, 1, 0, 0, 14, 9, 'living');
 S(2, 1, 10, 7, 12, 7, 'foyer');           S(2, 1, 10, 8, 14, 9, 'foyer');
 for (const [x, y] of [[9, 7], [9, 8], [9, 9], [13, 7], [14, 7]]) { grid[SR + y][2 * SC + x] = '#'; room[SR + y][2 * SC + x] = ''; } // foyer partition walls
             S(2, 1, 15, 8, 15, 9, 'foyer', 'E'); // foyer: tile floor + front door in the east wall
-S(1, 2, 4, 0, 9, 10, 'hall');          S(1, 2, 10, 0, 13, 0, 'hall');       // top of hall runs east under the kitchen's lower-right opening
-S(1, 3, 4, 0, 9, 9, 'hall');
-S(1, 2, 0, 4, 3, 5, 'hall');              S(1, 2, 10, 4, 15, 5, 'hall');        // to baths / office
-S(1, 3, 0, 6, 3, 7, 'hall');              S(1, 3, 10, 6, 15, 7, 'hall');        // to master bed / guest bed
+S(1, 2, 10, 0, 13, 10, 'hall');          // hall column (x10-13) sits directly under the kitchen's south opening (x11-13)
+S(1, 3, 10, 0, 13, 9, 'hall');
+S(1, 2, 0, 4, 9, 5, 'hall');              S(1, 2, 14, 4, 15, 5, 'hall');        // to baths / office
+S(1, 3, 0, 6, 9, 7, 'hall');              S(1, 3, 14, 6, 15, 7, 'hall');        // to master bed / guest bed
 S(2, 2, 0, 1, 14, 9, 'office');           S(2, 2, 0, 4, 0, 5, 'hall');
 S(2, 3, 1, 1, 14, 9, 'guest-bed');        S(2, 3, 0, 6, 0, 7, 'hall');
 S(0, 3, 1, 1, 14, 9, 'master-bed');       S(0, 3, 15, 6, 15, 7, 'hall');
@@ -80,7 +80,7 @@ const ROOMS: Record<string, { name: string; color: string; spawn: [number, numbe
 };
 // Debug spawn tile (global) per room for ?room=house-<id>
 const SPAWN_TILES: Record<string, [number, number]> = {
-  laundry: [8, 16], kitchen: [24, 16], dining: [24, 5], living: [40, 10], foyer: [45, 19], hall: [22, 26],
+  laundry: [8, 16], kitchen: [24, 16], dining: [24, 5], living: [40, 10], foyer: [45, 19], hall: [28, 26],
   office: [40, 28], 'guest-bed': [40, 38], 'guest-bath': [11, 28], 'master-bed': [8, 38], 'master-bath': [3, 26],
 };
 
