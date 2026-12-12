@@ -119,3 +119,5 @@ export function playTitleMusic(scene: Phaser.Scene) {
   player.play(TITLE_SONG);
   scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => player?.stop());
 }
+export function toggleMute() { player ??= new MusicPlayer(); player.toggleMute(); }
+export function isMuted() { return player?.muted ?? localStorage.getItem(MUTE_KEY) === '1'; }

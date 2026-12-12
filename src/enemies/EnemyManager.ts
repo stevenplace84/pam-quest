@@ -6,9 +6,11 @@ import { DIRS, Facing, Player, Rect } from '../Player';
 import { Enemy, EnemyWorld, overlaps } from './Enemy';
 import { Raccoon } from './Raccoon';
 import { Snake } from './Snake';
+import { Squirrel } from './Squirrel';
+import { SQUIRREL_ART, SQUIRREL_PALETTE } from '../art/squirrel';
 
-type Kind = 'raccoon' | 'snake';
-const MAKERS: Record<Kind, new (s: Phaser.Scene, tx: number, ty: number) => Enemy> = { raccoon: Raccoon, snake: Snake };
+type Kind = 'raccoon' | 'snake' | 'squirrel';
+const MAKERS: Record<Kind, new (s: Phaser.Scene, tx: number, ty: number) => Enemy> = { raccoon: Raccoon, snake: Snake, squirrel: Squirrel };
 
 /**
  * Who lives on each screen, by "screenX,screenY". Like Zelda 1, a screen's enemies
@@ -17,7 +19,7 @@ const MAKERS: Record<Kind, new (s: Phaser.Scene, tx: number, ty: number) => Enem
  */
 const SPAWNS: Record<string, Kind[]> = {
   '0,0': ['snake', 'snake'], '1,0': ['snake', 'raccoon'], '2,0': ['snake', 'snake'], '3,0': ['snake', 'raccoon'],
-  '0,1': ['raccoon', 'snake'], '1,1': ['raccoon', 'raccoon'], '2,1': ['raccoon'],
+  '0,1': ['raccoon', 'snake'], '1,1': ['raccoon', 'raccoon'], '2,1': ['raccoon', 'squirrel'],
   '0,2': ['raccoon', 'snake'], '1,2': ['raccoon'], '2,2': ['raccoon', 'snake'], '3,2': ['snake', 'raccoon'],
   '0,3': ['snake', 'snake', 'raccoon'], '1,3': ['raccoon', 'snake'], '2,3': ['snake', 'snake'], '3,3': ['raccoon', 'snake'],
 };
@@ -40,6 +42,7 @@ export class EnemyManager {
 
   constructor(private scene: Phaser.Scene) {
     for (const [key, art] of Object.entries(CRITTER_ART)) makeTexture(scene, key, art);
+    for (const [key, art] of Object.entries(SQUIRREL_ART)) makeTexture(scene, key, art, SQUIRREL_PALETTE);
   }
 
   /** Fill a screen with its enemies, puffing in at random open tiles away from Pam. */
@@ -143,12 +146,12 @@ export class EnemyManager {
   }
 }
 
-function makeTexture(scene: Phaser.Scene, key: string, art: string[]) {
+function makeTexture(scene: Phaser.Scene, key: string, art: string[], pal: Record<string, string> = CRITTER_PALETTE) {
   if (scene.textures.exists(key)) return;
   const tex = scene.textures.createCanvas(key, art[0].length, art.length)!;
   const ctx = tex.getContext();
   art.forEach((row, y) => [...row].forEach((c, x) => {
-    const col = CRITTER_PALETTE[c];
+    const col = pal[c];
     if (col) { ctx.fillStyle = col; ctx.fillRect(x, y, 1, 1); }
   }));
   tex.refresh();
