@@ -11,6 +11,7 @@ import { Murray } from '../npc/Murray';
 import { DialogBox } from '../ui/DialogBox';
 import { Flamethrower } from '../items/Flamethrower';
 import { playYardMusic } from '../audio/music';
+import { PauseMenu } from '../ui/PauseMenu';
 
 const SCREEN_W = SCREEN_COLS * TILE; // 256
 const SCREEN_H = SCREEN_ROWS * TILE; // 176
@@ -40,6 +41,7 @@ export class OverworldScene extends Phaser.Scene {
   private fainting = false;
   private murray!: Murray;
   private dialog!: DialogBox;
+  private pauseMenu!: PauseMenu;
   private attackWasDown = false;
   private flamer!: Flamethrower; // hidden bonus B item
 
@@ -65,6 +67,7 @@ export class OverworldScene extends Phaser.Scene {
 
     this.makeHud();
     this.dialog = new DialogBox(this);
+    this.pauseMenu = new PauseMenu(this);
     this.flamer = new Flamethrower(this, pam);
     this.screen = this.screenAt(pam.feet.x, pam.feet.y);
     this.cameras.main.setScroll(...this.cameraScrollFor(this.screen.x, this.screen.y));
@@ -133,6 +136,8 @@ export class OverworldScene extends Phaser.Scene {
 
   update(_time: number, delta: number) {
     const dt = Math.min(delta, 50);
+    this.pauseMenu.update();
+    if (this.pauseMenu.isOpen) return;
     const pam = this.players[0];
     this.status.setText(pam.controls.pad ? 'PAD' : 'KEYS');
     if (this.scrolling || this.fainting) return;

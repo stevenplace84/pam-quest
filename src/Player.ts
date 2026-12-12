@@ -13,7 +13,7 @@ export const DIRS: Record<Facing, [number, number]> = { up: [0, -1], down: [0, 1
 const BOX = { x: 3, y: 8, w: 10, h: 8 };
 const SPEED = 80; // pixels per second
 const SLIDE = 7;  // how far (px) Pam is nudged around a corner she clips
-const KNOCK_MS = 150, KNOCK_SPEED = 220; // Zelda-style shove when hit
+const KNOCK_MS = 80, KNOCK_SPEED = 200; // Zelda-style shove when hit
 const HURT_MS = 1000; // flashing, can't be hit again
 
 /** One player character. Kept as a class (not a singleton) so a second player can join later. */
