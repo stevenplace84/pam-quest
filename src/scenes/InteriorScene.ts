@@ -9,6 +9,7 @@ import { setArea } from '../audio/music';
 import { areaForInterior } from '../audio/songs';
 import { Joe } from '../npc/Joe';
 import { DialogBox } from '../ui/DialogBox';
+import { PauseMenu } from '../ui/PauseMenu';
 import { Interactables } from '../interact';
 import { INTERIORS, INTERIOR_LEGEND, Interior } from '../map/interiors';
 
@@ -37,6 +38,7 @@ export class InteriorScene extends Phaser.Scene {
   private hp = 6;
   private joe!: Joe;
   private dialog!: DialogBox;
+  private pauseMenu!: PauseMenu;
   private interactables = new Interactables();
   private interactWasDown = false;
   private attackWasDown = false;
@@ -83,6 +85,7 @@ export class InteriorScene extends Phaser.Scene {
     this.hearts = new Hearts(this, 19, 104, this.pam.maxHp);
     this.hearts.update(this.pam.hp);
     this.dialog = new DialogBox(this);
+    this.pauseMenu = new PauseMenu(this);
     this.interactables = new Interactables();
     this.spawnJoe();
     this.cameras.main.fadeIn(200);
@@ -118,6 +121,8 @@ export class InteriorScene extends Phaser.Scene {
   }
 
   update(_t: number, delta: number) {
+    this.pauseMenu.update();
+    if (this.pauseMenu.isOpen) return;
     if (this.scrolling || this.leaving) return;
     const dt = Math.min(delta, 50);
     const input = this.pam.controls.read();
