@@ -12,6 +12,7 @@ export interface Interior {
   screensY: number;
   rows: string[];    // screensY*11 rows of screensX*16 chars
   floor?: string;    // optional floor tint (hex) so rooms are told apart
+  music?: string;    // optional area id for audio/songs.ts (default: guessed from id: house, garage, shed)
   spawn: { x: number; y: number }; // tile Pam appears on when entering
   colorAt?: (tx: number, ty: number) => string | undefined; // optional per-tile floor tint
   nameAt?: (tx: number, ty: number) => string | undefined;  // optional HUD label by tile

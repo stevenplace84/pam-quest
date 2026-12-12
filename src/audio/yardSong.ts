@@ -44,7 +44,7 @@ const ECHOES = [
   '-:4 f#5:2 a5:2', 'b5:4 d6:4', '-:4 e6:2 d6:2', 'c#6:6 -:2',
 ];
 
-export type ArpName = 'none' | 'sparse' | 'flow' | 'sparkle';
+export type ArpName = 'none' | 'sparse' | 'flow' | 'sparkle' | 'felt';
 export interface Section {
   name: string;
   chords: string[];       // one per bar
@@ -92,5 +92,10 @@ export function parseBar(bar: string): NoteEv[] {
 
 export const BARS = SECTIONS.length * 8;
 
-export interface Song { bpm: number; chords: typeof CHORDS; sections: Section[] }
+export interface Song {
+  bpm: number; chords: typeof CHORDS; sections: Section[];
+  volume?: number; // overall level, default 1
+  soft?: boolean;  // gentle sine/triangle pads instead of saws
+  keys?: boolean;  // soft piano plays the arp and lead instead of pluck and flute
+}
 export const YARD_SONG: Song = { bpm: BPM, chords: CHORDS, sections: SECTIONS };
