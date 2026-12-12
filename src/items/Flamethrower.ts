@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { playSfx } from '../audio/sfx';
 import { InputState } from '../input';
 import { Player, Facing } from '../Player';
 import { TILE, SCREEN_COLS, SCREEN_ROWS, SCREEN_WIDTH, SCREEN_HEIGHT, FONT } from '../config';
@@ -117,6 +118,8 @@ export class Flamethrower {
       // Braced stance; the body rocks back a pixel every ~80 ms like the nozzle is kicking.
       const side = this.pam.facing === 'left' || this.pam.facing === 'right';
       this.pam.pose = `fire-${side ? 'side' : this.pam.facing}-${Math.floor(this.scene.time.now / 80) % 2}`;
+      this.fireSfxMs -= dtMs;
+      if (this.fireSfxMs <= 0) { this.fireSfxMs = 130; playSfx('fire', { volume: 0.8 }); }
       this.emit(dtMs);
       return NO_INPUT;
     }
@@ -247,6 +250,7 @@ export class Flamethrower {
     }
   }
 
+  private fireSfxMs = 0;
   private sputter() {
     const t = this.tip();
     for (let i = 0; i < 5; i++) this.addSmoke(t.x, t.y, (Math.random() - 0.5) * 30, -20 - Math.random() * 20);
