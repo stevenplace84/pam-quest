@@ -35,6 +35,9 @@ S(1, 1, 0, 0, 15, 9, 'kitchen');          S(1, 1, 11, 10, 13, 10, 'kitchen');   
 S(1, 0, 1, 1, 15, 10, 'dining');
 for (let y = 0; y <= 9; y++) if (y < 8) grid[SR + y][2 * SC - 1] = '#'; // kitchen east wall; living entrance = rows 8-9 (bottom)
 S(2, 0, 0, 1, 14, 10, 'living');          S(2, 1, 0, 0, 14, 9, 'living');
+S(2, 1, 10, 7, 12, 7, 'foyer');           S(2, 1, 10, 8, 14, 9, 'foyer');
+for (const [x, y] of [[9, 7], [9, 8], [9, 9], [13, 7], [14, 7]]) { grid[SR + y][2 * SC + x] = '#'; room[SR + y][2 * SC + x] = ''; } // foyer partition walls
+            S(2, 1, 15, 8, 15, 9, 'foyer', 'E'); // foyer: tile floor + front door in the east wall
 S(1, 2, 4, 0, 9, 10, 'hall');          S(1, 2, 10, 0, 13, 0, 'hall');       // top of hall runs east under the kitchen's lower-right opening
 S(1, 3, 4, 0, 9, 9, 'hall');
 S(1, 2, 0, 4, 3, 5, 'hall');              S(1, 2, 10, 4, 15, 5, 'hall');        // to baths / office
@@ -67,6 +70,7 @@ const ROOMS: Record<string, { name: string; color: string; spawn: [number, numbe
   'kitchen':     { name: 'KITCHEN',      color: '#b08a4a', spawn: [1, 1, 0] },
   'dining':      { name: 'DINING ROOM',  color: '#8a5a52', spawn: [1, 0, 0] },
   'living':      { name: 'LIVING ROOM',  color: '#6f8a5a', spawn: [2, 0, 0] },
+  'foyer':       { name: 'FOYER',       color: '#c9c4b6', spawn: [2, 1, 0] },
   'hall':        { name: 'HALLWAY',      color: '#8f8576', spawn: [1, 2, 0] },
   'office':      { name: 'OFFICE',       color: '#6a6f9a', spawn: [2, 2, 0] },
   'guest-bed':   { name: 'GUEST BEDROOM', color: '#a0708f', spawn: [2, 3, 0] },
@@ -76,7 +80,7 @@ const ROOMS: Record<string, { name: string; color: string; spawn: [number, numbe
 };
 // Debug spawn tile (global) per room for ?room=house-<id>
 const SPAWN_TILES: Record<string, [number, number]> = {
-  laundry: [8, 16], kitchen: [24, 16], dining: [24, 5], living: [40, 10], hall: [22, 26],
+  laundry: [8, 16], kitchen: [24, 16], dining: [24, 5], living: [40, 10], foyer: [45, 19], hall: [22, 26],
   office: [40, 28], 'guest-bed': [40, 38], 'guest-bath': [11, 28], 'master-bed': [8, 38], 'master-bath': [3, 26],
 };
 
@@ -102,7 +106,7 @@ export const HOUSE: Interior = {
   plants: [{ x: 17, y: 12 }, { x: 45, y: 2 }], // kitchen corner, living room corner
   colorAt: (tx, ty) => ROOMS[room[ty]?.[tx]]?.color,
   nameAt: (tx, ty) => ROOMS[room[ty]?.[tx]]?.name,
-  exitAt: (tx, ty) => (tx === 0 ? 'house-master-west' : ty < SR * 1.5 ? 'house-laundry-north' : 'house-laundry-south'),
+  exitAt: (tx, ty) => (tx === 3 * SC - 1 ? 'house-front' : tx === 0 ? 'house-master-west' : ty < SR * 1.5 ? 'house-laundry-north' : 'house-laundry-south'),
 };
 
 /** Debug: ?room=house-kitchen starts inside the house there. */
@@ -118,4 +122,6 @@ export const HOUSE_DOORS: Door[] = [
   { id: 'house-laundry-south', to: 'house', x: 31, y: 22, w: 1, h: 2, exit: { x: 30, y: 22 }, spawn: { x: 7, y: 20 } },
   // West wall, lower door by the hot tub -> master bedroom west exit.
   { id: 'house-master-west',   to: 'house', x: 31, y: 28, w: 1, h: 2, exit: { x: 30, y: 28 }, spawn: { x: 2, y: 37 } },
+  // Front door on the east porch (painted purple door at (44,26)): walk west onto it to enter the foyer.
+  { id: 'house-front',       to: 'house', x: 44, y: 26, w: 1, h: 1, exit: { x: 45, y: 26 }, spawn: { x: 46, y: 19 } },
 ];
