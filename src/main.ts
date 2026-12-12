@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { TitleScene } from './scenes/TitleScene';
 import { OverworldScene } from './scenes/OverworldScene';
 import { SCREEN_WIDTH, SCREEN_HEIGHT } from './config';
 
@@ -13,7 +14,7 @@ function start() {
     pixelArt: true,
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
     input: { gamepad: true },
-    scene: [OverworldScene],
+    scene: [TitleScene, OverworldScene],
   });
 }
 

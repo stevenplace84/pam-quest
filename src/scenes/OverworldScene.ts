@@ -1,10 +1,12 @@
 import Phaser from 'phaser';
 import { Controls } from '../input';
 import { Player, Facing } from '../Player';
-import { TILE, SCREEN_COLS, SCREEN_ROWS, SCREEN_WIDTH, HUD_HEIGHT, FONT } from '../config';
+import { TILE, SCREEN_COLS, SCREEN_ROWS, SCREEN_WIDTH, SCREEN_HEIGHT, HUD_WIDTH, PLAY_X, PLAY_Y, FONT } from '../config';
 import { rows, legend, tileChars, WIDTH, HEIGHT, START, SCREENS_ACROSS, SCREENS_DOWN, nearestOpenTile } from '../map/overworld';
-import { makeTileset } from '../art/tiles';
+import { makeYardTextures } from '../art/yard';
 import { PAM_FRAMES, SPOON_UP, makePixelTexture, rotateArt } from '../art/pam';
+import { EnemyManager } from '../enemies/EnemyManager';
+import { Hearts } from '../ui/Hearts';
 import { Murray } from '../npc/Murray';
 import { DialogBox } from '../ui/DialogBox';
 import { Flamethrower } from '../items/Flamethrower';
@@ -12,6 +14,7 @@ import { playYardMusic } from '../audio/music';
 
 const SCREEN_W = SCREEN_COLS * TILE; // 256
 const SCREEN_H = SCREEN_ROWS * TILE; // 176
+const MINI_X = 0, MINI_Y = 20; // minimap is 1px per tile: 64x44 for the 4x4-screen yard
 const SCROLL_MS = { horizontal: 700, vertical: 500 };
 
 const HEART = [
@@ -32,6 +35,9 @@ export class OverworldScene extends Phaser.Scene {
   private status!: Phaser.GameObjects.Text;
   private miniDot!: Phaser.GameObjects.Rectangle;
   private miniFrame!: Phaser.GameObjects.Rectangle;
+  private enemies!: EnemyManager;
+  private hearts!: Hearts;
+  private fainting = false;
   private murray!: Murray;
   private dialog!: DialogBox;
   private attackWasDown = false;
@@ -43,16 +49,19 @@ export class OverworldScene extends Phaser.Scene {
     playYardMusic(this);
     this.makeTextures();
 
-    // Tile layer from the map grid.
-    const data = rows.map(r => [...r].map(c => tileChars.indexOf(c)));
-    const map = this.make.tilemap({ data, tileWidth: TILE, tileHeight: TILE });
-    const tiles = map.addTilesetImage('tiles', 'tiles', TILE, TILE, 0, 0)!;
-    map.createLayer(0, tiles, 0, 0);
+    // The yard is painted as one picture (art/yard.ts); the tile grid only handles collision.
+    // Canopies, the gate trellis and string lights sit above Pam; the light glow pulses.
+    this.add.image(0, 0, 'yard').setOrigin(0);
+    this.add.image(0, 0, 'yard-over').setOrigin(0).setDepth(20);
+    const glow = this.add.image(0, 0, 'yard-lights').setOrigin(0).setDepth(21).setBlendMode(Phaser.BlendModes.ADD);
+    this.tweens.add({ targets: glow, alpha: 0.55, duration: 1400, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
 
     const start = nearestOpenTile(START.x, START.y);
     const pam = new Player(this, new Controls(this), start.x, start.y);
     this.players.push(pam);
     this.murray = new Murray(this);
+
+    this.enemies = new EnemyManager(this);
 
     this.makeHud();
     this.dialog = new DialogBox(this);
@@ -60,21 +69,22 @@ export class OverworldScene extends Phaser.Scene {
     this.screen = this.screenAt(pam.feet.x, pam.feet.y);
     this.cameras.main.setScroll(...this.cameraScrollFor(this.screen.x, this.screen.y));
     this.updateMinimap();
+    this.enemies.enterScreen(this.screen.x, this.screen.y, pam);
   }
 
   private makeTextures() {
-    makeTileset(this, 'tiles');
+    makeYardTextures(this);
     for (const [name, art] of Object.entries(PAM_FRAMES)) makePixelTexture(this, `pam-${name}`, art);
     makePixelTexture(this, 'spoon-up', SPOON_UP);
     makePixelTexture(this, 'spoon-right', rotateArt(SPOON_UP));
     makePixelTexture(this, 'heart', HEART.map(r => r.replace(/R/g, 'D')));
 
-    // 1 pixel per tile overview of the whole yard, for the HUD map.
+    // 1 pixel per tile overview of the whole yard, for the HUD map: the painted yard shrunk down.
     const mini = this.textures.createCanvas('minimap', WIDTH, HEIGHT)!;
     const ctx = mini.getContext();
-    rows.forEach((r, y) => [...r].forEach((c, x) => {
-      ctx.fillStyle = legend[c]?.color ?? '#000'; ctx.fillRect(x, y, 1, 1);
-    }));
+    ctx.imageSmoothingEnabled = true;
+    for (const key of ['yard', 'yard-over'])
+      ctx.drawImage(this.textures.get(key).getSourceImage() as HTMLCanvasElement, 0, 0, WIDTH * TILE, HEIGHT * TILE, 0, 0, WIDTH, HEIGHT);
     mini.refresh();
   }
 
@@ -82,22 +92,25 @@ export class OverworldScene extends Phaser.Scene {
     const hud = (o: Phaser.GameObjects.GameObject & { setScrollFactor: (n: number) => unknown; setDepth: (n: number) => unknown }) => {
       o.setScrollFactor(0); o.setDepth(100); return o;
     };
-    hud(this.add.rectangle(0, 0, SCREEN_WIDTH, HUD_HEIGHT, 0x000000).setOrigin(0));
+    // Black HUD column on the left, plus the thin bars above and below the play area.
+    hud(this.add.rectangle(0, 0, HUD_WIDTH, SCREEN_HEIGHT, 0x000000).setOrigin(0));
+    hud(this.add.rectangle(0, 0, SCREEN_WIDTH, PLAY_Y, 0x000000).setOrigin(0));
+    hud(this.add.rectangle(0, PLAY_Y + SCREEN_H, SCREEN_WIDTH, SCREEN_HEIGHT - PLAY_Y - SCREEN_H, 0x000000).setOrigin(0));
     const text = (x: number, y: number, s: string, color = '#fcfcfc') =>
       hud(this.add.text(x, y, s, { fontFamily: FONT, fontSize: '8px', color })) as Phaser.GameObjects.Text;
 
-    // Minimap, top-left like Zelda 1.
-    const mx = 12, my = 10;
+    // Minimap near the top of the HUD column, like Zelda 1's top-left map.
+    const mx = MINI_X, my = MINI_Y;
     hud(this.add.image(mx, my, 'minimap').setOrigin(0).setAlpha(0.85));
     this.miniFrame = hud(this.add.rectangle(mx, my, SCREEN_COLS, SCREEN_ROWS).setOrigin(0).setStrokeStyle(1, 0xfcfcfc)) as Phaser.GameObjects.Rectangle;
     this.miniDot = hud(this.add.rectangle(mx, my, 2, 2, 0xfc4040).setOrigin(0)) as Phaser.GameObjects.Rectangle;
     this.tweens.add({ targets: this.miniDot, alpha: 0.2, duration: 300, yoyo: true, repeat: -1 });
 
-    text(92, 10, "PAM'S QUEST");
-    text(196, 10, '-LIFE-', '#d82800');
-    for (let i = 0; i < 3; i++) hud(this.add.image(204 + i * 9, 22, 'heart').setOrigin(0));
-    text(92, 26, 'BACKYARD', '#bcbcbc');
-    this.status = text(92, 44, '', '#7c7c7c');
+    text(4, 6, 'PAMELOT');
+    text(0, 70, 'BACKYARD', '#bcbcbc');
+    text(8, 92, '-LIFE-', '#d82800');
+    this.hearts = new Hearts(this, 19, 104, this.players[0].maxHp);
+    this.status = text(4, 166, '', '#7c7c7c');
   }
 
   private screenAt(px: number, py: number) {
@@ -107,22 +120,22 @@ export class OverworldScene extends Phaser.Scene {
     };
   }
 
-  /** Camera scroll so the given screen fills the play area below the HUD. */
+  /** Camera scroll so the given screen fills the play area right of the HUD. */
   private cameraScrollFor(sx: number, sy: number): [number, number] {
-    return [sx * SCREEN_W, sy * SCREEN_H - HUD_HEIGHT];
+    return [sx * SCREEN_W - PLAY_X, sy * SCREEN_H - PLAY_Y];
   }
 
   private updateMinimap() {
-    this.miniFrame.setPosition(12 + this.screen.x * SCREEN_COLS, 10 + this.screen.y * SCREEN_ROWS);
+    this.miniFrame.setPosition(MINI_X + this.screen.x * SCREEN_COLS, MINI_Y + this.screen.y * SCREEN_ROWS);
     const p = this.players[0];
-    this.miniDot.setPosition(12 + Math.floor(p.feet.x / TILE) - 1, 10 + Math.floor(p.feet.y / TILE) - 1);
+    this.miniDot.setPosition(MINI_X + Math.floor(p.feet.x / TILE) - 1, MINI_Y + Math.floor(p.feet.y / TILE) - 1);
   }
 
   update(_time: number, delta: number) {
     const dt = Math.min(delta, 50);
     const pam = this.players[0];
-    this.status.setText(pam.controls.pad ? 'CONTROLLER' : 'ARROWS + SPACE');
-    if (this.scrolling) return;
+    this.status.setText(pam.controls.pad ? 'PAD' : 'KEYS');
+    if (this.scrolling || this.fainting) return;
 
     // Talking to Murray: press attack next to him while facing him. Presses are edge-triggered.
     const input = pam.controls.read();
@@ -143,6 +156,9 @@ export class OverworldScene extends Phaser.Scene {
     const f = pam.feet;
     this.murray.update(dt, { x: f.x - 5, y: f.y - 4, w: 10, h: 8 });
     this.murray.sprite.setDepth(this.murray.y > pam.y ? 10.5 : 9.5); // whoever is lower draws in front
+    this.enemies.update(dt, pam);
+    this.hearts.update(pam.hp);
+    if (pam.hp <= 0) { this.faint(); return; }
     this.updateMinimap();
 
     const next = this.screenAt(pam.feet.x, pam.feet.y);
@@ -162,6 +178,7 @@ export class OverworldScene extends Phaser.Scene {
   private flipTo(next: { x: number; y: number }, facing: Facing) {
     this.scrolling = true;
     this.screen = next;
+    this.enemies.clear();
     const [toX, toY] = this.cameraScrollFor(next.x, next.y);
     const cam = this.cameras.main;
     const horizontal = facing === 'left' || facing === 'right';
@@ -179,7 +196,31 @@ export class OverworldScene extends Phaser.Scene {
     });
     this.tweens.add({
       targets: cam, scrollX: toX, scrollY: toY, duration,
-      onComplete: () => { this.scrolling = false; this.updateMinimap(); },
+      onComplete: () => {
+        this.scrolling = false;
+        this.updateMinimap();
+        this.enemies.enterScreen(next.x, next.y, this.players[0]);
+      },
+    });
+  }
+
+  /** Out of hearts: fade out, then Pam wakes up by the mailbox with full health. */
+  private faint() {
+    this.fainting = true;
+    this.enemies.clear();
+    const cam = this.cameras.main;
+    cam.fadeOut(700, 0, 0, 0);
+    cam.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
+      const pam = this.players[0];
+      const start = nearestOpenTile(START.x, START.y);
+      pam.respawn(start.x, start.y);
+      this.hearts.update(pam.hp);
+      this.screen = this.screenAt(pam.feet.x, pam.feet.y);
+      cam.setScroll(...this.cameraScrollFor(this.screen.x, this.screen.y));
+      this.updateMinimap();
+      this.enemies.enterScreen(this.screen.x, this.screen.y, pam);
+      cam.fadeIn(500);
+      this.fainting = false;
     });
   }
 }
