@@ -1,5 +1,6 @@
 import data from './overworld-map.json';
 import { TILE } from '../config';
+import { doorAt } from './doors';
 
 // Overworld tile grid exported from the map draft (assets/overworld-map.json in the project files).
 // One char per tile; the legend gives each char a name, a photo-sampled color and a solid flag.
@@ -22,6 +23,7 @@ export function charAt(tx: number, ty: number): string | undefined {
 
 /** Outside the map counts as solid, so the world edge is a wall. */
 export function isSolidTile(tx: number, ty: number): boolean {
+  if (doorAt(tx, ty)) return false;
   const c = charAt(tx, ty);
   return c === undefined || legend[c]?.solid !== false;
 }
