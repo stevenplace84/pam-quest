@@ -122,9 +122,9 @@ export class Murray {
   }
 
   private dropPile() {
-    const px = this.x + (this.facing === 'left' ? 13 : 0) - 1, py = this.y + 13;
+    const px = this.x + (this.facing === 'left' ? 17 : -9), py = this.y + 13;
     const pile = this.scene.add.image(Math.round(px), Math.round(py), 'murray-pile').setOrigin(0).setDepth(5);
-    this.scene.tweens.add({ targets: pile, alpha: 0, delay: Phaser.Math.Between(20000, 30000), duration: 3000, onComplete: () => pile.destroy() });
+    this.scene.tweens.add({ targets: pile, alpha: 0, delay: 90000, duration: 3000, onComplete: () => pile.destroy() });
   }
 
   private pickWalk() {

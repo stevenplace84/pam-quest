@@ -1,5 +1,6 @@
 import { SCREEN_COLS as SC, SCREEN_ROWS as SR } from '../config';
 import type { Interior } from './interiors';
+import type { Block } from './blocks';
 import type { Door } from './doors';
 
 // Pam's house interior (skeleton, generic rooms; Steve's layout). Screens 16x11 on a 3x4 grid:
@@ -11,6 +12,7 @@ import type { Door } from './doors';
 // (0,2) is split: master bath (left, reached from the master bedroom's north wall) + guest bath (right).
 // Exits: laundry top/bottom, master bedroom west wall. They return Pam to the DOORS entries below.
 
+const ERTE_LOCAL = { x: 12, y: 0 };
 const W = 3 * SC, H = 4 * SR;
 const grid: string[][] = Array.from({ length: H }, () => Array(W).fill('#'));
 const room: string[][] = Array.from({ length: H }, () => Array(W).fill(''));
@@ -23,12 +25,14 @@ function S(sx: number, sy: number, x0: number, y0: number, x1: number, y1: numbe
 
 S(0, 0, 0, 0, 15, 10, '', '0');           // unused corner screen: blacked out
 S(0, 1, 0, 0, 4, 10, '', '0');            // laundry is skinny: black out its left side
-S(0, 1, 5, 1, 10, 9, 'laundry');          S(0, 1, 11, 8, 15, 9, 'laundry');
-S(0, 1, 6, 0, 9, 0, 'laundry', 'E');      S(0, 1, 6, 10, 9, 10, 'laundry', 'E'); // north / south exits
-S(1, 1, 0, 0, 15, 9, 'kitchen');          S(1, 1, 4, 10, 9, 10, 'kitchen');     // + way south into hallway
+S(0, 1, 5, 1, 10, 9, 'laundry');          S(0, 1, 11, 2, 15, 3, 'laundry');        // laundry -> kitchen door: UPPER left of the kitchen, 2 wide
+S(0, 1, 7, 0, 8, 0, 'laundry', 'E');      S(0, 1, 7, 10, 8, 10, 'laundry', 'E'); // north / south exits
+S(1, 1, 0, 0, 15, 9, 'kitchen');          S(1, 1, 11, 10, 13, 10, 'kitchen');     // + way south into hallway
 S(1, 0, 1, 1, 15, 10, 'dining');
+for (let y = 0; y <= 9; y++) if (y < 8) grid[SR + y][2 * SC - 1] = '#'; // kitchen east wall; living entrance = rows 8-9 (bottom)
 S(2, 0, 0, 1, 14, 10, 'living');          S(2, 1, 0, 0, 14, 9, 'living');
-S(1, 2, 4, 0, 9, 10, 'hall');             S(1, 3, 4, 0, 9, 9, 'hall');
+S(1, 2, 4, 0, 9, 10, 'hall');          S(1, 2, 10, 0, 13, 0, 'hall');       // top of hall runs east under the kitchen's lower-right opening
+S(1, 3, 4, 0, 9, 9, 'hall');
 S(1, 2, 0, 4, 3, 5, 'hall');              S(1, 2, 10, 4, 15, 5, 'hall');        // to baths / office
 S(1, 3, 0, 6, 3, 7, 'hall');              S(1, 3, 10, 6, 15, 7, 'hall');        // to master bed / guest bed
 S(2, 2, 0, 1, 14, 9, 'office');           S(2, 2, 0, 4, 0, 5, 'hall');
@@ -38,6 +42,21 @@ S(0, 3, 0, 4, 0, 5, 'master-bed', 'E');   // west door to outside
 S(0, 3, 2, 0, 3, 0, 'master-bed');        // north-wall door (left side) up to the master bath
 S(0, 2, 1, 1, 6, 10, 'master-bath');
 S(0, 2, 8, 1, 14, 9, 'guest-bath');       S(0, 2, 15, 4, 15, 5, 'hall');
+
+// Kitchen furniture (screen (1,1): origin KX,KY). Placeholder blocks; real art comes later.
+const KX = SC, KY = SR;
+const kb = (x: number, y: number, w: number, h: number, color: string, label?: string): Block => ({ x: KX + x, y: KY + y, w, h, color, label });
+const GR = '#a58a63';
+const KITCHEN_BLOCKS: Block[] = [
+  // West wall run, south to north: microwave (SW corner), sink, dishwasher, coffee (one block extended north).
+  kb(0, 9, 1, 1, '#9aa0a8', 'MICRO'), kb(0, 6, 1, 3, GR, 'SINK'), kb(0, 5, 1, 1, '#b9bcc2', 'DISH'), kb(0, 4, 1, 1, '#333', 'COFFEE'),
+  // South wall, left to right: counter, stove, a little counter, pantry (abuts the hall opening x11-13). Living entrance (east, rows 8-9) stays open.
+  kb(1, 9, 4, 1, GR), kb(5, 9, 3, 1, '#9aa0a8', 'STOVE'), kb(8, 9, 1, 1, GR), kb(9, 9, 2, 1, '#5a3b26', 'PANTRY'),
+  kb(13, 0, 2, 2, '#c9ced4', 'FRIDGE'),                              // doors open south: row 2 stays clear
+  kb(8, 0, 4, 2, GR, 'ISLAND'),                                      // wide island along the north, ends at the fridge; Erté on top
+  kb(ERTE_LOCAL.x, ERTE_LOCAL.y, 1, 2, '#8c7a9e', 'ERTE'),
+];
+export const ERTE_SPOT = { tx: KX + ERTE_LOCAL.x, ty: KY + ERTE_LOCAL.y, facing: 'west' as const };
 
 const ROOMS: Record<string, { name: string; color: string; spawn: [number, number, number] }> = {
   'laundry':     { name: 'LAUNDRY',      color: '#7d8fa8', spawn: [0, 1, 0] },
@@ -60,7 +79,9 @@ const SPAWN_TILES: Record<string, [number, number]> = {
 export const HOUSE: Interior = {
   id: 'house', name: 'HOUSE', screensX: 3, screensY: 4,
   rows: grid.map(r => r.join('')),
+  blocks: KITCHEN_BLOCKS,
   spawn: { x: SPAWN_TILES.laundry[0], y: SPAWN_TILES.laundry[1] },
+  plants: [{ x: 17, y: 12 }, { x: 45, y: 2 }], // kitchen corner, living room corner
   colorAt: (tx, ty) => ROOMS[room[ty]?.[tx]]?.color,
   nameAt: (tx, ty) => ROOMS[room[ty]?.[tx]]?.name,
   exitAt: (tx, ty) => (tx === 0 ? 'house-master-west' : ty < SR * 1.5 ? 'house-laundry-north' : 'house-laundry-south'),
