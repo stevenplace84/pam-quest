@@ -23,7 +23,7 @@ export function charAt(tx: number, ty: number): string | undefined {
 
 /** Outside the map counts as solid, so the world edge is a wall. */
 export function isSolidTile(tx: number, ty: number): boolean {
-  if (doorAt(tx, ty)) return false;
+  if (doorAt(tx, ty)) return false; // door tiles are walkable even if the painted tile is a wall
   const c = charAt(tx, ty);
   return c === undefined || legend[c]?.solid !== false;
 }

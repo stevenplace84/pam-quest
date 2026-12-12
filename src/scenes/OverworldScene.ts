@@ -112,7 +112,7 @@ export class OverworldScene extends Phaser.Scene {
     this.cameras.main.fadeOut(200, 0, 0, 0);
     this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
       this.scene.sleep();
-      this.scene.run('interior', { interior: d.to, doorId: d.id, hp: this.players[0].hp, spawn });
+      this.scene.run('interior', { interior: d.to, doorId: d.id, hp: this.players[0].hp, spawn: spawn ?? d.spawn });
     });
   }
 

@@ -63,17 +63,20 @@ export const HOUSE: Interior = {
   spawn: { x: SPAWN_TILES.laundry[0], y: SPAWN_TILES.laundry[1] },
   colorAt: (tx, ty) => ROOMS[room[ty]?.[tx]]?.color,
   nameAt: (tx, ty) => ROOMS[room[ty]?.[tx]]?.name,
-  exitAt: (tx, ty) => (tx === 0 ? 'house-master-west' : ty < SR * 2 ? 'house-laundry-north' : 'house-laundry-south'),
+  exitAt: (tx, ty) => (tx === 0 ? 'house-master-west' : ty < SR * 1.5 ? 'house-laundry-north' : 'house-laundry-south'),
 };
 
 /** Debug: ?room=house-kitchen starts inside the house there. */
 export const HOUSE_SPAWNS: Record<string, { x: number; y: number }> = Object.fromEntries(
   Object.entries(SPAWN_TILES).map(([k, [x, y]]) => [`house-${k}`, { x, y }]));
 
-// Named exit spawns (outside tiles). Zero-size so walking there never enters; another task will add
-// real overworld door tiles for the house (then replace w/h and x/y here). exit tiles are guesses.
+// Real overworld door tiles on the house (walkable via doorAt in isSolidTile). `exit` = tile just
+// outside; `spawn` = interior tile Pam appears on. Ids are the ones exitAt() returns above.
 export const HOUSE_DOORS: Door[] = [
-  { id: 'house-laundry-north', to: 'house', x: 31, y: 20, w: 0, h: 0, exit: { x: 31, y: 19 } },
-  { id: 'house-laundry-south', to: 'house', x: 31, y: 32, w: 0, h: 0, exit: { x: 31, y: 33 } },
-  { id: 'house-master-west',   to: 'house', x: 30, y: 22, w: 0, h: 0, exit: { x: 29, y: 22 } },
+  // North wall by the driveway side of the lawn -> laundry north exit.
+  { id: 'house-laundry-north', to: 'house', x: 32, y: 20, w: 2, h: 1, exit: { x: 32, y: 19 }, spawn: { x: 7, y: 12 } },
+  // West wall door nearest the wooden gate -> laundry south exit.
+  { id: 'house-laundry-south', to: 'house', x: 31, y: 22, w: 1, h: 2, exit: { x: 30, y: 22 }, spawn: { x: 7, y: 20 } },
+  // West wall, lower door by the hot tub -> master bedroom west exit.
+  { id: 'house-master-west',   to: 'house', x: 31, y: 28, w: 1, h: 2, exit: { x: 30, y: 28 }, spawn: { x: 2, y: 37 } },
 ];
