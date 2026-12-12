@@ -14,7 +14,6 @@ export const LIVING_BOTTOM_BLOCKS: Block[] = [
   // Rows ly8-9 are the foyer: tile floor lx9-14, front door in the east wall (lx15), console + coat rack on the south wall.
   fb(11, 9, 2, 1, '#3a2a1e'),  // foyer console table
   fb(10, 9, 1, 1, '#2a1d14'),   // coat rack
-  fb(1, 6, 2, 1, '#3a2a1e'),   // record player console
   fb(4, 6, 1, 1, '#efece4'),   // white-topped side table (tissue box, mug)
   fb(5, 5, 6, 2, '#ece1c3'),   // large white Italian leather sofa (4-seater)
   fb(2, 2, 2, 2, '#ece1c3'),   // matching single-seat leather chair
@@ -22,8 +21,6 @@ export const LIVING_BOTTOM_BLOCKS: Block[] = [
   fb(6, 2, 3, 2, '#7a4f2e'),   // mid-century coffee table
   fb(14, 3, 1, 1, '#efe3bd'),  // table lamp (SE)
 ];
-/** Reserved spot (global tile rect) for the future record player; Steve will add the music swap. */
-export const RECORD_PLAYER_SPOT = { tx: SX + 1, ty: SY + 6, w: 2, h: 1 };
 
 const px = (lx: number, ly: number) => ({ x: (SX + lx) * TILE + TILE / 2, y: (SY + ly) * TILE + TILE / 2 });
 
@@ -140,5 +137,4 @@ export function decorateLivingBottom(scene: Phaser.Scene, interactables: Interac
   add(7.5, 2.5, 30, rot(['Orange, yellow and purple flowers. They smell lovely.', 'A little stack of books sits by the vase. Cozy reading.']));
   add(12, 9, 28, rot(['A little brass bowl for keys. Pam\'s keys are, of course, missing.', 'Mail, a mint, and one lonely car key. Quest supplies!']));
   add(10, 9, 22, () => say('The coat rack wears a jacket and a hat. Looks like a tiny, very still Joe.'));
-  const rp = px(2, 6.5); interactables.add({ center: () => ({ x: rp.x - 8, y: rp.y }), reach: 30, onInteract: () => say('The record player is silent for now.') });
 }
