@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { Controls, InputState } from './input';
 import { TILE } from './config';
 import { rectHitsWall } from './map/overworld';
+import { WALK_FRAMES, SWING_TEX, spoonArt, swooshPixels, makePixelTexture } from './art/pam';
 
 export type Facing = 'up' | 'down' | 'left' | 'right';
 const DIRS: Record<Facing, [number, number]> = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
@@ -17,6 +18,9 @@ export class Player {
   x: number; // sprite top-left, world pixels
   y: number;
   facing: Facing = 'down';
+  private moving = false;
+  private attackHeld = false;
+  private trail?: Phaser.GameObjects.Image;
   private sprite: Phaser.GameObjects.Image;
   private spoon: Phaser.GameObjects.Image;
   private walkTime = 0;
@@ -36,7 +40,9 @@ export class Player {
   blocked(x: number, y: number) { return rectHitsWall(x + BOX.x, y + BOX.y, BOX.w, BOX.h); }
 
   update(dtMs: number, input: InputState = this.controls.read()) {
-    if (input.attack && this.swingMs <= 0) this.swingMs = 250;
+    // One swing per press, like Zelda (holding the button doesn't auto-repeat).
+    if (input.attack && !this.attackHeld && this.swingMs <= 0) this.swingMs = SWING.total;
+    this.attackHeld = input.attack;
     if (this.swingMs > 0) { this.swingMs -= dtMs; this.draw(); return; } // Zelda: no walking mid-swing
 
     // One axis at a time, no diagonals.
@@ -45,6 +51,7 @@ export class Player {
     else if (input.right) dir = 'right';
     else if (input.up) dir = 'up';
     else if (input.down) dir = 'down';
+    this.moving = !!dir;
     if (dir) {
       this.facing = dir;
       this.walkTime += dtMs;
@@ -57,7 +64,8 @@ export class Player {
   private step(dir: Facing, dist: number) {
     const [dx, dy] = DIRS[dir];
     const nx = this.x + dx * dist, ny = this.y + dy * dist;
-    if (!this.blocked(nx, ny)) { this.x = nx; this.y = ny; return; }
+    // Already overlapping a wall (shouldn't happen, but never leave Pam frozen): let her walk out.
+    if (!this.blocked(nx, ny) || this.blocked(this.x, this.y)) { this.x = nx; this.y = ny; return; }
     // Move flush against the wall.
     let moved = 0;
     while (moved + 1 <= dist && !this.blocked(this.x + dx, this.y + dy)) { this.x += dx; this.y += dy; moved++; }
@@ -76,31 +84,108 @@ export class Player {
     }
   }
 
-  /** Walk a fixed distance ignoring walls (used during screen scrolls). */
+  /** Step in from the screen edge during a screen scroll, stopping at walls
+   *  (a fence right by the edge used to swallow Pam and freeze her). */
   nudge(dir: Facing, dist: number) {
     const [dx, dy] = DIRS[dir];
-    this.x += dx * dist; this.y += dy * dist;
+    if (!this.blocked(this.x + dx * dist, this.y + dy * dist)) { this.x += dx * dist; this.y += dy * dist; }
     this.walkTime += 16;
     this.draw();
   }
 
   draw() {
-    const frame = Math.floor(this.walkTime / 150) % 2;
-    const side = this.facing === 'left' || this.facing === 'right';
-    this.sprite
-      .setTexture(`${this.prefix}-${side ? 'side' : this.facing}-${frame}`)
-      .setFlipX(this.facing === 'left')
-      .setPosition(Math.round(this.x), Math.round(this.y));
-
-    const swinging = this.swingMs > 0;
-    this.spoon.setVisible(swinging);
-    if (!swinging) return;
+    const scene = this.sprite.scene;
     const px = Math.round(this.x), py = Math.round(this.y);
+    const side = this.facing === 'left' || this.facing === 'right';
+    const swinging = this.swingMs > 0;
+    // Idle stands on the passing frame (feet together); walking cycles all 4.
+    const frame = this.moving ? Math.floor(this.walkTime / WALK_FRAME_MS) % WALK_FRAMES : 1;
+    const pose = swinging ? `attack-${side ? 'side' : this.facing}` : `${side ? 'side' : this.facing}-${frame}`;
+    this.sprite
+      .setTexture(`${this.prefix}-${pose}`)
+      .setFlipX(this.facing === 'left')
+      .setPosition(px, py - 1); // frames are 16x17 with a row of headroom for the step bob
+
+    const show = swinging && this.sprite.visible;
+    this.spoon.setVisible(show);
+    this.trail?.setVisible(show);
+    if (!show) return;
+
+    const s = swingState(this.facing, SWING.total - this.swingMs);
+    const [hx, hy] = HAND[this.facing];
+    const depth = this.facing === 'up' ? 9 : 11; // reaching away from the camera goes behind her
+    const spoonKey = ensureSpoon(scene, s.angle);
+    this.spoon.setTexture(spoonKey).setFlip(false, false).setOrigin(0.5).setDepth(depth).setPosition(px + hx, py + hy);
+    if (!this.trail) this.trail = scene.add.image(0, 0, spoonKey).setOrigin(0.5);
+    const trailKey = ensureSwoosh(scene, this.facing, s.trailStep, s.fadeStep);
+    this.trail.setTexture(trailKey).setVisible(!!trailKey).setDepth(depth - 0.5).setPosition(px + hx, py + hy);
+  }
+
+  /**
+   * World-space hitbox of the spoon swipe: the whole arc in front of Pam while the
+   * spoon is sweeping, else null. Enemies and bosses test overlap against this.
+   */
+  get swingHitBox(): { x: number; y: number; w: number; h: number } | null {
+    const t = SWING.total - this.swingMs;
+    if (this.swingMs <= 0 || t < SWING.windup || t > SWING.hitEnd) return null;
+    const [hx, hy] = HAND[this.facing];
+    const cx = this.x + hx, cy = this.y + hy, r = REACH, half = 12;
     switch (this.facing) {
-      case 'up': this.spoon.setTexture('spoon-up').setFlip(false, false).setPosition(px + 6, py - 9); break;
-      case 'down': this.spoon.setTexture('spoon-up').setFlip(false, true).setPosition(px + 6, py + 15); break;
-      case 'right': this.spoon.setTexture('spoon-right').setFlip(false, false).setPosition(px + 15, py + 9); break;
-      case 'left': this.spoon.setTexture('spoon-right').setFlip(true, false).setPosition(px - 9, py + 9); break;
+      case 'right': return { x: cx + 1, y: cy - half, w: r, h: half * 2 };
+      case 'left': return { x: cx - 1 - r, y: cy - half, w: r, h: half * 2 };
+      case 'down': return { x: cx - half, y: cy + 1, w: half * 2, h: r };
+      case 'up': return { x: cx - half, y: cy - 1 - r, w: half * 2, h: r };
     }
   }
+
+  get swinging() { return this.swingMs > 0; }
+}
+
+// ---------- spoon swipe ----------
+
+const WALK_FRAME_MS = 120;
+/** Swing timeline in ms: wind up, sweep the arc, then hold while the swoosh fades. */
+const SWING = { total: 280, windup: 50, sweepEnd: 160, hitEnd: 210 };
+const ARC = 200;  // degrees swept
+const REACH = 15; // px from the hand to the far edge of the swoosh
+// Where her spoon hand is in each attack pose (body pixels, from the sprite's x, y).
+const HAND: Record<Facing, [number, number]> = { right: [13, 10], left: [2, 10], down: [10, 12], up: [11, 4] };
+// Screen angles (0 = right, 90 = down). Each swipe goes through the facing direction;
+// right and left both cut top-to-bottom, up and down sweep across.
+const CENTER: Record<Facing, number> = { right: 0, down: 90, left: 180, up: 270 };
+const SPIN: Record<Facing, number> = { right: 1, down: 1, left: -1, up: 1 };
+const TRAIL_STEPS = 8, FADE_STEPS = 3, ANGLE_STEP = 15;
+
+function swingState(facing: Facing, t: number) {
+  const start = CENTER[facing] - (SPIN[facing] * ARC) / 2;
+  let p: number; // 0..1 progress through the sweep
+  if (t < SWING.windup) p = -0.08 * (t / SWING.windup); // a little pull back first
+  else if (t < SWING.sweepEnd) { const k = (t - SWING.windup) / (SWING.sweepEnd - SWING.windup); p = 1 - (1 - k) * (1 - k); }
+  else p = 1;
+  const angle = start + SPIN[facing] * ARC * p;
+  const trailStep = p <= 0 ? 0 : Math.max(1, Math.round(p * TRAIL_STEPS));
+  const fadeStep = t < SWING.sweepEnd ? 0 : Math.min(FADE_STEPS, 1 + Math.floor(((t - SWING.sweepEnd) / (SWING.total - SWING.sweepEnd)) * FADE_STEPS));
+  return { angle, trailStep, fadeStep };
+}
+
+/** Spoon textures are drawn on demand at 15-degree steps and shared by every player. */
+function ensureSpoon(scene: Phaser.Scene, angle: number) {
+  const deg = (((Math.round(angle / ANGLE_STEP) * ANGLE_STEP) % 360) + 360) % 360;
+  const key = `spoon-swing-${deg}`;
+  if (!scene.textures.exists(key)) makePixelTexture(scene, key, spoonArt(deg));
+  return key;
+}
+
+function ensureSwoosh(scene: Phaser.Scene, facing: Facing, step: number, fade: number) {
+  if (step === 0 || fade >= FADE_STEPS) return '';
+  const key = `swoosh-${facing}-${step}-${fade}`;
+  if (!scene.textures.exists(key)) {
+    const start = CENTER[facing] - (SPIN[facing] * ARC) / 2;
+    const end = start + SPIN[facing] * ARC * (step / TRAIL_STEPS);
+    const tex = scene.textures.createCanvas(key, SWING_TEX, SWING_TEX)!;
+    const ctx = tex.getContext();
+    for (const px of swooshPixels(start, end, fade / FADE_STEPS)) { ctx.fillStyle = px.color; ctx.fillRect(px.x, px.y, 1, 1); }
+    tex.refresh();
+  }
+  return key;
 }
