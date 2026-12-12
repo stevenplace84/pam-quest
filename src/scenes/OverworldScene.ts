@@ -3,7 +3,7 @@ import { Controls } from '../input';
 import { Player, Facing } from '../Player';
 import { TILE, SCREEN_COLS, SCREEN_ROWS, SCREEN_WIDTH, SCREEN_HEIGHT, HUD_WIDTH, PLAY_X, PLAY_Y, FONT } from '../config';
 import { rows, legend, tileChars, WIDTH, HEIGHT, START, SCREENS_ACROSS, SCREENS_DOWN, nearestOpenTile } from '../map/overworld';
-import { makeTileset } from '../art/tiles';
+import { makeYardTextures } from '../art/yard';
 import { PAM_FRAMES, SPOON_UP, makePixelTexture, rotateArt } from '../art/pam';
 import { EnemyManager } from '../enemies/EnemyManager';
 import { Hearts } from '../ui/Hearts';
@@ -49,11 +49,12 @@ export class OverworldScene extends Phaser.Scene {
     playYardMusic(this);
     this.makeTextures();
 
-    // Tile layer from the map grid.
-    const data = rows.map(r => [...r].map(c => tileChars.indexOf(c)));
-    const map = this.make.tilemap({ data, tileWidth: TILE, tileHeight: TILE });
-    const tiles = map.addTilesetImage('tiles', 'tiles', TILE, TILE, 0, 0)!;
-    map.createLayer(0, tiles, 0, 0);
+    // The yard is painted as one picture (art/yard.ts); the tile grid only handles collision.
+    // Canopies, the gate trellis and string lights sit above Pam; the light glow pulses.
+    this.add.image(0, 0, 'yard').setOrigin(0);
+    this.add.image(0, 0, 'yard-over').setOrigin(0).setDepth(20);
+    const glow = this.add.image(0, 0, 'yard-lights').setOrigin(0).setDepth(21).setBlendMode(Phaser.BlendModes.ADD);
+    this.tweens.add({ targets: glow, alpha: 0.55, duration: 1400, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
 
     const start = nearestOpenTile(START.x, START.y);
     const pam = new Player(this, new Controls(this), start.x, start.y);
@@ -72,18 +73,18 @@ export class OverworldScene extends Phaser.Scene {
   }
 
   private makeTextures() {
-    makeTileset(this, 'tiles');
+    makeYardTextures(this);
     for (const [name, art] of Object.entries(PAM_FRAMES)) makePixelTexture(this, `pam-${name}`, art);
     makePixelTexture(this, 'spoon-up', SPOON_UP);
     makePixelTexture(this, 'spoon-right', rotateArt(SPOON_UP));
     makePixelTexture(this, 'heart', HEART.map(r => r.replace(/R/g, 'D')));
 
-    // 1 pixel per tile overview of the whole yard, for the HUD map.
+    // 1 pixel per tile overview of the whole yard, for the HUD map: the painted yard shrunk down.
     const mini = this.textures.createCanvas('minimap', WIDTH, HEIGHT)!;
     const ctx = mini.getContext();
-    rows.forEach((r, y) => [...r].forEach((c, x) => {
-      ctx.fillStyle = legend[c]?.color ?? '#000'; ctx.fillRect(x, y, 1, 1);
-    }));
+    ctx.imageSmoothingEnabled = true;
+    for (const key of ['yard', 'yard-over'])
+      ctx.drawImage(this.textures.get(key).getSourceImage() as HTMLCanvasElement, 0, 0, WIDTH * TILE, HEIGHT * TILE, 0, 0, WIDTH, HEIGHT);
     mini.refresh();
   }
 
