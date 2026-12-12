@@ -95,6 +95,7 @@ export class InteriorScene extends Phaser.Scene {
     this.pauseMenu = new PauseMenu(this);
     this.interactables = new Interactables();
     this.spawnJoe();
+    this.def.decor?.(this, this.interactables, (t) => this.dialog.open(t));
     this.cameras.main.fadeIn(200);
   }
 
