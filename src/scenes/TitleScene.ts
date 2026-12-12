@@ -169,17 +169,24 @@ export class TitleScene extends Phaser.Scene {
     }
     g.fillStyle(C.farTree); g.fillRect(0, 76, W, GROUND - 76);
 
-    // Neighbor's yellow house peeking out on the right, and the driveway
-    g.fillStyle(0x6a6a62); g.fillTriangle(268, 112, 320, 112, 300, 100); g.fillRect(300, 100, 20, 12);
-    g.fillStyle(0xd8c884); g.fillRect(272, 112, 48, 28);
-    g.fillStyle(C.glass); g.fillRect(292, 118, 8, 10);
+    // Their yellow garage on the right, with its big two-car door
+    g.fillStyle(0x5e5b50); g.fillTriangle(262, 108, 330, 108, 296, 92);
+    g.fillStyle(0xe8e2c8); g.fillRect(262, 107, 68, 2);
+    g.fillStyle(0xd8c884); g.fillRect(266, 109, 64, 31);
+    g.fillStyle(0xbcac68); for (let y = 112; y < 140; y += 3) g.fillRect(266, y, 64, 1);
+    g.fillStyle(0xe8e2c8); g.fillRect(270, 114, 48, 26); // door trim
+    g.fillStyle(0xdcd8cc); g.fillRect(272, 116, 44, 24); // door
+    g.fillStyle(0xb4b0a4);
+    for (let y = 121; y < 140; y += 6) g.fillRect(272, y, 44, 1); // sections
+    for (let x = 283; x < 316; x += 11) g.fillRect(x, 116, 1, 24); // panels
+    g.fillStyle(0x8a8478); g.fillRect(272, 116, 44, 1);
 
     // Lawn with sunny dapples (the photo is in shade; these are the sunlit greens)
     g.fillStyle(C.grass); g.fillRect(0, GROUND, W, H - GROUND);
-    g.fillStyle(0xb4aea0); g.fillTriangle(262, GROUND, 320, GROUND, 320, 158); // driveway
+    g.fillStyle(0xb4aea0); g.fillPoints([{ x: 270, y: GROUND }, { x: 318, y: GROUND }, { x: 330, y: H }, { x: 240, y: H }], true); // driveway
     for (let i = 0; i < 26; i++) {
       g.fillStyle(rng.pick([C.grassSun, C.grassDark]));
-      g.fillEllipse(rng.between(0, W), rng.between(GROUND + 4, H), rng.between(8, 22), rng.between(3, 6));
+      g.fillEllipse(rng.between(0, 236), rng.between(GROUND + 4, H), rng.between(8, 22), rng.between(3, 6));
     }
 
     // House body
@@ -267,8 +274,8 @@ export class TitleScene extends Phaser.Scene {
     g.fillStyle(C.trunkHi); g.fillRect(32, 64, 34, 1);
 
     // Mailbox by the street
-    g.fillStyle(0xeeeeee); g.fillRect(300, 128, 3, 26); g.fillRect(296, 132, 11, 2);
-    g.fillStyle(0x1c1c1c); g.fillRect(294, 124, 16, 7); g.fillRect(295, 123, 14, 1);
+    g.fillStyle(0xeeeeee); g.fillRect(311, 146, 3, 28); g.fillRect(307, 150, 11, 2);
+    g.fillStyle(0x1c1c1c); g.fillRect(304, 140, 16, 7); g.fillRect(305, 139, 14, 1);
 
     // Tire swing: rope from the branch, tire at the end; sways gently from the branch.
     this.makeSwingTexture();
