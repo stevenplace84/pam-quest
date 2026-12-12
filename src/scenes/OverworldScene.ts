@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { playSfx } from '../audio/sfx';
 import { Controls } from '../input';
 import { Interactables } from '../interact';
+import { Watering, addPlant } from '../props/Plant';
 import { Player, Facing } from '../Player';
 import { TILE, SCREEN_COLS, SCREEN_ROWS, SCREEN_WIDTH, SCREEN_HEIGHT, HUD_WIDTH, PLAY_X, PLAY_Y, FONT } from '../config';
 import { rows, legend, tileChars, WIDTH, HEIGHT, START, SCREENS_ACROSS, SCREENS_DOWN, nearestOpenTile, rectHitsWall } from '../map/overworld';
@@ -53,6 +54,7 @@ export class OverworldScene extends Phaser.Scene {
   private tire?: TireSwing;
   private interactables = new Interactables();
   private interactWasDown = false;
+  private watering!: Watering;
   private hotTub!: HotTub;
   private dialog!: DialogBox;
   private pauseMenu!: PauseMenu;
@@ -107,6 +109,9 @@ export class OverworldScene extends Phaser.Scene {
       center: () => ({ x: mx + 8, y: my + 8 }),
       onInteract: () => this.dialog.open(mail.nextLine(), my % (SCREEN_ROWS * TILE) > (SCREEN_ROWS * TILE) / 2),
     });
+
+    this.watering = new Watering(this, pam);
+    for (const [px, py] of yardProps.planters) addPlant(this, this.interactables, this.watering, px + 8, py + 8, false);
 
     this.enemies = new EnemyManager(this);
 
@@ -221,6 +226,7 @@ export class OverworldScene extends Phaser.Scene {
     this.status.setText(pam.controls.pad ? 'PAD' : 'KEYS');
     if (this.scrolling || this.fainting) return;
 
+    if (this.watering.busy) { this.watering.update(dt); this.interactWasDown = !!pam.controls.read().interact; return; }
     // Interact key (E): edge-triggered. Spoon never talks. Dialog closes with interact or attack.
     const input = pam.controls.read();
     const pressed = !!input.interact && !this.interactWasDown;

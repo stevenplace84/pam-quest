@@ -108,6 +108,14 @@ export const EFFECTS: Record<string, SfxFn> = {
     noiseBurst(c, d, t, { type: 'highpass', freq: 4500 * r, q: 0.5, dur: 0.35, gain: 0.5, attack: 0.04 });
     noiseBurst(c, d, t, { type: 'bandpass', freq: 6500 * r, q: 2, dur: 0.3, gain: 0.25, attack: 0.05 });
   },
+  'waterPour': (c, d, t, r) => {
+    noiseBurst(c, d, t, { type: 'bandpass', freq: 3200 * r, q: 1.2, dur: 0.3, gain: 0.3, attack: 0.04 });
+    for (let i = 0; i < 4; i++) tone(c, d, t + 0.04 + i * 0.06, { type: 'sine', from: (900 + Math.random() * 600) * r, to: 1800 * r, dur: 0.05, gain: 0.07 });
+  },
+  'plantPerk': (c, d, t, r) => {
+    tone(c, d, t, { type: 'triangle', from: 1200 * r, to: 1800 * r, dur: 0.07, gain: 0.18 });
+    tone(c, d, t + 0.07, { type: 'triangle', from: 1800 * r, dur: 0.09, gain: 0.14 });
+  },
   'poof': (c, d, t, r) => {
     noiseBurst(c, d, t, { type: 'lowpass', freq: 1200 * r, dur: 0.22, gain: 0.5, attack: 0.005 });
     tone(c, d, t, { type: 'sine', from: 500 * r, to: 140 * r, dur: 0.2, gain: 0.35 });
