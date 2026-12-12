@@ -28,6 +28,8 @@ Read this file, then only the files for your task. Don't re-read the whole repo.
 
 - Hot tub art (not wired yet): `src/art/hotTub.ts` `makeHotTubTextures(scene)` from `tools/gen_hottub.py`; keys `hottub-cover-0..3` (closed, folding, folded, closing), `hottub-water-0..2` (bubbles), `hottub-snorkel-0..2` (16x18 head). Painted tub = tiles x27-29,y29-31 (px 432,464, 48x48); cover/water are 44x28 at (434,466); `HOT_TUB` const has the rect.
 
+- Erté west-facing prop art: `ERTE_ART['erte-west']` (48x64, left-facing profile, no flames) in `src/art/erte.ts`, from `tools/gen_boss.py`; `makeErteTexture(scene, 'erte-west')` creates the texture (scale 0.5 for ~24x32; pixelArt keeps it crisp).
+
 ## Grid and screen
 - Tile 16px. One Zelda screen = 16x11 tiles (256x176). Map is 64x44 tiles = 4x4 screens. Screen lines must align with environment lines.
 - Map chars: `rows` of one char per tile; `legend` gives name, color (sampled from Steve's photos), `solid`.
