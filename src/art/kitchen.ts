@@ -75,29 +75,29 @@ export function paintKitchen(scene: Phaser.Scene, rows: string[], ox: number, oy
   // microwave in the corner: black box with glass window
   rect(1, 9 * T + 2, 12, 11, '#1b1b1e'); rect(2, 9 * T + 3, 7, 9, '#2c3a40'); rect(2, 9 * T + 3, 7, 1, '#4b6068'); rect(10, 9 * T + 4, 2, 7, '#3a3a40'); rect(11, 9 * T + 5, 1, 1, '#7ec6ff');
 
-  // South wall run: counter, stove (x3-5), pantry (x6-7), counter (x8-10), [hall opening 11-13], counter (x14).
-  counter(1, 9, 2, 1, 'n'); counter(8, 9, 3, 1, 'n'); counter(14, 9, 1, 1, 'n');
-  rect(1 * T + 8, 9 * T + 8, 5, 5, '#d9d4c8'); rect(1 * T + 8, 9 * T + 8, 5, 1, '#fff'); // mug / bowl
+  // South wall run: counter, counter x1-4, stove x5-7, counter x8, pantry x9-10 (abuts hall opening x11-13).
+  counter(1, 9, 4, 1, 'n'); counter(8, 9, 1, 1, 'n');
+  rect(1 * T + 8, 9 * T + 8, 5, 5, '#d9d4c8'); rect(1 * T + 8, 9 * T + 8, 5, 1, '#fff'); rect(3 * T + 4, 9 * T + 7, 7, 6, '#7a5a3a'); rect(3 * T + 4, 9 * T + 7, 7, 1, '#a98258'); // mug / bowl
   // stove: stainless top, 5 burners, knob strip along the front
-  rect(3 * T, 9 * T, 3 * T, T, STEEL); rect(3 * T, 9 * T, 3 * T, 1, STEEL_L); rect(3 * T, 9 * T + 15, 3 * T, 1, STEEL_D);
-  rect(3 * T, 9 * T, 3 * T, 4, STEEL_D);
-  for (let i = 0; i < 5; i++) rect(3 * T + 5 + i * 9, 9 * T + 1, 3, 2, '#1c1c20'); // knobs
+  rect(5 * T, 9 * T, 3 * T, T, STEEL); rect(5 * T, 9 * T, 3 * T, 1, STEEL_L); rect(5 * T, 9 * T + 15, 5 * T, 1, STEEL_D);
+  rect(5 * T, 9 * T, 3 * T, 4, STEEL_D);
+  for (let i = 0; i < 5; i++) rect(5 * T + 5 + i * 9, 9 * T + 1, 3, 2, '#1c1c20'); // knobs
   const burner = (bx: number, by: number, r: number, flame: boolean) => {
     c.fillStyle = '#1b1b1f'; c.beginPath(); c.arc(bx, by, r, 0, 7); c.fill();
     c.fillStyle = '#3a3a40'; c.beginPath(); c.arc(bx, by, r - 2, 0, 7); c.fill();
     c.fillStyle = flame ? '#4aa8ff' : '#111'; c.beginPath(); c.arc(bx, by, 1.5, 0, 7); c.fill();
   };
-  [[3 * T + 8, 9 * T + 10, 4.5, false], [3 * T + 20, 9 * T + 10, 4.5, true], [3 * T + 30, 9 * T + 10, 4.5, false], [3 * T + 40, 9 * T + 10, 4.5, false], [3 * T + 24, 9 * T + 11, 2.5, false]]
+  [[5 * T + 8, 9 * T + 10, 4.5, false], [5 * T + 20, 9 * T + 10, 4.5, true], [5 * T + 30, 9 * T + 10, 4.5, false], [5 * T + 40, 9 * T + 10, 4.5, false], [5 * T + 24, 9 * T + 11, 2.5, false]]
     .forEach(([x, y, r, f]) => burner(x as number, y as number, r as number, f as boolean));
-  rect(3 * T + 17, 9 * T + 6, 6, 5, '#b83a2c'); rect(3 * T + 17, 9 * T + 6, 6, 1, '#e86a58'); // red pan on a burner
-  rect(3 * T + 5, 9 * T + 6, 5, 5, '#2b2b2f'); rect(3 * T + 5, 9 * T + 6, 5, 1, '#6a6a72'); // kettle
-  rect(3 * T + 12, 9 * T + 14, 6, 2, '#e8e2d4'); rect(3 * T + 12, 9 * T + 14, 1, 2, '#c85a2a'); rect(3 * T + 15, 9 * T + 14, 1, 2, '#9a9588'); // dish towel
-  outline(3, 9, 3, 1);
+  rect(5 * T + 17, 9 * T + 6, 6, 5, '#b83a2c'); rect(5 * T + 17, 9 * T + 6, 6, 1, '#e86a58'); // red pan on a burner
+  rect(5 * T + 5, 9 * T + 6, 5, 5, '#2b2b2f'); rect(5 * T + 5, 9 * T + 6, 5, 1, '#6a6a72'); // kettle
+  rect(5 * T + 12, 9 * T + 14, 6, 2, '#e8e2d4'); rect(5 * T + 12, 9 * T + 14, 1, 2, '#c85a2a'); rect(5 * T + 15, 9 * T + 14, 1, 2, '#9a9588'); // dish towel
+  outline(5, 9, 3, 1);
   // pantry: tall white door in a dark-brown frame
-  rect(6 * T, 9 * T, 2 * T, T, TRIM); rect(6 * T + 3, 9 * T + 1, 2 * T - 6, T - 2, '#f1efe8'); rect(6 * T + 3, 9 * T + 1, 2 * T - 6, 1, '#fff');
-  rect(6 * T + 5, 9 * T + 3, 9, 4, '#e0ddd3'); rect(6 * T + 18, 9 * T + 3, 9, 4, '#e0ddd3'); rect(6 * T + 5, 9 * T + 9, 9, 4, '#e0ddd3'); rect(6 * T + 18, 9 * T + 9, 9, 4, '#e0ddd3'); // door panels
-  rect(6 * T + 15, 9 * T + 7, 2, 2, '#c9a64a'); // knob
-  outline(6, 9, 2, 1);
+  rect(9 * T, 9 * T, 2 * T, T, TRIM); rect(9 * T + 3, 9 * T + 1, 2 * T - 6, T - 2, '#f1efe8'); rect(9 * T + 3, 9 * T + 1, 2 * T - 6, 1, '#fff');
+  rect(9 * T + 5, 9 * T + 3, 9, 4, '#e0ddd3'); rect(9 * T + 18, 9 * T + 3, 9, 4, '#e0ddd3'); rect(9 * T + 5, 9 * T + 9, 9, 4, '#e0ddd3'); rect(9 * T + 18, 9 * T + 9, 9, 4, '#e0ddd3'); // door panels
+  rect(9 * T + 15, 9 * T + 7, 2, 2, '#c9a64a'); // knob
+  outline(9, 9, 2, 1);
 
   // Wall row below the south run (y10): stone-mosaic backsplash, gray upper cabinets, stainless hood + pot filler.
   const wy = 10 * T;
@@ -112,11 +112,11 @@ export function paintKitchen(scene: Phaser.Scene, rows: string[], ox: number, oy
       else rect(px + 7, wy + 7, 1, 3, PULL);
     }
   };
-  upper(0, 2, true); upper(6, 5, false);
-  rect(3 * T, wy, 3 * T, 7, STEEL); rect(3 * T, wy, 3 * T, 1, STEEL_L); rect(3 * T, wy + 6, 3 * T, 1, STEEL_D); rect(3 * T + 4, wy + 3, 40, 1, STEEL_D); // hood
-  rect(3 * T + 22, wy + 8, 3, 4, STEEL_L); rect(3 * T + 18, wy + 11, 11, 2, STEEL_L); rect(3 * T + 17, wy + 12, 2, 3, STEEL); rect(3 * T + 28, wy + 12, 2, 3, STEEL); // pot filler
-  rect(0, wy + 14, 16 * T, 2, '#15110e'); // black band along the bottom edge of the screen
-  rect(11 * T, wy, 5 * T, T, TRIM); rect(14 * T, wy, T, 11, CAB); rect(14 * T, wy, T, 1, CAB_L); rect(14 * T + 7, wy + 7, 1, 3, PULL);
+  upper(0, 2, true); upper(2, 3, false); upper(8, 3, false);
+  rect(5 * T, wy, 3 * T, 7, STEEL); rect(5 * T, wy, 3 * T, 1, STEEL_L); rect(5 * T, wy + 6, 5 * T, 1, STEEL_D); rect(5 * T + 4, wy + 3, 40, 1, STEEL_D); // hood
+  rect(5 * T + 22, wy + 8, 3, 4, STEEL_L); rect(5 * T + 18, wy + 11, 11, 2, STEEL_L); rect(5 * T + 17, wy + 12, 2, 3, STEEL); rect(5 * T + 28, wy + 12, 2, 3, STEEL); // pot filler
+  rect(0, wy + 14, 19 * T, 2, '#15110e'); // black band along the bottom edge of the screen
+  rect(11 * T, wy, 5 * T, T, TRIM);
 
   // Fridge (x13-14, y0-1): polished chrome double door, doors open south (front face along the bottom).
   const fx = 13 * T, fw = 2 * T;
@@ -130,18 +130,21 @@ export function paintKitchen(scene: Phaser.Scene, rows: string[], ox: number, oy
   rect(fx + T - 1, 2 * T - 9, 2, 9, '#4a535c'); rect(fx + T - 5, 2 * T - 7, 2, 5, '#e9eef2'); rect(fx + T + 3, 2 * T - 7, 2, 5, '#e9eef2'); // split + handles
   outline(13, 0, 2, 2);
 
-  // Island (x8-12, y0-1): granite top, gray cabinet face on the south edge, two bar stools tucked in.
-  rect(8 * T, 0, 5 * T, 2 * T, GRAN); speckle(8 * T, 0, 5 * T, 2 * T);
-  rect(8 * T, 2 * T - 6, 5 * T, 6, CAB); rect(8 * T, 2 * T - 6, 5 * T, 1, GRAN_D); rect(8 * T, 2 * T - 5, 5 * T, 1, CAB_L);
-  for (let i = 0; i < 5; i++) { rect(8 * T + i * T + 6, 2 * T - 3, 4, 1, PULL); rect(8 * T + i * T, 2 * T - 5, 1, 5, CAB_D); }
-  rect(8 * T, 2 * T - 7, 5 * T, 1, '#d6bc8c'); // front edge highlight
+  // Island (x8-11, y0-1): granite top, gray cabinet face on the south edge, two bar stools tucked in.
+  rect(8 * T, 0, 4 * T, 2 * T, GRAN); speckle(8 * T, 0, 4 * T, 2 * T);
+  rect(8 * T, 2 * T - 6, 4 * T, 6, CAB); rect(8 * T, 2 * T - 6, 4 * T, 1, GRAN_D); rect(8 * T, 2 * T - 5, 4 * T, 1, CAB_L);
+  for (let i = 0; i < 4; i++) { rect(8 * T + i * T + 6, 2 * T - 3, 4, 1, PULL); rect(8 * T + i * T, 2 * T - 5, 1, 5, CAB_D); }
+  rect(8 * T, 2 * T - 7, 4 * T, 1, '#d6bc8c'); // front edge highlight
   for (const sx of [9.5, 11.5]) {
     const cx = sx * T, cy = 2 * T - 9;
     c.fillStyle = '#2a1a10'; c.beginPath(); c.arc(cx, cy, 5.5, 0, 7); c.fill();
     c.fillStyle = '#6b4428'; c.beginPath(); c.arc(cx, cy, 4, 0, 7); c.fill();
     c.fillStyle = '#8a5a36'; c.beginPath(); c.arc(cx - 1, cy - 1, 1.8, 0, 7); c.fill();
   }
-  outline(8, 0, 5, 2);
+  outline(8, 0, 4, 2);
+
+  // Granite pedestal counter under the Erté statue (x12, y0-1), 1x2.
+  rect(12 * T, 0, T, 2 * T, GRAN); speckle(12 * T, 0, T, 2 * T); rect(12 * T, 2 * T - 6, T, 6, CAB); rect(12 * T, 2 * T - 6, T, 1, GRAN_D); outline(12, 0, 1, 2);
 
   tex.refresh();
   scene.add.image(ox * T, oy * T, 'kitchen-art').setOrigin(0).setDepth(5);
