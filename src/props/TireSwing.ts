@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import type { Rect } from '../Player';
 
-const W = 16, H = 34; // rope top at y=0, tire at the bottom
+const W = 16, H = 40; // rope top at y=0, tire at the bottom
 
 function makeTexture(scene: Phaser.Scene) {
   if (scene.textures.exists('tire-swing')) return;

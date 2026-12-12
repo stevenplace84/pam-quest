@@ -2,6 +2,8 @@ import Phaser from 'phaser';
 import { Controls, InputState } from './input';
 import { TILE } from './config';
 import { rectHitsWall } from './map/overworld';
+import { playSfx } from './audio/sfx';
+import { overworldSurface, type Surface } from './audio/surfaces';
 import { WALK_FRAMES, SWING_TEX, spoonArt, swooshPixels, makePixelTexture } from './art/pam';
 
 export type Facing = 'up' | 'down' | 'left' | 'right';
@@ -22,6 +24,9 @@ export class Player {
   y: number;
   facing: Facing = 'down';
   private moving = false;
+  private stepMs = 0;
+  /** Footstep surface under (tileX, tileY); scenes with other floors replace this. */
+  surfaceAt: (tx: number, ty: number) => Surface = overworldSurface;
   private attackHeld = false;
   private trail?: Phaser.GameObjects.Image;
   private sprite: Phaser.GameObjects.Image;
@@ -124,10 +129,13 @@ export class Player {
     else if (input.up) dir = 'up';
     else if (input.down) dir = 'down';
     this.moving = !!dir;
+    if (!dir) this.stepMs = 200; // first step sounds soon after starting to walk
     if (dir) {
       this.facing = dir;
       this.walkTime += dtMs;
       this.step(dir, (SPEED * dtMs) / 1000);
+      this.stepMs += dtMs;
+      if (this.stepMs >= 280) { this.stepMs = 0; const f = this.feet; playSfx('step-' + this.surfaceAt(Math.floor(f.x / TILE), Math.floor(f.y / TILE)), { volume: 0.8, pitchVar: 0.12 }); }
     }
     this.draw();
   }
