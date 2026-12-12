@@ -5,13 +5,16 @@ import { rectHitsWall } from './map/overworld';
 import { WALK_FRAMES, SWING_TEX, spoonArt, swooshPixels, makePixelTexture } from './art/pam';
 
 export type Facing = 'up' | 'down' | 'left' | 'right';
-const DIRS: Record<Facing, [number, number]> = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+export interface Rect { x: number; y: number; w: number; h: number }
+export const DIRS: Record<Facing, [number, number]> = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 
 // Collision box: the lower half of the 16x16 sprite, a bit narrower, like Zelda 1,
 // so Pam's head can overlap walls above her and she fits through one-tile gaps.
 const BOX = { x: 3, y: 8, w: 10, h: 8 };
 const SPEED = 80; // pixels per second
 const SLIDE = 7;  // how far (px) Pam is nudged around a corner she clips
+const KNOCK_MS = 150, KNOCK_SPEED = 220; // Zelda-style shove when hit
+const HURT_MS = 1000; // flashing, can't be hit again
 
 /** One player character. Kept as a class (not a singleton) so a second player can join later. */
 export class Player {
@@ -25,6 +28,12 @@ export class Player {
   private spoon: Phaser.GameObjects.Image;
   private walkTime = 0;
   private swingMs = 0;
+  /** Health in half hearts, like Zelda 1. */
+  maxHp = 6;
+  hp = 6;
+  private hurtMs = 0;
+  private knockMs = 0;
+  private knockDir: [number, number] = [0, 0];
 
   /** Wall test for a pixel rectangle. Defaults to the overworld map; other rooms pass their own. */
   private hitsWall: (x: number, y: number, w: number, h: number) => boolean;
@@ -47,18 +56,6 @@ export class Player {
   /** Body hitbox in world pixels (the whole sprite, slightly inset). */
   get hitBox() { return { x: this.x + 2, y: this.y + 2, w: 12, h: 13 }; }
 
-  /** The spoon's hitbox while a swing is out, else null. */
-  get spoonBox(): { x: number; y: number; w: number; h: number } | null {
-    if (this.swingMs <= 0) return null;
-    const px = this.x, py = this.y;
-    switch (this.facing) {
-      case 'up': return { x: px + 5, y: py - 10, w: 6, h: 11 };
-      case 'down': return { x: px + 5, y: py + 15, w: 6, h: 11 };
-      case 'right': return { x: px + 15, y: py + 8, w: 11, h: 6 };
-      case 'left': return { x: px - 10, y: py + 8, w: 11, h: 6 };
-    }
-  }
-
   /** Knock the player back, stopping at walls (no corner sliding). */
   shove(dx: number, dy: number, dist: number) {
     for (let i = 0; i < dist; i++) {
@@ -71,7 +68,48 @@ export class Player {
   setFlash(on: boolean) { this.sprite.setAlpha(on ? 0.3 : 1); }
   setVisible(on: boolean) { this.sprite.setVisible(on); if (!on) this.spoon.setVisible(false); }
 
+  /** The spoon swipe's arc hitbox while swinging, else null (enemies and the boss test against this). */
+  get spoonBox(): Rect | null { return this.swingHitBox; }
+
+  get invulnerable() { return this.hurtMs > 0; }
+
+  /** Take damage (half hearts) from something at (fromX, fromY). Returns false if Pam was still flashing. */
+  hurt(damage: number, fromX: number, fromY: number): boolean {
+    if (this.hurtMs > 0 || this.hp <= 0) return false;
+    this.hp = Math.max(0, this.hp - damage);
+    this.hurtMs = HURT_MS;
+    // Shoved straight away from the hit along one axis, like Link.
+    const f = this.feet, dx = f.x - fromX, dy = f.y - fromY;
+    this.knockDir = Math.abs(dx) > Math.abs(dy) ? [Math.sign(dx) || 1, 0] : [0, Math.sign(dy) || 1];
+    this.knockMs = KNOCK_MS;
+    this.swingMs = 0;
+    return true;
+  }
+
+  heal(n: number) { this.hp = Math.min(this.maxHp, this.hp + n); }
+
+  /** Back to full health at a tile (after fainting). */
+  respawn(tileX: number, tileY: number) {
+    this.x = tileX * TILE; this.y = tileY * TILE;
+    this.hp = this.maxHp; this.hurtMs = 0; this.knockMs = 0; this.swingMs = 0;
+    this.facing = 'down';
+    this.draw();
+  }
+
   update(dtMs: number, input: InputState = this.controls.read()) {
+    if (this.hurtMs > 0) this.hurtMs -= dtMs;
+    if (this.knockMs > 0) {
+      this.knockMs -= dtMs;
+      const d = (KNOCK_SPEED * dtMs) / 1000;
+      for (let i = 0; i < Math.ceil(d); i++) {
+        const nx = this.x + this.knockDir[0] * Math.min(1, d - i), ny = this.y + this.knockDir[1] * Math.min(1, d - i);
+        if (this.blocked(nx, ny)) { this.knockMs = 0; break; }
+        this.x = nx; this.y = ny;
+      }
+      this.attackHeld = input.attack;
+      this.draw();
+      return;
+    }
     // One swing per press, like Zelda (holding the button doesn't auto-repeat).
     if (input.attack && !this.attackHeld && this.swingMs <= 0) this.swingMs = SWING.total;
     this.attackHeld = input.attack;
@@ -136,7 +174,10 @@ export class Player {
     this.sprite
       .setTexture(`${this.prefix}-${pose}`)
       .setFlipX(this.facing === 'left')
-      .setPosition(px, py - 1); // frames are 16x17 with a row of headroom for the step bob
+      .setPosition(px, py - 1) // frames are 16x17 with a row of headroom for the step bob
+      .setVisible(this.hurtMs <= 0 || Math.floor(this.hurtMs / 60) % 2 === 0); // flash after a hit
+    if (this.hurtMs > 0 && Math.floor(this.hurtMs / 120) % 2 === 0) this.sprite.setTint(0xff9090);
+    else this.sprite.clearTint();
 
     const show = swinging && this.sprite.visible;
     this.spoon.setVisible(show);
