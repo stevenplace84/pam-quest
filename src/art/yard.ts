@@ -832,7 +832,7 @@ function drawProps(g: Ctx, lights: Ctx) {
     for (let tx = 0; tx < WIDTH; tx++) {
       if (at(tx, ty) !== 'p' || 'ZVASr'.includes(at(tx - 1, ty)) || inAnyBuilding(tx, ty)) continue;
       const X = tx * TILE, Y = ty * TILE;
-      if (tx === 60 && ty === 12 || surfaceOf(at(tx - 1, ty)) !== 'deck') { mailbox(g, X, Y); continue; }
+      if (tx === 60 && ty === 12 || surfaceOf(at(tx - 1, ty)) !== 'deck') { mailbox(g, X, Y); yardProps.mailboxes.push([X, Y]); continue; }
       shadow(g, () => R(g, X + 9, Y + 2, 3, 16, '#000'), 0.3);
       R(g, X + 5, Y, 4, 16, C.trim); R(g, X + 8, Y, 1, 16, C.trimDk);
       for (const yy of [Y + 1, Y + 9]) { R(g, X + 4, yy, 6, 5, '#fbf8ee'); outlineRect(g, X + 4, yy, 6, 5, C.trimDk); }
@@ -850,6 +850,8 @@ function ironChair(g: Ctx, cx: number, cy: number) {
 }
 let buildingBoxes: Box[] = [];
 let tireSwing: [number, number] | null = null;
+/** Pixel positions (top-left of tile) of the painted tire swing and mailboxes, filled by drawYard. */
+export const yardProps = { tire: null as [number, number] | null, mailboxes: [] as [number, number][] };
 const inAnyBuilding = (tx: number, ty: number) => buildingBoxes.some(b => tx >= b.x0 && tx <= b.x1 && ty >= b.y0 && ty <= b.y1);
 function mailbox(g: Ctx, X: number, Y: number) {
   shadow(g, () => R(g, X + 8, Y + 12, 8, 3, '#000'), 0.3);
@@ -941,6 +943,7 @@ function egret(g: Ctx, x: number, footY: number) {
 
 // ---------------------------------------------------------------- entry point
 export function drawYard(base: Ctx, over: Ctx, lights: Ctx) {
+  yardProps.mailboxes.length = 0; yardProps.tire = null;
   base.imageSmoothingEnabled = false;
   drawGround(base);
   drawDeckEdges(base);
@@ -969,8 +972,7 @@ export function drawYard(base: Ctx, over: Ctx, lights: Ctx) {
   if (tireSwing) {
     const [X, Y] = tireSwing;
     shadow(base, () => oval(base, X + 10, Y + 13, 7, 3, '#000'), 0.3);
-    R(over, X + 5, Y - 26, 1, 30, '#c8b890'); R(over, X + 11, Y - 26, 1, 30, '#c8b890');
-    oval(over, X + 8, Y + 7, 7, 5, '#1c1c1e'); oval(over, X + 8, Y + 7, 3, 2, C.grass[1]); R(over, X + 3, Y + 4, 4, 1, '#3c3c40');
+    yardProps.tire = [X, Y]; // rope + tire are a live sprite (props/TireSwing.ts) so the spoon can swing it
   }
   drawStringLights(over, lights, garage);
 }
