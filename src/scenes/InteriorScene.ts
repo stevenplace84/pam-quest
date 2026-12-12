@@ -70,6 +70,7 @@ export class InteriorScene extends Phaser.Scene {
     }));
 
     for (const b of d.blocks ?? []) {
+      if (b.hidden) continue;
       g.fillStyle(Phaser.Display.Color.HexStringToColor(b.color).color, 1).fillRect(b.x * TILE, b.y * TILE, b.w * TILE, b.h * TILE);
       g.lineStyle(1, 0x000000, 0.5).strokeRect(b.x * TILE + 0.5, b.y * TILE + 0.5, b.w * TILE - 1, b.h * TILE - 1);
       if (b.label) this.add.text(b.x * TILE + 1, b.y * TILE + 1, b.label, { fontFamily: FONT, fontSize: '5px', color: '#fff', wordWrap: { width: b.w * TILE - 2 } }).setDepth(2);
@@ -95,6 +96,7 @@ export class InteriorScene extends Phaser.Scene {
     this.pauseMenu = new PauseMenu(this);
     this.interactables = new Interactables();
     this.spawnJoe();
+    d.setup?.(this, { interactables: this.interactables, dialog: this.dialog });
     this.cameras.main.fadeIn(200);
   }
 

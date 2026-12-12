@@ -5,6 +5,7 @@ export interface Block {
   color: string;
   label?: string;
   solid?: boolean; // default true
+  hidden?: boolean; // collision only, not drawn (art is painted elsewhere)
 }
 
 /** Pixel-rect overlap against solid blocks (TILE = tile size). */
