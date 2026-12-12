@@ -15,7 +15,8 @@ function start() {
     pixelArt: true,
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
     input: { gamepad: true },
-    scene: [TitleScene, OverworldScene, InteriorScene],
+    // ?room=house-kitchen (see map/house.ts) skips the title and starts inside the house.
+    scene: new URLSearchParams(location.search).has('room') ? [OverworldScene, InteriorScene, TitleScene] : [TitleScene, OverworldScene, InteriorScene],
   });
 }
 
