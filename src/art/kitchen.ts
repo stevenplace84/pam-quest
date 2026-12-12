@@ -118,10 +118,16 @@ export function paintKitchen(scene: Phaser.Scene, rows: string[], ox: number, oy
   rect(0, wy + 14, 16 * T, 2, '#15110e'); // black band along the bottom edge of the screen
   rect(11 * T, wy, 5 * T, T, TRIM); rect(14 * T, wy, T, 11, CAB); rect(14 * T, wy, T, 1, CAB_L); rect(14 * T + 7, wy + 7, 1, 3, PULL);
 
-  // Fridge (x13-14, y0-1): stainless double door, doors open south (front face along the bottom).
-  rect(13 * T, 0, 2 * T, 2 * T, STEEL); rect(13 * T, 0, 2 * T, 2, STEEL_L);
-  rect(13 * T, 2 * T - 8, 2 * T, 8, '#a9aeb5'); rect(14 * T - 1, 2 * T - 8, 2, 8, STEEL_D); rect(14 * T - 4, 2 * T - 6, 1, 4, '#4d5258'); rect(14 * T + 2, 2 * T - 6, 1, 4, '#4d5258');
-  rect(13 * T + 3, 4, 26, 3, STEEL_D); rect(13 * T + 3, 4, 26, 1, STEEL_L); // top vent
+  // Fridge (x13-14, y0-1): polished chrome double door, doors open south (front face along the bottom).
+  const fx = 13 * T, fw = 2 * T;
+  for (let x = 0; x < fw; x++) { // horizontal chrome gradient with bright reflection streaks
+    const t = x / (fw - 1), v = 150 + 90 * Math.abs(Math.sin(t * Math.PI * 2.3 + 0.6));
+    c.fillStyle = `rgb(${v | 0},${(v + 6) | 0},${Math.min(255, v + 14) | 0})`; c.fillRect(fx + x, 0, 1, 2 * T);
+  }
+  rect(fx, 0, fw, 2, '#f6fafd'); rect(fx, 2, fw, 1, '#9aa4ae'); rect(fx + 3, 5, 26, 2, '#7c8690'); rect(fx + 3, 5, 26, 1, '#eef3f7'); // top vent
+  rect(fx + 5, 9, 2, 10, 'rgba(255,255,255,0.55)'); rect(fx + 21, 10, 3, 8, 'rgba(255,255,255,0.4)'); // mirror glints
+  rect(fx, 2 * T - 9, fw, 9, '#8d98a3'); rect(fx, 2 * T - 9, fw, 1, '#f2f6fa'); rect(fx, 2 * T - 8, fw, 1, '#c9d2da'); // front face
+  rect(fx + T - 1, 2 * T - 9, 2, 9, '#4a535c'); rect(fx + T - 5, 2 * T - 7, 2, 5, '#e9eef2'); rect(fx + T + 3, 2 * T - 7, 2, 5, '#e9eef2'); // split + handles
   outline(13, 0, 2, 2);
 
   // Island (x8-12, y0-1): granite top, gray cabinet face on the south edge, two bar stools tucked in.
