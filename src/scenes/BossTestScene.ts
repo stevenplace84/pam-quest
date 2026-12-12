@@ -27,10 +27,14 @@ type Rect = { x: number; y: number; w: number; h: number };
 const overlap = (a: Rect, b: Rect) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 
 interface Flame { img: Phaser.GameObjects.Image; x: number; y: number; vx: number; vy: number }
+/** Comedy and Tragedy: slow floating guardians. While either is alive the gown stays shut. */
 interface Mask {
-  img: Phaser.GameObjects.Image; side: -1 | 1; x: number; y: number;
-  state: 'docked' | 'out' | 'back'; t: number; sx: number; sy: number; tx: number; ty: number;
+  img: Phaser.GameObjects.Image; side: -1 | 1; x: number; y: number; hp: number;
+  state: 'docked' | 'loose' | 'dead'; hurtMs: number; kx: number; ky: number; t: number;
 }
+const MASK_HP = 2;
+const OPEN_MS = 6000;     // how long the gown stays open
+const HITS_PER_OPEN = 3;  // gown hits before she closes the curtains anyway
 interface Dancer {
   img: Phaser.GameObjects.Image; x: number; y: number; hp: number;
   hop: number; hopMs: number; rest: number; fx: number; fy: number; tx: number; ty: number; frame: number;
@@ -53,6 +57,8 @@ export class BossTestScene extends Phaser.Scene {
   private bossHp = BOSS_MAX_HP;
   private bossHurtMs = 0;
   private hitsSinceCurtain = 0;
+  private openMs = 0;      // > 0 while the gown is open (weak spot exposed)
+  private launchMs = 900;  // countdown until docked masks float off the panels
   private curtainMs = 0;
   private chargeMs = 0;          // headdress glowing before a flame fan
   private cooldown = 2000;
@@ -77,7 +83,7 @@ export class BossTestScene extends Phaser.Scene {
     // Reset per-run state (scene.restart reuses this object).
     Object.assign(this, {
       pamHp: PAM_MAX_HP, pamHurtMs: 0, attackWasDown: true, bx: (ROOM_W - BOSS_W) / 2, by: WALL,
-      bossHp: BOSS_MAX_HP, bossHurtMs: 0, hitsSinceCurtain: 0, curtainMs: 0, chargeMs: 0, cooldown: 2000,
+      bossHp: BOSS_MAX_HP, bossHurtMs: 0, hitsSinceCurtain: 0, openMs: 0, launchMs: 900, curtainMs: 0, chargeMs: 0, cooldown: 2000,
       glideDir: 1, lastAttack: '', animMs: 0, flames: [], masks: [], dancers: [], dancerCooldown: 0,
       state: 'intro', present: undefined, hearts: [], dialog: undefined,
     });
@@ -89,7 +95,7 @@ export class BossTestScene extends Phaser.Scene {
     this.boss = this.add.image(this.bx, this.by, 'erte-full-0').setOrigin(0).setDepth(5);
     for (const side of [-1, 1] as const) {
       const img = this.add.image(0, 0, side < 0 ? 'mask-comedy' : 'mask-tragedy').setOrigin(0).setDepth(15).setVisible(false);
-      const m: Mask = { img, side, x: 0, y: 0, state: 'docked', t: 0, sx: 0, sy: 0, tx: 0, ty: 0 };
+      const m: Mask = { img, side, x: 0, y: 0, hp: MASK_HP, state: 'docked', hurtMs: 0, kx: 0, ky: 0, t: 0 };
       this.masks.push(m);
     }
 
@@ -199,7 +205,7 @@ export class BossTestScene extends Phaser.Scene {
   // ---------------------------------------------------------------- geometry
 
   private bossSolid(): Rect { return { x: this.bx + 2, y: this.by + 16, w: BOSS_W - 4, h: BOSS_H - 16 }; }
-  /** The gown down the middle is the only spot the spoon hurts. */
+  /** The gown down the middle is the only spot the spoon hurts, and only while it's open. */
   private bossWeakSpot(): Rect { return { x: this.bx + 18, y: this.by + 8, w: 12, h: BOSS_H - 8 }; }
   private bossBody(): Rect { return { x: this.bx, y: this.by, w: BOSS_W, h: BOSS_H }; }
 
@@ -251,6 +257,7 @@ export class BossTestScene extends Phaser.Scene {
     const masksHome = this.masks.every(m => m.state === 'docked');
     const dancersHome = this.dancers.length === 0;
     const variant = this.curtainMs > 0 ? 'curtain'
+      : this.openMs > 0 ? (dancersHome ? 'open' : 'open-nodancers')
       : masksHome && dancersHome ? 'full' : masksHome ? 'nodancers' : dancersHome ? 'nomasks' : 'bare';
     this.boss.setTexture(`erte-${variant}-${frame}`).setPosition(Math.round(this.bx), this.by);
     this.boss.setTintFill(0xfcfcfc);
@@ -268,8 +275,16 @@ export class BossTestScene extends Phaser.Scene {
 
     if (this.curtainMs > 0) {
       this.curtainMs -= dt;
-      if (this.curtainMs <= 0) this.flameRing();
+      if (this.curtainMs <= 0) { this.flameRing(); this.launchMs = 900; }
       return;
+    }
+    // Gown open: count down, then she hides behind the curtains and the masks re-form.
+    if (this.openMs > 0) {
+      this.openMs -= dt;
+      if (this.openMs <= 0) this.curtainCall();
+    } else if (this.masks.every(m => m.state === 'docked')) {
+      this.launchMs -= dt;
+      if (this.launchMs <= 0) this.launchMasks();
     }
     if (this.chargeMs > 0) {
       this.chargeMs -= dt;
@@ -282,12 +297,10 @@ export class BossTestScene extends Phaser.Scene {
     if (this.cooldown > 0) return;
 
     const options = ['fan'];
-    if (this.masks.every(m => m.state === 'docked') && this.lastAttack !== 'masks') options.push('masks', 'masks');
     if (this.phase2 && this.dancers.length === 0 && this.dancerCooldown <= 0) options.push('dancers', 'dancers');
     const pick = Phaser.Utils.Array.GetRandom(options);
     this.lastAttack = pick;
     if (pick === 'fan') this.chargeMs = 500;
-    if (pick === 'masks') this.throwMasks();
     if (pick === 'dancers') this.releaseDancers();
     this.cooldown = this.phase2 ? 1300 : 1900;
   }
@@ -325,39 +338,66 @@ export class BossTestScene extends Phaser.Scene {
     });
   }
 
-  // ---- masks: comedy and tragedy fly off the panels like boomerangs
+  // ---- masks: Comedy and Tragedy float off the panels and drift slowly after Pam
 
-  private throwMasks() {
+  private launchMasks() {
     for (const m of this.masks) {
       const p = this.panelSpot(m.side);
-      Object.assign(m, { state: 'out', t: 0, sx: p.x, sy: p.y, x: p.x, y: p.y });
-      // Each mask lands a little to its own side of Pam.
-      m.tx = Phaser.Math.Clamp(this.pam.x + m.side * 18, FLOOR.x0, FLOOR.x1 - 12);
-      m.ty = Phaser.Math.Clamp(this.pam.y + 4, FLOOR.y0, FLOOR.y1 - 12);
-      m.img.setVisible(true);
+      Object.assign(m, { state: 'loose', hp: MASK_HP, x: p.x, y: p.y, hurtMs: 0, kx: 0, ky: 0, t: Math.random() * 6 });
+      m.img.setVisible(true).clearTint();
     }
   }
 
   private updateMasks(dt: number) {
+    const speed = this.phase2 ? 28 : 20;
     for (const m of this.masks) {
-      if (m.state === 'docked') continue;
-      if (m.state === 'out') {
-        m.t += dt / 900;
-        const e = Math.min(1, m.t);
-        // Swing out wide on its own side, then cut in toward Pam.
-        const sway = Math.sin(Math.PI * e) * 30 * m.side;
-        m.x = Phaser.Math.Linear(m.sx, m.tx, e) + sway;
-        m.y = Phaser.Math.Linear(m.sy, m.ty, e);
-        if (e >= 1) m.state = 'back';
+      if (m.state !== 'loose') continue;
+      m.t += dt / 1000;
+      if (m.hurtMs > 0) {
+        // knocked back by the spoon, flashing
+        m.hurtMs -= dt;
+        m.x += m.kx * dt / 1000; m.y += m.ky * dt / 1000;
+        m.kx *= 0.85; m.ky *= 0.85;
+        m.img.setAlpha(Math.floor(m.hurtMs / 60) % 2 ? 0.4 : 1);
       } else {
-        const home = this.panelSpot(m.side);
-        const dx = home.x - m.x, dy = home.y - m.y, d = Math.hypot(dx, dy);
-        const step = 110 * dt / 1000;
-        if (d <= step) { m.state = 'docked'; m.img.setVisible(false); continue; }
-        m.x += dx / d * step; m.y += dy / d * step;
+        m.img.setAlpha(1);
+        const dx = this.pam.x + 2 + m.side * 12 - m.x, dy = this.pam.y + 2 - m.y, d = Math.hypot(dx, dy) || 1;
+        // each mask comes at Pam from its own side; drift toward Pam with a lazy figure-eight wobble so they don't stack
+        m.x += (dx / d * speed + Math.cos(m.t * 2.2 + m.side) * 14) * dt / 1000;
+        m.y += (dy / d * speed + Math.sin(m.t * 3.1) * 10) * dt / 1000;
       }
+      m.x = Phaser.Math.Clamp(m.x, FLOOR.x0, FLOOR.x1 - 12);
+      m.y = Phaser.Math.Clamp(m.y, FLOOR.y0, FLOOR.y1 - 11);
       m.img.setPosition(Math.round(m.x), Math.round(m.y));
     }
+  }
+
+  private hitMask(m: Mask) {
+    m.hp--;
+    const dx = m.x + 6 - (this.pam.x + 8), dy = m.y + 5 - (this.pam.y + 8), d = Math.hypot(dx, dy) || 1;
+    m.kx = dx / d * 180; m.ky = dy / d * 180;
+    m.hurtMs = 400;
+    this.fx('spark', m.x + 3, m.y + 3);
+    if (m.hp > 0) return;
+    m.state = 'dead';
+    m.img.setVisible(false);
+    this.fx('puff', m.x + 3, m.y + 3);
+    if (this.masks.every(k => k.state === 'dead')) this.openGown();
+  }
+
+  /** Both masks are gone: the gown splits open and the gold core can be hit. */
+  private openGown() {
+    this.openMs = OPEN_MS;
+    this.hitsSinceCurtain = 0;
+    this.cameras.main.flash(150, 255, 240, 160);
+  }
+
+  /** Curtains close (she can't be hurt), the masks re-form, then a ring of flames. */
+  private curtainCall() {
+    this.openMs = 0;
+    this.curtainMs = 2200;
+    this.chargeMs = 0;
+    for (const m of this.masks) { m.state = 'docked'; m.img.setVisible(false); }
   }
 
   // ---- dancers: the gold dancers leap off the panels and hop after Pam
@@ -398,9 +438,7 @@ export class BossTestScene extends Phaser.Scene {
     if (!spoon) return;
 
     for (const m of this.masks) {
-      if (m.state === 'out' && overlap(spoon, { x: m.x, y: m.y, w: 12, h: 11 })) {
-        m.state = 'back'; this.fx('spark', m.x + 3, m.y + 3);
-      }
+      if (m.state === 'loose' && m.hurtMs <= 0 && overlap(spoon, { x: m.x, y: m.y, w: 12, h: 11 })) this.hitMask(m);
     }
     for (const d of this.dancers) {
       if (d.hp > 0 && overlap(spoon, { x: d.x, y: d.y, w: 14, h: 14 })) { d.hp = 0; this.fx('puff', d.x + 4, d.y + 4); }
@@ -412,18 +450,14 @@ export class BossTestScene extends Phaser.Scene {
     });
     if (before > 0 && this.dancers.length === 0) this.dancerCooldown = 4000;
 
-    if (overlap(spoon, this.bossWeakSpot()) && this.curtainMs <= 0) {
+    if (overlap(spoon, this.bossWeakSpot()) && this.openMs > 0) {
       if (this.bossHurtMs > 0) return;
       this.bossHp--;
       this.bossHurtMs = 600;
       this.hitsSinceCurtain++;
       this.cameras.main.shake(80, 0.01);
       if (this.bossHp <= 0) return this.defeatBoss();
-      if (this.hitsSinceCurtain >= 3) {
-        this.hitsSinceCurtain = 0;
-        this.curtainMs = 2200;
-        this.chargeMs = 0;
-      }
+      if (this.hitsSinceCurtain >= HITS_PER_OPEN) this.curtainCall();
     } else if (overlap(spoon, this.bossBody()) && Math.floor(this.time.now / 120) % 2 === 0) {
       this.fx('spark', spoon.x + spoon.w / 2 - 2, spoon.y + spoon.h / 2 - 2); // clink
     }
@@ -436,7 +470,7 @@ export class BossTestScene extends Phaser.Scene {
       if (overlap(body, { x: f.x + 1, y: f.y + 1, w: 6, h: 6 })) { const fx = f.x, fy = f.y; f.x = -99; return this.hurtPam(fx + 4, fy + 4, 1); }
     }
     for (const m of this.masks) {
-      if (m.state !== 'docked' && overlap(body, { x: m.x + 1, y: m.y + 1, w: 10, h: 9 })) return this.hurtPam(m.x + 6, m.y + 6, 1);
+      if (m.state === 'loose' && overlap(body, { x: m.x + 1, y: m.y + 1, w: 10, h: 9 })) return this.hurtPam(m.x + 6, m.y + 6, 1);
     }
     for (const d of this.dancers) {
       if (overlap(body, { x: d.x + 2, y: d.y + 2, w: 10, h: 10 })) return this.hurtPam(d.x + 7, d.y + 7, 1);

@@ -125,7 +125,7 @@ DANCER_B = [
 ]
 
 
-def statue(masks=True, dancers=True, flame=0, curtains_closed=False):
+def statue(masks=True, dancers=True, flame=0, curtains_closed=False, gown_open=False):
     g = Grid(48, 64)
     # --- base (wavy black plinth)
     g.rect(4, 56, 43, 63, 'B')
@@ -240,6 +240,14 @@ def statue(masks=True, dancers=True, flame=0, curtains_closed=False):
             c = 'G' if y % 2 else 'g'
             if x in (24 - half, 24 + half - 1): c = 'r'
             g.px(x, y, c)
+    if gown_open:
+        # the gown splits open down the middle, showing a glowing gold core: the weak spot
+        for y in range(30, 55):
+            half = 1 + (y - 30) // 8
+            for x in range(24 - half - 1, 24 + half + 1):
+                g.px(x, y, 'o')
+            for x in range(24 - half, 24 + half):
+                g.px(x, y, 'Y' if (y + flame) % 4 == 0 else 'G')
     g.outline()
     # flames flicker on the comb tips: frame-dependent highlight
     if flame:
@@ -296,6 +304,8 @@ VARIANTS = {
     'nodancers': dict(dancers=False),
     'bare': dict(masks=False, dancers=False),
     'curtain': dict(curtains_closed=True),
+    'open': dict(masks=False, gown_open=True),
+    'open-nodancers': dict(masks=False, dancers=False, gown_open=True),
 }
 for name, kw in VARIANTS.items():
     for f in (0, 1):
@@ -345,7 +355,7 @@ def render(rows, scale):
 
 if len(sys.argv) > 2:
     sc = 6
-    keys = ['erte-full-0', 'erte-nomasks-0', 'erte-curtain-0', 'mask-comedy', 'mask-tragedy', 'dancer-0', 'dancer-1', 'flame', 'present']
+    keys = ['erte-full-0', 'erte-open-0', 'erte-curtain-0', 'mask-comedy', 'mask-tragedy', 'dancer-0', 'dancer-1', 'flame', 'present']
     imgs = [render(art[k], sc) for k in keys]
     W = sum(i.width for i in imgs) + 24 * (len(imgs) + 1)
     H = max(i.height for i in imgs) + 48
