@@ -17,6 +17,7 @@ export interface Interior {
   music?: string;    // optional area id for audio/songs.ts (default: guessed from id: house, garage, shed)
   spawn: { x: number; y: number }; // tile Pam appears on when entering
   colorAt?: (tx: number, ty: number) => string | undefined; // optional per-tile floor tint
+  surfaceAt?: (tx: number, ty: number) => string | undefined; // optional footstep override by tile (e.g. a rug)
   nameAt?: (tx: number, ty: number) => string | undefined;  // optional HUD label by tile
   blocks?: Block[];  // solid furniture rects (tinted + labelled placeholders), see map/blocks.ts
   plants?: { x: number; y: number }[]; // potted plants (tile coords): solid, Pam can water them with E
