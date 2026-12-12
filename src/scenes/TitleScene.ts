@@ -55,24 +55,24 @@ export class TitleScene extends Phaser.Scene {
 
     this.titleLayer = this.add.container(0, 0);
     this.makeTitleTexture();
-    const title = this.add.image(W / 2, 62, 'title-logo');
+    const title = this.add.image(W / 2, 26, 'title-logo');
     this.makeSpoonTexture();
-    const spoon = this.add.image(W / 2, 98, 'title-spoon');
-    const sub = this.add.text(W / 2, 112, "A GRANDMA'S QUEST", {
+    const spoon = this.add.image(W / 2, 51, 'title-spoon');
+    const sub = this.add.text(W / 2, 59, "A GRANDMA'S QUEST", {
       fontFamily: FONT, fontSize: '8px', color: '#fcfcfc',
     }).setOrigin(0.5, 0);
 
     // Logo drops in from above, NES style.
     title.y = -40; spoon.setAlpha(0); sub.setAlpha(0);
-    this.tweens.add({ targets: title, y: 62, duration: 900, ease: 'Bounce.easeOut' });
+    this.tweens.add({ targets: title, y: 26, duration: 900, ease: 'Bounce.easeOut' });
     this.tweens.add({ targets: [spoon, sub], alpha: 1, delay: 900, duration: 400 });
 
-    const press = this.add.text(W / 2, 214, 'PRESS START', {
+    const press = this.add.text(W / 2, 156, 'PRESS START', {
       fontFamily: FONT, fontSize: '8px', color: '#fcfcfc',
     }).setOrigin(0.5, 0).setShadow(1, 1, '#000000', 0, false, true);
     this.time.addEvent({ delay: 500, loop: true, callback: () => press.setVisible(!press.visible) });
 
-    const foot = this.add.text(W / 2, 228, '©2026 FOR PAM', {
+    const foot = this.add.text(W / 2, 168, '©2026 FOR PAM', {
       fontFamily: FONT, fontSize: '8px', color: '#9cb4fc',
     }).setOrigin(0.5, 0);
     this.titleLayer.add([title, spoon, sub, press, foot]);
@@ -148,16 +148,16 @@ export class TitleScene extends Phaser.Scene {
   private drawSky() {
     const g = this.add.graphics();
     const bands = [0x080828, 0x0c1040, 0x141c58, 0x1c2870, 0x283888, 0x3448a0];
-    const bandH = 24;
+    const bandH = 18;
     bands.forEach((c, i) => { g.fillStyle(c); g.fillRect(0, i * bandH, W, bandH); });
     g.fillStyle(bands[bands.length - 1]); g.fillRect(0, bands.length * bandH, W, H);
     // Moon
-    g.fillStyle(0xfcf0c0); g.fillCircle(214, 28, 10);
-    g.fillStyle(0x080828); g.fillCircle(219, 25, 9);
+    g.fillStyle(0xfcf0c0); g.fillCircle(284, 22, 10);
+    g.fillStyle(0x080828); g.fillCircle(289, 19, 9);
 
     const rng = new Phaser.Math.RandomDataGenerator(['pamelot']);
-    for (let i = 0; i < 40; i++) {
-      const s = this.add.rectangle(rng.between(2, W - 3), rng.between(2, 140), 1, 1, 0xfcfcfc);
+    for (let i = 0; i < 50; i++) {
+      const s = this.add.rectangle(rng.between(2, W - 3), rng.between(2, 110), 1, 1, 0xfcfcfc);
       if (i % 3 === 0) {
         this.tweens.add({ targets: s, alpha: 0.15, duration: rng.between(400, 1200), yoyo: true, repeat: -1, delay: rng.between(0, 1500) });
       }
@@ -166,13 +166,21 @@ export class TitleScene extends Phaser.Scene {
 
   // Pamelot castle on a green hill, with Pam at the gate holding a present.
   private drawCastle() {
-    const g = this.add.graphics();
+    // Drawn in the original 240px-tall layout, then raised to fit the 180px screen.
+    const DY = -52;
+    const g = this.add.graphics().setY(DY);
     const stone = 0x8c8c9c, shade = 0x5c5c70, dark = 0x24243c;
     const cx = W / 2;
 
     // Hill
     g.fillStyle(0x0c5c1c); g.fillEllipse(cx, 236, 360, 90);
     g.fillStyle(0x187c28); g.fillEllipse(cx, 240, 300, 70);
+    // Pine trees on the wider 16:9 hillsides
+    for (const [tx, ty] of [[28, 200], [52, 206], [268, 204], [294, 198]] as const) {
+      g.fillStyle(0x4c2c0c); g.fillRect(tx - 1, ty, 3, 6);
+      g.fillStyle(0x0c4c1c); g.fillTriangle(tx - 9, ty + 1, tx + 9, ty + 1, tx, ty - 22);
+      g.fillStyle(0x146c24); g.fillTriangle(tx - 6, ty - 8, tx + 6, ty - 8, tx, ty - 24);
+    }
 
     const crenels = (x: number, y: number, w: number) => {
       for (let i = 0; i < w; i += 6) g.fillRect(x + i, y - 4, 4, 4);
@@ -201,7 +209,7 @@ export class TitleScene extends Phaser.Scene {
 
     // Pam beside the gate
     makePixelTexture(this, 'title-pam', PAM_FRAMES['down-0']);
-    this.add.image(cx + 26, 196, 'title-pam');
+    this.add.image(cx + 26, 196 + DY, 'title-pam');
     // Present (red box, gold ribbon) in front of her
     g.fillStyle(0xd82800); g.fillRect(cx + 36, 198, 8, 7);
     g.fillStyle(0xfcd860); g.fillRect(cx + 39, 198, 2, 7); g.fillRect(cx + 36, 200, 8, 1);

@@ -1,13 +1,14 @@
 import Phaser from 'phaser';
 import { Controls } from '../input';
 import { Player, Facing } from '../Player';
-import { TILE, SCREEN_COLS, SCREEN_ROWS, SCREEN_WIDTH, HUD_HEIGHT, FONT } from '../config';
+import { TILE, SCREEN_COLS, SCREEN_ROWS, SCREEN_WIDTH, SCREEN_HEIGHT, HUD_WIDTH, PLAY_X, PLAY_Y, FONT } from '../config';
 import { rows, legend, tileChars, WIDTH, HEIGHT, START, SCREENS_ACROSS, SCREENS_DOWN, nearestOpenTile } from '../map/overworld';
 import { makeTileset } from '../art/tiles';
 import { PAM_FRAMES, SPOON_UP, makePixelTexture, rotateArt } from '../art/pam';
 
 const SCREEN_W = SCREEN_COLS * TILE; // 256
 const SCREEN_H = SCREEN_ROWS * TILE; // 176
+const MINI_X = 0, MINI_Y = 20; // minimap is 1px per tile: 64x44 for the 4x4-screen yard
 const SCROLL_MS = { horizontal: 700, vertical: 500 };
 
 const HEART = [
@@ -70,22 +71,25 @@ export class OverworldScene extends Phaser.Scene {
     const hud = (o: Phaser.GameObjects.GameObject & { setScrollFactor: (n: number) => unknown; setDepth: (n: number) => unknown }) => {
       o.setScrollFactor(0); o.setDepth(100); return o;
     };
-    hud(this.add.rectangle(0, 0, SCREEN_WIDTH, HUD_HEIGHT, 0x000000).setOrigin(0));
+    // Black HUD column on the left, plus the thin bars above and below the play area.
+    hud(this.add.rectangle(0, 0, HUD_WIDTH, SCREEN_HEIGHT, 0x000000).setOrigin(0));
+    hud(this.add.rectangle(0, 0, SCREEN_WIDTH, PLAY_Y, 0x000000).setOrigin(0));
+    hud(this.add.rectangle(0, PLAY_Y + SCREEN_H, SCREEN_WIDTH, SCREEN_HEIGHT - PLAY_Y - SCREEN_H, 0x000000).setOrigin(0));
     const text = (x: number, y: number, s: string, color = '#fcfcfc') =>
       hud(this.add.text(x, y, s, { fontFamily: FONT, fontSize: '8px', color })) as Phaser.GameObjects.Text;
 
-    // Minimap, top-left like Zelda 1.
-    const mx = 12, my = 10;
+    // Minimap near the top of the HUD column, like Zelda 1's top-left map.
+    const mx = MINI_X, my = MINI_Y;
     hud(this.add.image(mx, my, 'minimap').setOrigin(0).setAlpha(0.85));
     this.miniFrame = hud(this.add.rectangle(mx, my, SCREEN_COLS, SCREEN_ROWS).setOrigin(0).setStrokeStyle(1, 0xfcfcfc)) as Phaser.GameObjects.Rectangle;
     this.miniDot = hud(this.add.rectangle(mx, my, 2, 2, 0xfc4040).setOrigin(0)) as Phaser.GameObjects.Rectangle;
     this.tweens.add({ targets: this.miniDot, alpha: 0.2, duration: 300, yoyo: true, repeat: -1 });
 
-    text(92, 10, 'PAMELOT');
-    text(196, 10, '-LIFE-', '#d82800');
-    for (let i = 0; i < 3; i++) hud(this.add.image(204 + i * 9, 22, 'heart').setOrigin(0));
-    text(92, 26, 'BACKYARD', '#bcbcbc');
-    this.status = text(92, 44, '', '#7c7c7c');
+    text(4, 6, 'PAMELOT');
+    text(0, 70, 'BACKYARD', '#bcbcbc');
+    text(8, 92, '-LIFE-', '#d82800');
+    for (let i = 0; i < 3; i++) hud(this.add.image(19 + i * 9, 104, 'heart').setOrigin(0));
+    this.status = text(4, 166, '', '#7c7c7c');
   }
 
   private screenAt(px: number, py: number) {
@@ -95,21 +99,21 @@ export class OverworldScene extends Phaser.Scene {
     };
   }
 
-  /** Camera scroll so the given screen fills the play area below the HUD. */
+  /** Camera scroll so the given screen fills the play area right of the HUD. */
   private cameraScrollFor(sx: number, sy: number): [number, number] {
-    return [sx * SCREEN_W, sy * SCREEN_H - HUD_HEIGHT];
+    return [sx * SCREEN_W - PLAY_X, sy * SCREEN_H - PLAY_Y];
   }
 
   private updateMinimap() {
-    this.miniFrame.setPosition(12 + this.screen.x * SCREEN_COLS, 10 + this.screen.y * SCREEN_ROWS);
+    this.miniFrame.setPosition(MINI_X + this.screen.x * SCREEN_COLS, MINI_Y + this.screen.y * SCREEN_ROWS);
     const p = this.players[0];
-    this.miniDot.setPosition(12 + Math.floor(p.feet.x / TILE) - 1, 10 + Math.floor(p.feet.y / TILE) - 1);
+    this.miniDot.setPosition(MINI_X + Math.floor(p.feet.x / TILE) - 1, MINI_Y + Math.floor(p.feet.y / TILE) - 1);
   }
 
   update(_time: number, delta: number) {
     const dt = Math.min(delta, 50);
     const pam = this.players[0];
-    this.status.setText(pam.controls.pad ? 'CONTROLLER' : 'ARROWS + SPACE');
+    this.status.setText(pam.controls.pad ? 'PAD' : 'KEYS');
     if (this.scrolling) return;
 
     pam.update(dt);
