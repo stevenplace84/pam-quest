@@ -48,6 +48,13 @@ export class Murray {
   private idleMs = 1200;
   private lineIdx = 0;
   paused = false;
+  /** After Pam's first chat he tags along, staying within ~3 tiles of her (outdoors only). */
+  companion = false;
+  private indoors = false;
+  private follow?: { x: number; y: number };
+
+  /** Call when Pam enters/leaves an interior: Murray stays put outside and resumes on return. */
+  setIndoors(v: boolean) { this.indoors = v; this.sprite.setVisible(!v); }
 
   constructor(scene: Phaser.Scene) {
     makeMurrayTextures(scene);
@@ -61,7 +68,7 @@ export class Murray {
   get center() { return { x: this.x + BOX.x + BOX.w / 2, y: this.y + BOX.y + BOX.h / 2 }; }
 
   /** Next thing Murray "says" when Pam talks to him. */
-  nextLine() { return LINES[this.lineIdx++ % LINES.length]; }
+  nextLine() { this.companion = true; return LINES[this.lineIdx++ % LINES.length]; }
 
   /** Turn toward a point (Pam) and stop. */
   lookAt(px: number, py: number) {
@@ -74,14 +81,15 @@ export class Murray {
 
   private blocked(x: number, y: number, avoid?: { x: number; y: number; w: number; h: number }) {
     const bx = x + BOX.x, by = y + BOX.y;
-    if (bx < BOUNDS.x0 * TILE || by < BOUNDS.y0 * TILE || bx + BOX.w > (BOUNDS.x1 + 1) * TILE || by + BOX.h > (BOUNDS.y1 + 1) * TILE) return true;
+    if (!this.companion && (bx < BOUNDS.x0 * TILE || by < BOUNDS.y0 * TILE || bx + BOX.w > (BOUNDS.x1 + 1) * TILE || by + BOX.h > (BOUNDS.y1 + 1) * TILE)) return true;
     if (avoid && bx < avoid.x + avoid.w && bx + BOX.w > avoid.x && by < avoid.y + avoid.h && by + BOX.h > avoid.y) return true;
     return rectHitsWall(bx, by, BOX.w, BOX.h);
   }
 
   /** avoid: a box (Pam's) Murray won't walk into. */
-  update(dtMs: number, avoid?: { x: number; y: number; w: number; h: number }) {
-    if (this.paused) return;
+  update(dtMs: number, avoid?: { x: number; y: number; w: number; h: number }, follow?: { x: number; y: number }) {
+    if (this.paused || this.indoors) return;
+    this.follow = follow;
     if (this.walkMs > 0) {
       this.walkMs -= dtMs;
       this.walkTime += dtMs;
@@ -101,8 +109,20 @@ export class Murray {
   private pickWalk() {
     const home = { x: HOME.x * TILE + 8, y: HOME.y * TILE + 8 };
     const c = this.center;
-    const far = Math.hypot(c.x - home.x, c.y - home.y) > 6 * TILE;
+    const far = !this.companion && Math.hypot(c.x - home.x, c.y - home.y) > 6 * TILE;
     const dirs: Facing[] = ['up', 'down', 'left', 'right'];
+    if (this.companion && this.follow) {
+      const dx = this.follow.x - c.x, dy = this.follow.y - c.y;
+      if (Math.hypot(dx, dy) > 3 * TILE) {
+        // Too far from Pam: trot toward her along the longer axis.
+        this.facing = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down');
+        this.walkMs = Phaser.Math.Between(500, 1200);
+        return;
+      }
+      this.facing = dirs[Phaser.Math.Between(0, 3)];
+      this.walkMs = Phaser.Math.Between(300, 900);
+      return;
+    }
     if (far && Math.random() < 0.6) {
       // Drift back toward his favorite spot.
       const dx = home.x - c.x, dy = home.y - c.y;

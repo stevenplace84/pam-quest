@@ -171,7 +171,7 @@ export class OverworldScene extends Phaser.Scene {
 
     pam.update(dt, this.flamer.update(dt, input));
     const f = pam.feet;
-    this.murray.update(dt, { x: f.x - 5, y: f.y - 4, w: 10, h: 8 });
+    this.murray.update(dt, { x: f.x - 5, y: f.y - 4, w: 10, h: 8 }, { x: f.x, y: f.y });
     this.murray.sprite.setDepth(this.murray.y > pam.y ? 10.5 : 9.5); // whoever is lower draws in front
     this.enemies.update(dt, pam);
     this.hearts.update(pam.hp);
