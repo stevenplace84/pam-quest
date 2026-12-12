@@ -13,6 +13,7 @@ import { ERTE_SPOT } from '../map/house';
 import { DialogBox } from '../ui/DialogBox';
 import { PauseMenu } from '../ui/PauseMenu';
 import { Interactables } from '../interact';
+import { applianceState } from '../props/Appliance';
 import { rectHitsBlock } from '../map/blocks';
 import { Watering, addPlant } from '../props/Plant';
 import { INTERIORS, INTERIOR_LEGEND, Interior } from '../map/interiors';
@@ -143,6 +144,7 @@ export class InteriorScene extends Phaser.Scene {
     if (this.pauseMenu.isOpen) return;
     if (this.scrolling || this.leaving) return;
     const dt = Math.min(delta, 50);
+    if (applianceState.busy) { this.interactWasDown = !!this.pam.controls.read().interact; return; }
     if (this.watering.busy) { this.watering.update(dt); this.interactWasDown = !!this.pam.controls.read().interact; return; }
     const input = this.pam.controls.read();
     const pressed = !!input.interact && !this.interactWasDown;
