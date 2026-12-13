@@ -128,6 +128,29 @@ export const EFFECTS: Record<string, SfxFn> = {
     tone(c, d, t, { type: 'sine', from: 150 * r, to: 55 * r, dur: 0.16, gain: 0.45 });
     noiseBurst(c, d, t, { type: 'lowpass', freq: 700 * r, dur: 0.1, gain: 0.35, attack: 0.002 });
   },
+  'dollMama': (c, d, t, r) => { // creepy pull-string doll saying "ma-ma": nasal m -> ah, wobbly pitch, wind-down, eerie echo
+    const echo = c.createDelay(0.5); echo.delayTime.value = 0.16;
+    const eg = c.createGain(); eg.gain.value = 0.3; echo.connect(eg); eg.connect(echo); eg.connect(d);
+    const send = c.createGain(); send.connect(d); send.connect(echo);
+    const syl = (st: number, f0: number, f1: number, dur: number) => {
+      const o = c.createOscillator(); o.type = 'sawtooth';
+      o.frequency.setValueAtTime(f0 * r, st); o.frequency.linearRampToValueAtTime(f1 * r, st + dur);
+      const lfo = c.createOscillator(); lfo.frequency.value = 6.5; const lg = c.createGain(); lg.gain.value = 9 * r;
+      lfo.connect(lg); lg.connect(o.frequency); lfo.start(st); lfo.stop(st + dur + 0.05);
+      const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(320, st); lp.frequency.linearRampToValueAtTime(4200, st + 0.11);
+      const env = c.createGain(); env.gain.setValueAtTime(0.0001, st);
+      env.gain.linearRampToValueAtTime(0.5, st + 0.05); env.gain.setValueAtTime(0.5, st + dur * 0.55); env.gain.exponentialRampToValueAtTime(0.0001, st + dur);
+      o.connect(lp);
+      for (const [f, q, gn] of [[760, 6, 1], [1250, 8, 0.7], [2700, 8, 0.25]] as const) { // formants for "ah"
+        const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = f; bp.Q.value = q;
+        const g = c.createGain(); g.gain.value = gn * 0.9; lp.connect(bp); bp.connect(g); g.connect(env);
+      }
+      env.connect(send); o.start(st); o.stop(st + dur + 0.05);
+    };
+    syl(t, 430, 400, 0.3);
+    syl(t + 0.46, 400, 250, 0.62);
+    noiseBurst(c, d, t + 0.02, { type: 'bandpass', freq: 3200 * r, q: 2, dur: 0.06, gain: 0.05, attack: 0.004 }); // tiny mechanical click
+  },
   'pantryCreak': (c, d, t, r) => { // door creak: rising/wobbling squeak + latch click
     tone(c, d, t, { type: 'sawtooth', from: 280 * r, to: 520 * r, dur: 0.4, gain: 0.07 });
     tone(c, d, t + 0.1, { type: 'square', from: 700 * r, to: 420 * r, dur: 0.25, gain: 0.04 });
