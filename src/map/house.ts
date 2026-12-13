@@ -1,3 +1,5 @@
+import { setupGuestDoll } from '../art/guestDoll';
+import { paintGuestBed, GUEST_BED_BLOCKS } from '../art/guestBed';
 import { SCREEN_COLS as SC, SCREEN_ROWS as SR } from '../config';
 import type { Interior } from './interiors';
 import type { Block } from './blocks';
@@ -9,10 +11,10 @@ import { LIVING_TOP_BLOCKS, setupLivingTop } from '../art/livingTop';
 import { LIVING_BOTTOM_BLOCKS, decorateLivingBottom } from '../art/livingBottom';
 import { paintWallClock, type ClockStyle } from '../art/wallClocks';
 import { ANTIQUE_CLOCKS, ANTIQUE_BLOCKS, setupAntiqueClocks } from '../art/antiqueClocks';
-import { LAUNDRY_BLOCKS, LAUNDRY_RUG, paintLaundry, setupLaundry } from '../art/laundry';
+import { LAUNDRY_BLOCKS, LAUNDRY_RUG, LAUNDRY_KITCHEN_LINKS, paintLaundry, setupLaundry } from '../art/laundry';
 import { paintHallway, setupHallCloset, SUITCASE_BLOCKS } from '../art/hallway';
 import { playSfx } from '../audio/sfx';
-import { DINING_BLOCKS, DINING_CLOCK_LINES, CLOCK_TILE, paintDining } from '../art/dining';
+import { DINING_BLOCKS, DINING_CLOCK_LINES, CLOCK_TILE, paintDining, setupDiningClocks } from '../art/dining';
 
 // Pam's house interior (skeleton, generic rooms; Steve's layout). Screens 16x11 on a 3x4 grid:
 //   row0:  [black]     dining       living (top)
@@ -36,7 +38,9 @@ function S(sx: number, sy: number, x0: number, y0: number, x1: number, y1: numbe
 
 S(0, 0, 0, 0, 15, 10, '', '0');           // unused corner screen: blacked out
 S(0, 1, 0, 0, 4, 10, '', '0');            // laundry is skinny: black out its left side
-S(0, 1, 5, 1, 10, 9, 'laundry');          S(0, 1, 11, 8, 12, 9, 'laundry'); S(0, 1, 12, 2, 13, 9, 'laundry'); S(0, 1, 14, 2, 15, 3, 'laundry'); // kitchen door = east wall, SOUTH end (x11,y19-20), then a short hall north to the kitchen opening        // laundry -> kitchen door: UPPER left of the kitchen, 2 wide
+S(0, 1, 5, 1, 10, 9, 'laundry');
+S(0, 1, 11, 8, 11, 9, 'laundry');         // laundry -> kitchen doorway: laundry EAST wall, SOUTH end (global x11,y19-20)
+S(0, 1, 15, 1, 15, 2, 'kitchen');         // kitchen side of the pair: kitchen WEST wall, NORTH end (global x15,y12-13); the two openings are linked (rooms are not to scale)
 S(0, 1, 7, 0, 8, 0, 'laundry', 'E');      S(0, 1, 7, 10, 8, 10, 'laundry', 'E'); // north / south exits
 S(1, 1, 0, 0, 15, 9, 'kitchen');          S(1, 1, 11, 10, 13, 10, 'kitchen');     // + way south into hallway
 S(1, 0, 1, 1, 15, 10, 'dining');
@@ -106,7 +110,8 @@ export const HOUSE: Interior = {
   rows: grid.map(r => r.join('')),
   // Striped kitchen rug (local x1-3, y5-8) sounds like carpet.
   surfaceAt: (tx, ty) => (tx >= KX + 1 && tx <= KX + 3 && ty >= KY + 5 && ty <= KY + 8) || (tx === LAUNDRY_RUG.x && ty >= LAUNDRY_RUG.y && ty < LAUNDRY_RUG.y + LAUNDRY_RUG.h) ? 'carpet' : undefined,
-  blocks: [...KITCHEN_BLOCKS, ...DINING_BLOCKS, ...LIVING_TOP_BLOCKS, ...LIVING_BOTTOM_BLOCKS, ...ANTIQUE_BLOCKS, ...SUITCASE_BLOCKS, ...LAUNDRY_BLOCKS],
+  blocks: [...GUEST_BED_BLOCKS, ...KITCHEN_BLOCKS, ...DINING_BLOCKS, ...LIVING_TOP_BLOCKS, ...LIVING_BOTTOM_BLOCKS, ...ANTIQUE_BLOCKS, ...SUITCASE_BLOCKS, ...LAUNDRY_BLOCKS],
+  links: LAUNDRY_KITCHEN_LINKS,
   // One hook for all room art + interactions (paint, E-talk spots).
   setup: (scene, api) => {
     paintLaundry(scene, grid.map(r => r.join('')));
@@ -115,6 +120,8 @@ export const HOUSE: Interior = {
     setupFridge(scene, api, (KX + 13) * 16, KY * 16);
     setupPantry(scene, api, (KX + 9) * 16, (KY + 9) * 16);
     paintDining(scene);
+    paintGuestBed(scene);
+    setupGuestDoll(scene, api);
     setupLivingTop(scene, api);
     decorateLivingBottom(scene, api.interactables as any, (t) => api.dialog.open(t));
     for (const c of WALL_CLOCKS) {
@@ -128,6 +135,7 @@ export const HOUSE: Interior = {
     paintHallway(scene, grid.map(r => r.join('')));
     setupHallCloset(scene, api);
     setupAntiqueClocks(scene, () => (scene as any).pam?.feet);
+    setupDiningClocks(scene, () => (scene as any).pam?.feet);
     for (const a of ANTIQUE_CLOCKS) {
       if (!a.lines) continue;
       let j = 0;

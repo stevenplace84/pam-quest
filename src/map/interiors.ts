@@ -19,6 +19,7 @@ export interface Interior {
   colorAt?: (tx: number, ty: number) => string | undefined; // optional per-tile floor tint
   surfaceAt?: (tx: number, ty: number) => string | undefined; // optional footstep override by tile (e.g. a rug)
   nameAt?: (tx: number, ty: number) => string | undefined;  // optional HUD label by tile
+  links?: { x: number; y: number; w: number; h: number; to: { x: number; y: number } }[]; // paired doorways between rooms that don't line up: stepping on the rect moves Pam to `to` (row offset kept)
   blocks?: Block[];  // solid furniture rects (tinted + labelled placeholders), see map/blocks.ts
   plants?: { x: number; y: number }[]; // potted plants (tile coords): solid, Pam can water them with E
   barriers?: { id: string; char: string; tiles: { x: number; y: number }[] }[]; // toggleable walls, see map/Barrier.ts
