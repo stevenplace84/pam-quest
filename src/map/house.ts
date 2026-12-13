@@ -49,10 +49,10 @@ for (const [x, y] of [[9, 7], [9, 8], [9, 9], [13, 7], [14, 7]]) { grid[SR + y][
 S(1, 2, 10, 0, 13, 10, 'hall');          // hall column (x10-13) sits directly under the kitchen's south opening (x11-13)
 S(1, 3, 10, 0, 13, 9, 'hall');
 S(1, 2, 0, 4, 9, 5, 'hall');              S(1, 2, 14, 4, 15, 5, 'hall');        // to baths / office
-S(1, 3, 0, 6, 9, 7, 'hall');              S(1, 3, 14, 6, 15, 7, 'hall');        // to master bed / guest bed
+S(1, 3, 0, 3, 9, 4, 'hall');              S(1, 3, 14, 6, 15, 7, 'hall');        // to master bed / guest bed
 S(2, 2, 0, 1, 14, 9, 'office');           S(2, 2, 0, 4, 0, 5, 'hall');
 S(2, 3, 1, 1, 14, 9, 'guest-bed');        S(2, 3, 0, 6, 0, 7, 'hall');
-S(0, 3, 1, 1, 14, 9, 'master-bed');       S(0, 3, 15, 6, 15, 7, 'hall');
+S(0, 3, 1, 1, 14, 9, 'master-bed');       S(0, 3, 15, 3, 15, 4, 'hall');
 S(0, 3, 0, 4, 0, 5, 'master-bed', 'E');   // west door to outside
 S(0, 3, 2, 0, 3, 0, 'master-bed');        // north-wall door (left side) up to the master bath
 S(0, 2, 1, 1, 6, 10, 'master-bath');
