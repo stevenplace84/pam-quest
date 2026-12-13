@@ -13,10 +13,10 @@ export const DINING_BLOCKS: Block[] = [
   { x: 18, y: 1, w: 1, h: 2, color: '#5a2c1c', painted: true },   // grandfather clock (3 tiles tall: hood on the wall row)
   { x: 29, y: 1, w: 2, h: 1, color: '#6a4228', painted: true },   // small wooden mantel table under the east-end clock
   { x: 17, y: 3, w: 1, h: 5, color: '#5a3220', painted: true },   // buffet table along the west wall
-  { x: 24, y: 10, w: 4, h: 1, color: '#a58a63', painted: true },  // island overflow into the dining room (continues the kitchen island, x24-27)
+  { x: 24, y: 10, w: 6, h: 1, color: '#a58a63', painted: true },  // island overflow into the dining room (continues the kitchen island, x24-27)
   { x: 25, y: 9, w: 1, h: 1, color: '#5a3220', painted: true },   // bar stool
   { x: 26, y: 9, w: 1, h: 1, color: '#5a3220', painted: true },   // bar stool
-  { x: 30, y: 8, w: 2, h: 2, color: '#4a2a1a', painted: true },   // antique cabinet (lower right); row 10 stays open to the kitchen
+  { x: 30, y: 8, w: 2, h: 3, color: '#4a2a1a', painted: true },   // antique cabinet (lower right), 3 tiles tall to the bottom edge
   { x: 20, y: 3, w: 3, h: 3, color: '#e9e4d6', painted: true },   // round dining table (seats 6), near the window
 ];
 
@@ -123,12 +123,12 @@ export function paintDining(scene: Phaser.Scene) {
   // Island overflow (x24-27, row 10): same granite, speckle, outline and edge highlight as the kitchen island
   // it continues (art/kitchen.ts), so the two read as one slab. Seam to the island below is left open.
   const ox = 24 * T, oy = 10 * T, GRAN = '#b8966a', GRAN_D = '#8a6c46', GRAN_L = '#d9c29a';
-  r(ox, oy, 4 * T, T, GRAN);
+  r(ox, oy, 6 * T, T, GRAN);
   let sd = 7; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
-  for (let i = 0; i < 4 * T * T / 7; i++) r(ox + ((rnd() * 4 * T) | 0), oy + ((rnd() * T) | 0), 1, 1, rnd() < 0.5 ? GRAN_D : GRAN_L);
-  r(ox, oy, 4 * T, 1, '#d6bc8c'); // overhang highlight on the dining side
+  for (let i = 0; i < 6 * T * T / 7; i++) r(ox + ((rnd() * 6 * T) | 0), oy + ((rnd() * T) | 0), 1, 1, rnd() < 0.5 ? GRAN_D : GRAN_L);
+  r(ox, oy, 6 * T, 1, '#d6bc8c'); // overhang highlight on the dining side
   g.lineStyle(1, 0x1e140a, 0.55); g.beginPath();
-  g.moveTo(ox + 0.5, oy + T); g.lineTo(ox + 0.5, oy + 0.5); g.lineTo(ox + 4 * T - 0.5, oy + 0.5); g.lineTo(ox + 4 * T - 0.5, oy + T); g.strokePath();
+  g.moveTo(ox + 0.5, oy + T); g.lineTo(ox + 0.5, oy + 0.5); g.lineTo(ox + 6 * T - 0.5, oy + 0.5); g.lineTo(ox + 6 * T - 0.5, oy + T); g.strokePath();
 
   // Two bar stools just north of the overflow (x25, x26 at row 9): same round seats as the kitchen's.
   for (const sx of [25.5, 26.5]) {
@@ -140,10 +140,10 @@ export function paintDining(scene: Phaser.Scene) {
 
   // Antique cabinet (x30-31, rows 8-9): dark wood, glass-front doors, carved top, brass pulls.
   const kx = 30 * T, ky = 8 * T;
-  r(kx, ky, 2 * T, 2 * T, '#2b1a10'); r(kx + 1, ky + 1, 2 * T - 2, 2 * T - 2, '#4a2a1a');
-  r(kx + 3, ky + 3, 12, 11, '#2e3a42'); r(kx + 17, ky + 3, 12, 11, '#2e3a42');        // glass doors
-  r(kx + 4, ky + 4, 4, 9, '#4a5a66'); r(kx + 18, ky + 4, 4, 9, '#4a5a66');           // glass glints
-  r(kx + 3, ky + 17, 26, 11, '#5a3320'); r(kx + 15, ky + 20, 2, 3, '#d4a840');        // lower drawers + pull
-  r(kx + 7, ky + 21, 2, 2, '#d4a840'); r(kx + 23, ky + 21, 2, 2, '#d4a840');
+  r(kx, ky, 2 * T, 3 * T, '#2b1a10'); r(kx + 1, ky + 1, 2 * T - 2, 3 * T - 2, '#4a2a1a');
+  r(kx + 3, ky + 3, 12, 22, '#2e3a42'); r(kx + 17, ky + 3, 12, 22, '#2e3a42');        // glass doors
+  r(kx + 4, ky + 4, 4, 18, '#4a5a66'); r(kx + 18, ky + 4, 4, 18, '#4a5a66');           // glass glints
+  r(kx + 3, ky + 28, 26, 17, '#5a3320'); r(kx + 15, ky + 34, 2, 3, '#d4a840');        // lower drawers + pull
+  r(kx + 7, ky + 35, 2, 2, '#d4a840'); r(kx + 23, ky + 35, 2, 2, '#d4a840');
   r(kx, ky, 2 * T, 2, '#6a4228');                                                      // carved top edge
 }
