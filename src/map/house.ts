@@ -1,3 +1,5 @@
+import { setupGuestDoll } from '../art/guestDoll';
+import { paintGuestBed, GUEST_BED_BLOCKS } from '../art/guestBed';
 import { SCREEN_COLS as SC, SCREEN_ROWS as SR } from '../config';
 import type { Interior } from './interiors';
 import type { Block } from './blocks';
@@ -105,13 +107,15 @@ export const HOUSE: Interior = {
   rows: grid.map(r => r.join('')),
   // Striped kitchen rug (local x1-3, y5-8) sounds like carpet.
   surfaceAt: (tx, ty) => (tx >= KX + 1 && tx <= KX + 3 && ty >= KY + 5 && ty <= KY + 8 ? 'carpet' : undefined),
-  blocks: [...KITCHEN_BLOCKS, ...DINING_BLOCKS, ...LIVING_TOP_BLOCKS, ...LIVING_BOTTOM_BLOCKS, ...ANTIQUE_BLOCKS, ...SUITCASE_BLOCKS],
+  blocks: [...GUEST_BED_BLOCKS, ...KITCHEN_BLOCKS, ...DINING_BLOCKS, ...LIVING_TOP_BLOCKS, ...LIVING_BOTTOM_BLOCKS, ...ANTIQUE_BLOCKS, ...SUITCASE_BLOCKS],
   // One hook for all room art + interactions (paint, E-talk spots).
   setup: (scene, api) => {
     paintKitchen(scene, grid.map(r => r.join('')), KX, KY);
     setupFridge(scene, api, (KX + 13) * 16, KY * 16);
     setupPantry(scene, api, (KX + 9) * 16, (KY + 9) * 16);
     paintDining(scene);
+    paintGuestBed(scene);
+    setupGuestDoll(scene, api);
     setupLivingTop(scene, api);
     decorateLivingBottom(scene, api.interactables as any, (t) => api.dialog.open(t));
     for (const c of WALL_CLOCKS) {
