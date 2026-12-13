@@ -7,6 +7,7 @@ Start by reading `CLAUDE.md` (layout, grid, pending PRs). Then use the recipe be
 
 ## Screenshot check (always do this before a PR)
 `npm run smoke -- index.html /tmp/check.png --keys=Enter,ArrowRight:800` then Read the PNG. Exit code 1 = console error. For a standalone page pass its html name (e.g. `boss.html`). Copy the final PNG to `/mnt/project-files/screenshots/`.
+Door/interior data check: `npm test` (fast, no browser); run it after changing doors, interiors or house layout.
 
 ## Add a sprite or animation
 1. Make a new `src/art/<name>.ts` exporting frames as string-art (`Record<string, string[]>`, one char per pixel, `.` transparent, a palette map of char to color) like `src/art/pam.ts`. Rich palette is fine.

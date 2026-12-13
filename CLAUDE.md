@@ -6,6 +6,7 @@ Read this file, then only the files for your task. Don't re-read the whole repo.
 
 ## Commands
 - `npm ci` once, then `npm run typecheck`, `npm run build`, `npm run dev`.
+- `npm test` (vitest, plain Node, ~1s, also runs in CI on every PR via `.github/workflows/ci.yml`): `tests/doors.test.ts` validates every door/interior (destination exists, arrival/exit tiles walkable, return exit exists, BFS reachability across screens). Run it after touching `doors.ts`, `interiors.ts`, `house.ts`. `tests/phaserStub.ts` stubs phaser for Node.
 - `npm run smoke -- [page] [out.png] [--keys=Enter,ArrowRight:600]` builds, serves, loads the page in headless Chromium, fails on console errors, saves a screenshot. Look at the PNG with Read. Example: `npm run smoke -- index.html /tmp/a.png --keys=Enter,ArrowRight:800`. Other pages (e.g. `boss.html`) are passed as `[page]`.
 - Playwright is preinstalled in cloud sessions (`require('playwright')`); never `playwright install`.
 
