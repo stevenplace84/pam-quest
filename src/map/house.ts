@@ -11,6 +11,7 @@ import { LIVING_TOP_BLOCKS, setupLivingTop } from '../art/livingTop';
 import { LIVING_BOTTOM_BLOCKS, decorateLivingBottom } from '../art/livingBottom';
 import { paintWallClock, type ClockStyle } from '../art/wallClocks';
 import { ANTIQUE_CLOCKS, ANTIQUE_BLOCKS, setupAntiqueClocks } from '../art/antiqueClocks';
+import { LAUNDRY_BLOCKS, LAUNDRY_RUG, paintLaundry, setupLaundry } from '../art/laundry';
 import { MASTER_BLOCKS, paintMasterBed } from '../art/masterBed';
 import { MASTER_BATH_BLOCKS, paintMasterBath } from '../art/masterBath';
 import { OFFICE_BLOCKS, paintOffice } from '../art/office';
@@ -40,8 +41,11 @@ function S(sx: number, sy: number, x0: number, y0: number, x1: number, y1: numbe
 
 S(0, 0, 0, 0, 15, 10, '', '0');           // unused corner screen: blacked out
 S(0, 1, 0, 0, 4, 10, '', '0');            // laundry is skinny: black out its left side
-S(0, 1, 5, 1, 10, 9, 'laundry');          S(0, 1, 11, 2, 15, 3, 'laundry');        // laundry -> kitchen door: UPPER left of the kitchen, 2 wide
-S(0, 1, 7, 0, 8, 0, 'laundry', 'E');      S(0, 1, 7, 10, 8, 10, 'laundry', 'E'); // north / south exits
+// Laundry floor is x5-10, y5-13 (spans the top screen + the first rows of the kitchen screen) so its SE corner lines up with the kitchen's NW opening.
+const G = (x0: number, y0: number, x1: number, y1: number, id: string, ch = '.') => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { grid[y][x] = ch; room[y][x] = id; } };
+G(5, 5, 10, 13, 'laundry');
+S(0, 1, 11, 1, 15, 2, 'laundry');         // straight tile path EAST from the laundry (global y12-13) into the kitchen's west wall, north end
+G(7, 4, 8, 4, 'laundry', 'E');            G(7, 14, 8, 14, 'laundry', 'E'); // north / south exits
 S(1, 1, 0, 0, 15, 9, 'kitchen');          S(1, 1, 11, 10, 13, 10, 'kitchen');     // + way south into hallway
 S(1, 0, 1, 1, 15, 10, 'dining');
 for (let y = 0; y <= 9; y++) if (y < 8) grid[SR + y][2 * SC - 1] = '#'; // kitchen east wall; living entrance = rows 8-9 (bottom)
@@ -91,14 +95,14 @@ const ROOMS: Record<string, { name: string; color: string; spawn: [number, numbe
 };
 // Debug spawn tile (global) per room for ?room=house-<id>
 const SPAWN_TILES: Record<string, [number, number]> = {
-  laundry: [8, 16], kitchen: [24, 16], dining: [24, 5], living: [40, 10], foyer: [45, 19], hall: [28, 26],
+  laundry: [8, 9], kitchen: [24, 16], dining: [24, 5], living: [40, 10], foyer: [45, 19], hall: [28, 26],
   office: [40, 28], 'guest-bed': [40, 38], 'guest-bath': [11, 28], 'master-bed': [8, 38], 'master-bath': [3, 26],
 };
 
 // Wall clocks (global wall tiles) + what Pam says. Hallway and dining/living clocks live elsewhere.
 const WALL_CLOCKS: { tx: number; ty: number; style: ClockStyle; lines: string[] }[] = [
   { tx: 31, ty: 14, style: 'round',  lines: ['The kitchen clock says\nsnack time. Again.', 'Tick, tick. Dinner is\nstill 3 hours away.'] },
-  { tx: 10, ty: 11, style: 'wood',   lines: ['The laundry clock is\nfive minutes fast, so\nthe socks never match.', 'Tick. Tock. The dryer\nis done. It has been\ndone for a while.'] },
+  { tx: 10, ty: 4, style: 'wood',   lines: ['The laundry clock is\nfive minutes fast, so\nthe socks never match.', 'Tick. Tock. The dryer\nis done. It has been\ndone for a while.'] },
   { tx: 40, ty: 22, style: 'modern', lines: ['A very serious clock.\nIt has never seen fun.', 'Office clock: 4:59.\nIt is always 4:59.'] },
   { tx: 40, ty: 33, style: 'wood',   lines: ['The guest room clock\nticks softly. Sleep\ntight, guests.', 'Tick. Tock. Checkout\nis at noon. Just kidding.'] },
   { tx: 8,  ty: 33, style: 'round',  lines: ['The bedroom clock says\nit is nap o\'clock.', 'Tick, tock. Joe set it\nthree minutes fast.'] },
@@ -109,10 +113,12 @@ export const HOUSE: Interior = {
   id: 'house', name: 'HOUSE', screensX: 3, screensY: 4,
   rows: grid.map(r => r.join('')),
   // Striped kitchen rug (local x1-3, y5-8) sounds like carpet.
-  surfaceAt: (tx, ty) => (tx >= KX + 1 && tx <= KX + 3 && ty >= KY + 5 && ty <= KY + 8 ? 'carpet' : undefined),
-  blocks: [...GUEST_BED_BLOCKS, ...KITCHEN_BLOCKS, ...DINING_BLOCKS, ...LIVING_TOP_BLOCKS, ...LIVING_BOTTOM_BLOCKS, ...ANTIQUE_BLOCKS, ...SUITCASE_BLOCKS, ...MASTER_BLOCKS, ...MASTER_BATH_BLOCKS, ...OFFICE_BLOCKS],
+  surfaceAt: (tx, ty) => (tx >= KX + 1 && tx <= KX + 3 && ty >= KY + 5 && ty <= KY + 8) || (tx === LAUNDRY_RUG.x && ty >= LAUNDRY_RUG.y && ty < LAUNDRY_RUG.y + LAUNDRY_RUG.h) ? 'carpet' : undefined,
+  blocks: [...GUEST_BED_BLOCKS, ...KITCHEN_BLOCKS, ...DINING_BLOCKS, ...LIVING_TOP_BLOCKS, ...LIVING_BOTTOM_BLOCKS, ...ANTIQUE_BLOCKS, ...SUITCASE_BLOCKS, ...MASTER_BLOCKS, ...MASTER_BATH_BLOCKS, ...OFFICE_BLOCKS, ...LAUNDRY_BLOCKS],
   // One hook for all room art + interactions (paint, E-talk spots).
   setup: (scene, api) => {
+    paintLaundry(scene, grid.map(r => r.join('')));
+    setupLaundry(api);
     paintKitchen(scene, grid.map(r => r.join('')), KX, KY);
     setupFridge(scene, api, (KX + 13) * 16, KY * 16);
     setupPantry(scene, api, (KX + 9) * 16, (KY + 9) * 16);
@@ -156,7 +162,7 @@ export const HOUSE: Interior = {
   plants: [{ x: 17, y: 12 }, { x: 45, y: 2 }], // kitchen corner, living room corner
   colorAt: (tx, ty) => ROOMS[room[ty]?.[tx]]?.color,
   nameAt: (tx, ty) => ROOMS[room[ty]?.[tx]]?.name,
-  exitAt: (tx, ty) => (tx === 3 * SC - 1 ? 'house-front' : tx === 0 ? 'house-master-west' : ty < SR * 1.5 ? 'house-laundry-north' : 'house-laundry-south'),
+  exitAt: (tx, ty) => (tx === 3 * SC - 1 ? 'house-front' : tx === 0 ? 'house-master-west' : ty < 9 ? 'house-laundry-north' : 'house-laundry-south'),
 };
 
 /** Debug: ?room=house-kitchen starts inside the house there. */
@@ -167,9 +173,9 @@ export const HOUSE_SPAWNS: Record<string, { x: number; y: number }> = Object.fro
 // outside; `spawn` = interior tile Pam appears on. Ids are the ones exitAt() returns above.
 export const HOUSE_DOORS: Door[] = [
   // North wall by the driveway side of the lawn -> laundry north exit.
-  { id: 'house-laundry-north', to: 'house', x: 32, y: 20, w: 2, h: 1, exit: { x: 32, y: 19 }, spawn: { x: 7, y: 12 } },
+  { id: 'house-laundry-north', to: 'house', x: 32, y: 20, w: 2, h: 1, exit: { x: 32, y: 19 }, spawn: { x: 7, y: 5 } },
   // West wall door nearest the wooden gate -> laundry south exit.
-  { id: 'house-laundry-south', to: 'house', x: 31, y: 22, w: 1, h: 2, exit: { x: 30, y: 22 }, spawn: { x: 7, y: 20 } },
+  { id: 'house-laundry-south', to: 'house', x: 31, y: 22, w: 1, h: 2, exit: { x: 30, y: 22 }, spawn: { x: 7, y: 13 } },
   // West wall, lower door by the hot tub -> master bedroom west exit.
   { id: 'house-master-west',   to: 'house', x: 31, y: 28, w: 1, h: 2, exit: { x: 30, y: 28 }, spawn: { x: 2, y: 37 } },
   // Front door on the east porch (painted purple door at (44,26)): walk west onto it to enter the foyer.
