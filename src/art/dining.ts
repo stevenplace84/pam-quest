@@ -33,17 +33,14 @@ export function paintDining(scene: Phaser.Scene) {
 
   // Floor: off-white diagonal tile (matches the kitchen side).
   const fx = DINING.x0 * T, fy = DINING.y0 * T, fw = (DINING.x1 - DINING.x0 + 1) * T, fh = (DINING.y1 - DINING.y0 + 1) * T;
-  r(fx, fy, fw, fh, '#e4dfd2');
-  g.fillStyle(hex('#cdc6b4'), 1);
-  for (let k = -fh; k < fw; k += 12) for (let i = 0; i < fh; i++) {
-    const x1 = fx + k + i, x2 = fx + k + fh - i;
-    if (x1 >= fx && x1 < fx + fw) g.fillRect(x1, fy + i, 1, 1);
-    if (x2 >= fx && x2 < fx + fw) g.fillRect(x2, fy + i, 1, 1);
-  }
+  r(fx, fy, fw, fh, '#ebe5d6');
+  for (let x = fx; x < fx + fw; x += T) r(x, fy, 1, fh, '#c9bea6');   // beige grout, square cream tile
+  for (let y = fy; y < fy + fh; y += T) r(fx, y, fw, 1, '#c9bea6');
+  for (let y = fy + 3; y < fy + fh; y += T) for (let x = fx + 4; x < fx + fw; x += T) r(x, y, 2, 1, '#f6f1e4');
 
   // North wall (row 0, x16-31): crown trim, cream body, chair-rail trim.
   const nx = 16 * T, nw = 16 * T;
-  r(nx, 0, nw, T, CREAM); r(nx, 0, nw, 2, TRIM); r(nx, 2, nw, 1, CREAM2); r(nx, T - 3, nw, 3, TRIM2); r(nx, T - 1, nw, 1, TRIM);
+  r(nx, 0, nw, T, CREAM); r(nx, 0, nw, 2, TRIM); r(nx, 2, nw, 1, CREAM2); r(nx, T - 5, nw, 5, TRIM2); r(nx, T - 5, nw, 1, '#8a5a38'); r(nx, T - 1, nw, 1, TRIM);
   for (let x = 17 * T; x < 32 * T; x += 40) r(x, 4, 1, 9, CREAM2, 0.6);
 
   // West wall (column x16, y0-10) and the strip of wall face at x17 that carries the pictures.
@@ -72,12 +69,19 @@ export function paintDining(scene: Phaser.Scene) {
     for (let i = 1; i < w; i += 3) r(x0 + i, 2, 1, T - 5, '#4d5560');
     for (let i = 2; i < w; i += 3) r(x0 + i, 2, 1, T - 5, '#7c8593');
   }
+  for (const [x0] of [[wx - 2], [wx + 3 * T - 8]] as const) for (let i = 2; i < 10; i += 3) r(x0 + i, 2, 1, 1, '#b8bcc4');   // grommets
   r(wx - 1, T - 3, 3 * T + 2, 3, '#efe9da');                                      // sill
 
   // Framed print right of the window: x25-26 (dark frame, cream mat, red-orange art).
   const px = 25 * T;
   r(px, 2, 2 * T, T - 6, '#3b2a20'); r(px + 2, 4, 2 * T - 4, T - 10, '#efe6d0');
   r(px + 6, 5, 2 * T - 12, T - 12, '#b8442a'); r(px + 10, 6, 6, 4, '#e8b04a'); r(px + 8, 8, 3, 2, '#2a2420');
+
+  // Two ornate antique wall clocks side by side (x27-28), right of the print.
+  for (const ox0 of [27 * T + 1, 28 * T + 2]) {
+    r(ox0 + 3, 0, 6, 2, '#3b1a10'); r(ox0 + 1, 2, 10, 10, '#5a2c1c'); r(ox0 + 3, 4, 6, 6, '#e9e0c2'); r(ox0 + 6, 5, 1, 3, '#222'); r(ox0 + 6, 7, 2, 1, '#222');
+    r(ox0 + 4, 12, 4, 2, '#3b1a10'); r(ox0 + 5, 14, 2, 2, '#c8a45a');
+  }
 
   // East-end small wooden mantel clock: x29-30 (clock on the wall, table below in row 1).
   const mx = 29 * T;
@@ -92,20 +96,27 @@ export function paintDining(scene: Phaser.Scene) {
     r(bx + 5, by + dy, 6, 7, '#8a8f96'); r(bx + 6, by + dy + 1, 4, 5, c);                // dishes
   }
 
+  // On the side table: lamp, glass dome clock, yellow + red vases, tapestry runner.
+  r(bx + 5, by + 2, 6, 1, '#efe5c8'); r(bx + 6, by + 3, 4, 1, '#d8c8a0'); r(bx + 7, by + 4, 2, 5, '#3b2a1a');                 // lamp
+  r(bx + 4, by + 16, 8, 8, '#cfe0e0'); r(bx + 5, by + 17, 6, 6, '#e8d8a8');                                                   // glass dome clock
+  r(bx + 4, by + 28, 8, 7, '#e8c82a'); r(bx + 4, by + 38, 8, 8, '#e8c82a'); r(bx + 5, by + 48, 6, 8, '#8a1a22');             // vases
+  r(bx + 4, by + 40, 8, 2, '#c8a210'); r(bx + 6, by + 50, 2, 3, '#c0394a');
+
   // Round dining table (seats six) by the window: center (21.5, 4.5) tiles, radius 25px, six wooden chairs.
   const tcx = 21.5 * T, tcy = 4.5 * T;
   const disc = (cx0: number, cy0: number, rad: number, c: string) => {
     g.fillStyle(hex(c), 1);
     for (let y = -rad; y <= rad; y++) { const w = Math.floor(Math.sqrt(rad * rad - y * y)); g.fillRect(tcx + cx0 - w, tcy + cy0 + y, 2 * w, 1); }
   };
-  for (let i = 0; i < 6; i++) {
-    const a = (i / 6) * Math.PI * 2 + Math.PI / 6, px0 = Math.round(Math.cos(a) * 33), py0 = Math.round(Math.sin(a) * 31);
-    r(tcx + px0 - 5, tcy + py0 - 5, 10, 10, '#3b2216'); r(tcx + px0 - 4, tcy + py0 - 4, 8, 8, '#7d5232');
+  for (let i = 0; i < 4; i++) {
+    const a = (i / 4) * Math.PI * 2 + Math.PI / 4, px0 = Math.round(Math.cos(a) * 33), py0 = Math.round(Math.sin(a) * 31);
+    r(tcx + px0 - 5, tcy + py0 - 5, 10, 10, '#2a160c'); r(tcx + px0 - 4, tcy + py0 - 4, 8, 8, '#5a3220'); r(tcx + px0 - 4, tcy + py0 - 1, 8, 1, '#2a160c');
   }
-  disc(0, 0, 26, '#cfc6b0'); disc(0, 0, 25, '#f4f0e6'); disc(0, 0, 21, '#e7e1d2');   // white cloth with a hem
+  disc(0, 0, 26, '#8a1e24'); disc(0, 0, 24, '#f2ede0'); disc(0, 0, 18, '#e9e2d0');   // holiday cloth: cream with red/green poinsettia border
+  for (let i = 0; i < 14; i++) { const a = (i / 14) * Math.PI * 2; r(tcx + Math.round(Math.cos(a) * 21) - 1, tcy + Math.round(Math.sin(a) * 21) - 1, 3, 3, i % 2 ? '#b8242c' : '#2f6a3a'); }
   disc(0, 0, 6, '#8a2230'); disc(-2, -2, 3, '#c0394a'); r(tcx + 1, tcy - 8, 2, 4, '#3d6a3a'); // cranberry + greenery centerpiece
-  for (let i = 0; i < 6; i++) {                                                          // place settings
-    const a = (i / 6) * Math.PI * 2 + Math.PI / 6;
+  for (let i = 0; i < 4; i++) {                                                          // place settings
+    const a = (i / 4) * Math.PI * 2 + Math.PI / 4;
     r(tcx + Math.round(Math.cos(a) * 15) - 3, tcy + Math.round(Math.sin(a) * 14) - 3, 6, 6, '#ffffff');
   }
 
