@@ -168,8 +168,6 @@ export class InteriorScene extends Phaser.Scene {
     const tx = Math.floor(f.x / TILE), ty = Math.floor(f.y / TILE);
     const nm = this.def.nameAt?.(tx, ty);
     if (nm && this.label.text !== nm) this.label.setText(nm);
-    const wp = this.def.warps?.find(w => tx >= w.x && tx < w.x + w.w && ty >= w.y && ty < w.y + w.h);
-    if (wp) { this.pam.x += (wp.to.x + 0.5) * TILE - f.x; this.pam.y += (wp.to.y + 0.5) * TILE - f.y; return; }
     if (this.def.rows[ty]?.[tx] === 'E') { this.leave(this.def.exitAt?.(tx, ty)); return; }
     const next = this.screenAt();
     if (next.x !== this.screen.x || next.y !== this.screen.y) this.flipTo(next, this.pam.facing);

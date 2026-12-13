@@ -20,11 +20,11 @@ import { DINING_BLOCKS, DINING_CLOCK_LINES, CLOCK_TILE, paintDining } from '../a
 //   row2:  baths       hallway      office
 //   row3:  master bed  hallway      guest bed
 // Laundry + hallway are skinny (walls/black elsewhere). Kitchen<->dining<->living are open (no wall).
-// (0,2) is split: master bath (left, reached from the master bedroom's north wall) + guest bath (right).
+// (0,2) holds the guest bath (right); the master bath is a 5th screen row (0,4) south of the master bedroom, door at x9-10 on its south wall.
 // Exits: laundry top/bottom, master bedroom west wall. They return Pam to the DOORS entries below.
 
 const ERTE_LOCAL = { x: 12, y: 0 };
-const W = 3 * SC, H = 4 * SR;
+const W = 3 * SC, H = 5 * SR;
 const grid: string[][] = Array.from({ length: H }, () => Array(W).fill('#'));
 const room: string[][] = Array.from({ length: H }, () => Array(W).fill(''));
 
@@ -53,9 +53,8 @@ S(2, 2, 0, 1, 14, 9, 'office');           S(2, 2, 0, 4, 0, 5, 'hall');
 S(2, 3, 1, 1, 14, 9, 'guest-bed');        S(2, 3, 0, 6, 0, 7, 'hall');
 S(0, 3, 1, 1, 14, 9, 'master-bed');       S(0, 3, 15, 8, 15, 9, 'hall');
 S(0, 3, 0, 4, 0, 5, 'master-bed', 'E');   // west door to outside
-S(0, 3, 12, 10, 13, 10, 'master-bed');    // south-wall door (east side): walk-through warp to the master bath
-S(0, 3, 2, 0, 3, 0, 'master-bath');       // bath-side exit tiles: warp back to the bedroom
-S(0, 2, 1, 1, 6, 10, 'master-bath');
+S(0, 3, 9, 10, 10, 10, 'master-bath');    // south-wall door (east side) into the master bath
+S(0, 4, 9, 0, 14, 9, 'master-bath');      // master bath, directly south of the bedroom
 S(0, 2, 8, 1, 14, 9, 'guest-bath');       S(0, 2, 15, 4, 15, 5, 'hall');
 
 // Kitchen furniture (screen (1,1): origin KX,KY). Placeholder blocks; real art comes later.
@@ -84,12 +83,12 @@ const ROOMS: Record<string, { name: string; color: string; spawn: [number, numbe
   'guest-bed':   { name: 'GUEST BEDROOM', color: '#a0708f', spawn: [2, 3, 0] },
   'guest-bath':  { name: 'GUEST BATH',   color: '#6fa4a0', spawn: [0, 2, 0] },
   'master-bed':  { name: 'MASTER BEDROOM', color: '#9a6a3a', spawn: [0, 3, 0] },
-  'master-bath': { name: 'MASTER BATH',  color: '#5f8fb8', spawn: [0, 2, 0] },
+  'master-bath': { name: 'MASTER BATH',  color: '#5f8fb8', spawn: [0, 4, 0] },
 };
 // Debug spawn tile (global) per room for ?room=house-<id>
 const SPAWN_TILES: Record<string, [number, number]> = {
   laundry: [8, 16], kitchen: [24, 16], dining: [24, 5], living: [40, 10], foyer: [45, 19], hall: [28, 26],
-  office: [40, 28], 'guest-bed': [40, 38], 'guest-bath': [11, 28], 'master-bed': [8, 38], 'master-bath': [3, 26],
+  office: [40, 28], 'guest-bed': [40, 38], 'guest-bath': [11, 28], 'master-bed': [8, 38], 'master-bath': [10, 46],
 };
 
 // Wall clocks (global wall tiles) + what Pam says. Hallway and dining/living clocks live elsewhere.
@@ -103,12 +102,8 @@ const WALL_CLOCKS: { tx: number; ty: number; style: ClockStyle; lines: string[] 
 ];
 
 export const HOUSE: Interior = {
-  id: 'house', name: 'HOUSE', screensX: 3, screensY: 4,
+  id: 'house', name: 'HOUSE', screensX: 3, screensY: 5,
   rows: grid.map(r => r.join('')),
-  warps: [
-    { x: 12, y: 43, w: 2, h: 1, to: { x: 3, y: 32 } },   // bedroom south door -> master bath (just inside, by the shower-side wall)
-    { x: 2, y: 33, w: 2, h: 1, to: { x: 12, y: 42 } },   // master bath south door -> bedroom
-  ],
   // Striped kitchen rug (local x1-3, y5-8) sounds like carpet.
   surfaceAt: (tx, ty) => (tx >= KX + 1 && tx <= KX + 3 && ty >= KY + 5 && ty <= KY + 8 ? 'carpet' : undefined),
   blocks: [...KITCHEN_BLOCKS, ...DINING_BLOCKS, ...LIVING_TOP_BLOCKS, ...LIVING_BOTTOM_BLOCKS, ...ANTIQUE_BLOCKS, ...MASTER_BLOCKS, ...MASTER_BATH_BLOCKS],

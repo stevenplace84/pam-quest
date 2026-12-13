@@ -1,4 +1,4 @@
-// Master bathroom (global tiles x1-6, y23-32; walls row 22, col 0, col 7), painted from Steve's photos:
+// Master bathroom (global tiles x9-14, y44-53; north wall = the bedroom's south wall at y43, col 8, col 15, south wall y54), painted from Steve's photos:
 // lavender-gray walls, travertine-look tan floor, shower with white/blue damask curtain, white toilet,
 // distressed royal-blue vanity with quartz top + hammered-silver mirror, wooden ladder shelf, mats.
 import type Phaser from 'phaser';
@@ -8,14 +8,15 @@ const T = 16;
 const hex = (s: string) => parseInt(s.slice(1), 16);
 
 export const MASTER_BATH_BLOCKS: Block[] = [
-  { x: 4, y: 23, w: 3, h: 2, color: '#c9b690', painted: true },   // shower (NE corner)
-  { x: 6, y: 25, w: 1, h: 2, color: '#8a5a34', painted: true },   // wooden ladder shelf (east wall)
-  { x: 6, y: 27, w: 1, h: 1, color: '#f4f4f2', painted: true },   // toilet, facing west
-  { x: 6, y: 29, w: 1, h: 4, color: '#2f55a8', painted: true },   // royal-blue vanity, lower right
+  { x: 12, y: 44, w: 3, h: 2, color: '#c9b690', painted: true },   // shower (NE corner)
+  { x: 14, y: 46, w: 1, h: 2, color: '#8a5a34', painted: true },   // wooden ladder shelf (east wall)
+  { x: 14, y: 48, w: 1, h: 1, color: '#f4f4f2', painted: true },   // toilet, facing west
+  { x: 14, y: 50, w: 1, h: 4, color: '#2f55a8', painted: true },   // royal-blue vanity, lower right
 ];
 
 export function paintMasterBath(scene: Phaser.Scene) {
   const g = scene.add.graphics().setDepth(1);
+  g.translateCanvas(8 * T, 21 * T); // art was drawn at x1-6,y23-32; the bath now sits at x9-14,y44-53
   const r = (x: number, y: number, w: number, h: number, c: string, a = 1) => { g.fillStyle(hex(c), a).fillRect(x, y, w, h); };
   const gx = (t: number) => t * T, gy = (t: number) => t * T;
   const WALL = '#cdc8d6', WALL2 = '#bdb8c8', TRIM = '#3a2216', TRIM2 = '#5a3a24', NICK = '#b9bcc0';
@@ -27,10 +28,9 @@ export function paintMasterBath(scene: Phaser.Scene) {
   for (let i = 0; i < 40; i++) r(gx(1) + (i * 37) % (6 * T), gy(23) + (i * 53) % (10 * T), 3, 1, '#c2ad84');
 
   // Walls: north row 22, west col 0, east col 7 (lavender-gray, dark trim).
-  r(gx(0), gy(22), 8 * T, T, WALL); r(gx(0), gy(22), 8 * T, 2, '#ece9f0'); r(gx(0), gy(23) - 3, 8 * T, 3, TRIM2); r(gx(0), gy(23) - 1, 8 * T, 1, TRIM);
   r(gx(0), gy(22), T, 11 * T, WALL); r(gx(0) + T - 3, gy(22), 3, 11 * T, TRIM2);
   r(gx(7), gy(22), T, 11 * T, WALL); r(gx(7), gy(22), 3, 11 * T, TRIM2);
-  r(gx(0), gy(33) - 0, 8 * T, 0, WALL2);
+  r(gx(0), gy(33), 8 * T, T, WALL); r(gx(0), gy(33) + T - 3, 8 * T, 3, TRIM2); r(gx(0), gy(33), 8 * T, 2, TRIM);
 
   // Shower (x4-6, y23-24): tan tile walls, white curtain with blue damask border on a nickel rod.
   const SX = 4;
@@ -59,14 +59,10 @@ export function paintMasterBath(scene: Phaser.Scene) {
   r(gx(7) + 1, gy(29) - 6, 12, 3, NICK); for (const k of [0, 4, 8]) r(gx(7) + 1 + k, gy(29) - 4, 3, 3, '#fff7d8');
   r(gx(6) + 10, gy(29) + 6, 3, 6, '#2f8f94');
 
-  // Small window with a gray valance on the north wall (x4-5).
-  r(gx(4), gy(22) + 2, 2 * T, 11, '#dfe9ee'); r(gx(4), gy(22) + 2, 2 * T, 4, '#8a8d93'); r(gx(4) - 1, gy(22) + 1, 2 * T + 2, 1, TRIM);
 
   // Mats: gray chenille by the vanity, white marble-pattern mat by the shower, glass scale.
   r(gx(4) + 2, gy(30) + 4, 24, 12, '#9a9ca0'); for (let x = gx(4) + 3; x < gx(4) + 26; x += 3) r(x, gy(30) + 5, 1, 10, '#b2b4b8');
   r(gx(4) + 4, gy(25) + 2, 28, 12, '#ecebe8'); for (let i = 0; i < 6; i++) r(gx(4) + 6 + i * 4, gy(25) + 4 + (i % 3) * 3, 3, 1, '#b8bcc4');
   r(gx(2) + 4, gy(30) + 4, 9, 9, '#dfeaee'); r(gx(2) + 6, gy(30) + 6, 5, 2, '#556');
 
-  // Door to the bedroom (south wall x2-3 handled by the bedroom art); dark frame hint.
-  r(gx(2) - 2, gy(32) + 14, 2 * T + 4, 2, TRIM);
 }

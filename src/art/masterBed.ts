@@ -13,8 +13,8 @@ export const MASTER_BLOCKS: Block[] = [
   { x: 6, y: 34, w: 1, h: 1, color: '#1c1c1e', painted: true },    // nightstand L
   { x: 10, y: 34, w: 1, h: 1, color: '#1c1c1e', painted: true },   // nightstand R
   { x: 14, y: 34, w: 1, h: 2, color: '#e8a8b8', painted: true },   // pink hat box stack by the curtains
-  { x: 4, y: 42, w: 4, h: 1, color: '#1c1c1e', painted: true },    // dresser under the mirror
-  { x: 10, y: 42, w: 2, h: 1, color: '#1c1c1e', painted: true },   // tall 5-drawer chest
+  { x: 11, y: 42, w: 4, h: 1, color: '#1c1c1e', painted: true },    // dresser under the mirror
+  { x: 3, y: 42, w: 2, h: 1, color: '#1c1c1e', painted: true },   // tall 5-drawer chest
   { x: 7, y: 38, w: 3, h: 1, color: '#26221f', painted: true },    // leather storage ottoman at the foot of the bed
 ];
 
@@ -34,13 +34,9 @@ export function paintMasterBed(scene: Phaser.Scene) {
   r(gx(0), gy(33), T, 11 * T, YEL); r(gx(0) + T - 3, gy(33), 3, 11 * T, TRIM2);
   for (let x = T; x < 15 * T; x += 36) { r(x, gy(33) + 3, 1, 10, YEL2, 0.6); }
 
-  // Bath-side door at the north end of the bath walk-in tiles (x2-3, row 33): dark frame, white door leaf ajar, carpet peek.
-  r(gx(2) - 2, gy(33), 2 * T + 4, T, TRIM); r(gx(2), gy(33) + 1, 2 * T, T - 1, '#8a6a4a'); r(gx(2) + 1, gy(33) + 1, 4, T - 1, '#f2f2ee'); r(gx(2) + 2, gy(33) + 3, 2, 10, '#e0e0da');
-
-  // South door to the master bath (x12-13, row 43): white paneled door standing open on a cream-tile peek.
-  r(gx(12) - 2, gy(43), 2 * T + 4, T, TRIM); r(gx(12), gy(43) + 1, 2 * T, T - 1, '#e9e3d2');
-  r(gx(12), gy(43) + 1, 5, T - 1, '#f4f4f0'); r(gx(12) + 1, gy(43) + 3, 3, 4, '#e2e2dc'); r(gx(12) + 1, gy(43) + 9, 3, 4, '#e2e2dc');
-  r(gx(13) + 3, gy(43) + 4, 7, 6, '#ffffff'); r(gx(13) + 3, gy(43) + 4, 7, 1, '#cfd3d8');
+  // South door to the master bath (x9-10, row 43): dark frame, white paneled door standing open on a cream-tile peek.
+  r(gx(9) - 2, gy(43), 2 * T + 4, T, TRIM); r(gx(9), gy(43) + 1, 2 * T, T - 1, '#e9e3d2');
+  r(gx(9), gy(43) + 1, 5, T - 1, '#f4f4f0'); r(gx(9) + 1, gy(43) + 3, 3, 4, '#e2e2dc'); r(gx(9) + 1, gy(43) + 9, 3, 4, '#e2e2dc');
 
   // West exterior door (rows 37-38): white 6-panel door with a blinds window, brass knob, dark frame, curtain panel at its side.
   r(gx(0), gy(37) - 2, T, 2 * T + 4, TRIM);
@@ -71,6 +67,7 @@ export function paintMasterBed(scene: Phaser.Scene) {
   for (const cx of [gx(11) - 2, gx(14) - 2]) for (let y = gy(33) + 2; y < gy(34) - 2; y += 4) r(cx + 1, y, 1, 2, '#c9ccd0');
   for (let i = 0; i < 4; i++) { const by = gy(36) - 14 - i * 8 + 12; r(gx(14) + 1, by, 14, 8, i % 2 ? '#f0b8c8' : '#e8a0b4'); r(gx(14) + 1, by, 14, 1, '#fbd8e2'); r(gx(14) + 6, by + 3, 3, 2, '#c8506e'); }
 
+  g.save(); g.translateCanvas(7 * T, 0);
   // Dresser with big lattice-frame mirror, marble top, jewelry, hat stands, bird cage.
   r(gx(4), gy(43) + 0, 4 * T, 1, TRIM);
   r(gx(4) + 4, gy(43) - 1, 4 * T - 8, T + 1, BLK); r(gx(4) + 7, gy(43) + 1, 4 * T - 14, T - 5, '#a8c0cc'); r(gx(4) + 7, gy(43) + 1, 4 * T - 14, 3, '#cfe0e8');
@@ -81,12 +78,15 @@ export function paintMasterBed(scene: Phaser.Scene) {
   r(gx(7) + 1, gy(42) - 6, 8, 9, '#c8a45a'); r(gx(7) + 2, gy(42) - 4, 6, 6, '#e8d890');       // bird cage
   r(gx(4) + 28, gy(42) - 5, 2, 8, '#222'); r(gx(4) + 24, gy(42) - 8, 10, 4, '#2a2420'); // hat stand
 
+  g.restore();
+  g.save(); g.translateCanvas(-7 * T, 0);
   // Tall 5-drawer chest (x10-11) with hats on top.
   r(gx(10), gy(42) - 6, 2 * T, T + 6, BLK); r(gx(10) + 1, gy(42) - 5, 2 * T - 2, T + 4, BLK2);
   for (let k = 0; k < 5; k++) { r(gx(10) + 2, gy(42) - 3 + k * 4, 2 * T - 4, 1, BLK); r(gx(10) + 14, gy(42) - 2 + k * 4, 4, 1, '#c8a45a'); }
   r(gx(10) + 2, gy(42) - 11, 12, 5, '#1a1a1a'); r(gx(10) + 5, gy(42) - 9, 2, 6, '#d9d2c0');        // black felt hat + feather
   r(gx(10) + 16, gy(42) - 10, 11, 4, '#1a1a1a');
 
+  g.restore();
   // Storage ottoman at the foot of the bed.
   r(gx(7), gy(38) + 1, 3 * T, 14, '#26221f'); r(gx(7) + 1, gy(38) + 2, 3 * T - 2, 3, '#3a3430'); r(gx(7), gy(38) + 12, 3 * T, 3, '#14110f');
 
@@ -98,8 +98,8 @@ export function paintMasterBed(scene: Phaser.Scene) {
   const frame = (x: number, y: number, w: number, h: number, fc: string, art: string) => { r(x, y, w, h, fc); r(x + 2, y + 2, w - 4, h - 4, art); };
   frame(gx(4), gy(33) + 2, 12, 10, BLK, '#d8d0bc'); frame(gx(5) + 4, gy(33) + 2, 10, 11, BLK, '#c0c8d0'); frame(gx(13) - 4, gy(33) + 2, 0, 0, BLK, BLK);
   frame(gx(1) + 4, gy(43) + 2, 12, 10, BLK, '#d4cab0'); frame(gx(2) + 6, gy(43) + 2, 10, 11, BLK, '#c4ccd4');
-  frame(gx(8) + 4, gy(43) + 1, 14, 14, '#c8a030', '#efe6c8'); r(gx(8) + 10, gy(43) + 5, 1, 4, '#333'); r(gx(8) + 10, gy(43) + 8, 3, 1, '#333'); // gold clock print
-  frame(gx(10) + 6, gy(43) + 2, 20, 12, '#c8a030', '#2a2a40'); r(gx(10) + 10, gy(43) + 5, 12, 2, '#e8d890');   // gold Odeon print
+  frame(gx(6) + 2, gy(43) + 1, 14, 14, '#c8a030', '#efe6c8'); r(gx(6) + 8, gy(43) + 5, 1, 4, '#333'); r(gx(6) + 8, gy(43) + 8, 3, 1, '#333'); // gold clock print
+  frame(gx(7) + 8, gy(43) + 2, 20, 12, '#c8a030', '#2a2a40'); r(gx(7) + 12, gy(43) + 5, 12, 2, '#e8d890');   // gold Odeon print
 
   // Recessed ceiling light glow.
   for (const lx of [4, 11]) r(gx(lx) + 4, gy(34) + 18, 8, 1, '#fff7d8', 0.5);
