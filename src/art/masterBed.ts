@@ -34,10 +34,13 @@ export function paintMasterBed(scene: Phaser.Scene) {
   r(gx(0), gy(33), T, 11 * T, YEL); r(gx(0) + T - 3, gy(33), 3, 11 * T, TRIM2);
   for (let x = T; x < 15 * T; x += 36) { r(x, gy(33) + 3, 1, 10, YEL2, 0.6); }
 
-  // North door to the master bath (x2-3): dark frame, cream tile, shower curtain + toilet peeking in.
-  r(gx(2) - 2, gy(33), 2 * T + 4, T, TRIM); r(gx(2), gy(33) + 1, 2 * T, T - 1, '#e9e3d2');
-  r(gx(2) + 1, gy(33) + 2, 12, 8, '#f6f6f6'); r(gx(2) + 1, gy(33) + 2, 12, 1, '#3d5f9a'); r(gx(2) + 1, gy(33) + 9, 12, 1, '#3d5f9a');
-  r(gx(3) + 4, gy(33) + 9, 7, 6, '#ffffff'); r(gx(3) + 4, gy(33) + 9, 7, 1, '#cfd3d8');
+  // Bath-side door at the north end of the bath walk-in tiles (x2-3, row 33): dark frame, white door leaf ajar, carpet peek.
+  r(gx(2) - 2, gy(33), 2 * T + 4, T, TRIM); r(gx(2), gy(33) + 1, 2 * T, T - 1, '#8a6a4a'); r(gx(2) + 1, gy(33) + 1, 4, T - 1, '#f2f2ee'); r(gx(2) + 2, gy(33) + 3, 2, 10, '#e0e0da');
+
+  // South door to the master bath (x12-13, row 43): white paneled door standing open on a cream-tile peek.
+  r(gx(12) - 2, gy(43), 2 * T + 4, T, TRIM); r(gx(12), gy(43) + 1, 2 * T, T - 1, '#e9e3d2');
+  r(gx(12), gy(43) + 1, 5, T - 1, '#f4f4f0'); r(gx(12) + 1, gy(43) + 3, 3, 4, '#e2e2dc'); r(gx(12) + 1, gy(43) + 9, 3, 4, '#e2e2dc');
+  r(gx(13) + 3, gy(43) + 4, 7, 6, '#ffffff'); r(gx(13) + 3, gy(43) + 4, 7, 1, '#cfd3d8');
 
   // West exterior door (rows 37-38): white 6-panel door with a blinds window, brass knob, dark frame, curtain panel at its side.
   r(gx(0), gy(37) - 2, T, 2 * T + 4, TRIM);
@@ -96,7 +99,7 @@ export function paintMasterBed(scene: Phaser.Scene) {
   frame(gx(4), gy(33) + 2, 12, 10, BLK, '#d8d0bc'); frame(gx(5) + 4, gy(33) + 2, 10, 11, BLK, '#c0c8d0'); frame(gx(13) - 4, gy(33) + 2, 0, 0, BLK, BLK);
   frame(gx(1) + 4, gy(43) + 2, 12, 10, BLK, '#d4cab0'); frame(gx(2) + 6, gy(43) + 2, 10, 11, BLK, '#c4ccd4');
   frame(gx(8) + 4, gy(43) + 1, 14, 14, '#c8a030', '#efe6c8'); r(gx(8) + 10, gy(43) + 5, 1, 4, '#333'); r(gx(8) + 10, gy(43) + 8, 3, 1, '#333'); // gold clock print
-  frame(gx(12), gy(43) + 2, 20, 12, '#c8a030', '#2a2a40'); r(gx(12) + 4, gy(43) + 5, 12, 2, '#e8d890');   // gold Odeon print
+  frame(gx(10) + 6, gy(43) + 2, 20, 12, '#c8a030', '#2a2a40'); r(gx(10) + 10, gy(43) + 5, 12, 2, '#e8d890');   // gold Odeon print
 
   // Recessed ceiling light glow.
   for (const lx of [4, 11]) r(gx(lx) + 4, gy(34) + 18, 8, 1, '#fff7d8', 0.5);

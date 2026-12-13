@@ -48,12 +48,13 @@ for (const [x, y] of [[9, 7], [9, 8], [9, 9], [13, 7], [14, 7]]) { grid[SR + y][
 S(1, 2, 10, 0, 13, 10, 'hall');          // hall column (x10-13) sits directly under the kitchen's south opening (x11-13)
 S(1, 3, 10, 0, 13, 9, 'hall');
 S(1, 2, 0, 4, 9, 5, 'hall');              S(1, 2, 14, 4, 15, 5, 'hall');        // to baths / office
-S(1, 3, 0, 6, 9, 7, 'hall');              S(1, 3, 14, 6, 15, 7, 'hall');        // to master bed / guest bed
+S(1, 3, 0, 8, 9, 9, 'hall');              S(1, 3, 14, 6, 15, 7, 'hall');        // to master bed / guest bed
 S(2, 2, 0, 1, 14, 9, 'office');           S(2, 2, 0, 4, 0, 5, 'hall');
 S(2, 3, 1, 1, 14, 9, 'guest-bed');        S(2, 3, 0, 6, 0, 7, 'hall');
-S(0, 3, 1, 1, 14, 9, 'master-bed');       S(0, 3, 15, 6, 15, 7, 'hall');
+S(0, 3, 1, 1, 14, 9, 'master-bed');       S(0, 3, 15, 8, 15, 9, 'hall');
 S(0, 3, 0, 4, 0, 5, 'master-bed', 'E');   // west door to outside
-S(0, 3, 2, 0, 3, 0, 'master-bed');        // north-wall door (left side) up to the master bath
+S(0, 3, 12, 10, 13, 10, 'master-bed');    // south-wall door (east side): walk-through warp to the master bath
+S(0, 3, 2, 0, 3, 0, 'master-bath');       // bath-side exit tiles: warp back to the bedroom
 S(0, 2, 1, 1, 6, 10, 'master-bath');
 S(0, 2, 8, 1, 14, 9, 'guest-bath');       S(0, 2, 15, 4, 15, 5, 'hall');
 
@@ -104,6 +105,10 @@ const WALL_CLOCKS: { tx: number; ty: number; style: ClockStyle; lines: string[] 
 export const HOUSE: Interior = {
   id: 'house', name: 'HOUSE', screensX: 3, screensY: 4,
   rows: grid.map(r => r.join('')),
+  warps: [
+    { x: 12, y: 43, w: 2, h: 1, to: { x: 3, y: 32 } },   // bedroom south door -> master bath (just inside, by the shower-side wall)
+    { x: 2, y: 33, w: 2, h: 1, to: { x: 12, y: 42 } },   // master bath south door -> bedroom
+  ],
   // Striped kitchen rug (local x1-3, y5-8) sounds like carpet.
   surfaceAt: (tx, ty) => (tx >= KX + 1 && tx <= KX + 3 && ty >= KY + 5 && ty <= KY + 8 ? 'carpet' : undefined),
   blocks: [...KITCHEN_BLOCKS, ...DINING_BLOCKS, ...LIVING_TOP_BLOCKS, ...LIVING_BOTTOM_BLOCKS, ...ANTIQUE_BLOCKS, ...MASTER_BLOCKS, ...MASTER_BATH_BLOCKS],

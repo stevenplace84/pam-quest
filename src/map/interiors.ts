@@ -23,6 +23,7 @@ export interface Interior {
   plants?: { x: number; y: number }[]; // potted plants (tile coords): solid, Pam can water them with E
   barriers?: { id: string; char: string; tiles: { x: number; y: number }[] }[]; // toggleable walls, see map/Barrier.ts
   setup?: (scene: Phaser.Scene, api: { interactables: { add(i: any): any }; dialog: { open(t: string, top?: boolean): void } }) => void; // the single hook for room art + E-interactions (paint, talk spots, props); see map/house.ts
+  warps?: { x: number; y: number; w: number; h: number; to: { x: number; y: number } }[]; // walk-through tiles that move Pam to another tile (e.g. a door to a room that is not adjacent)
   exitAt?: (tx: number, ty: number) => string | undefined;  // optional: which door id an 'E' tile returns to
 }
 
