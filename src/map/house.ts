@@ -11,7 +11,7 @@ import { paintWallClock, type ClockStyle } from '../art/wallClocks';
 import { ANTIQUE_CLOCKS, ANTIQUE_BLOCKS, setupAntiqueClocks } from '../art/antiqueClocks';
 import { paintHallway, setupHallCloset, SUITCASE_BLOCKS } from '../art/hallway';
 import { playSfx } from '../audio/sfx';
-import { DINING_BLOCKS, DINING_CLOCK_LINES, CLOCK_TILE, paintDining } from '../art/dining';
+import { DINING_BLOCKS, DINING_CLOCK_LINES, CLOCK_TILE, paintDining, setupDiningClocks } from '../art/dining';
 
 // Pam's house interior (skeleton, generic rooms; Steve's layout). Screens 16x11 on a 3x4 grid:
 //   row0:  [black]     dining       living (top)
@@ -125,6 +125,7 @@ export const HOUSE: Interior = {
     paintHallway(scene, grid.map(r => r.join('')));
     setupHallCloset(scene, api);
     setupAntiqueClocks(scene, () => (scene as any).pam?.feet);
+    setupDiningClocks(scene, () => (scene as any).pam?.feet);
     for (const a of ANTIQUE_CLOCKS) {
       if (!a.lines) continue;
       let j = 0;
