@@ -12,11 +12,6 @@ export const LAUNDRY_BLOCKS: Block[] = [
   { x: 5, y: 12, w: 1, h: 8, color: '#ffffff', label: 'cabs', painted: true },   // safe + tall cabinets + counter run (west wall)
   { x: 10, y: 15, w: 1, h: 3, color: '#c3c7cd', label: 'W/D', painted: true },   // shelf + stacked washer/dryer (east wall)
 ];
-/** Paired doorways: laundry east wall (x11,y19-20, south end) <-> kitchen west wall (x15,y12-13, north end). Pam lands one tile inside the other room. */
-export const LAUNDRY_KITCHEN_LINKS = [
-  { x: 11, y: 19, w: 1, h: 2, to: { x: 16, y: 12 } },
-  { x: 15, y: 12, w: 1, h: 2, to: { x: 10, y: 19 } },
-];
 /** Tiles of the striped runner (footsteps sound like carpet). */
 export const LAUNDRY_RUG = { x: 8, y: 14, h: 5 };
 
@@ -59,7 +54,7 @@ export function paintLaundry(scene: Phaser.Scene, rows: string[]): void {
       if (isFloor(x - 1, y)) r(x, y, 0, 0, 3, T, TRIM);
     }
   }
-  r(11, 19, 0, 0, 3, T, TRIM_L); r(11, 20, 0, 0, 3, T, TRIM_L); r(15, 12, T - 3, 0, 3, T, TRIM_L); r(15, 13, T - 3, 0, 3, T, TRIM_L); // door casings on both linked openings
+  r(11, 12, 0, 0, 3, T, TRIM_L); r(11, 13, 0, 0, 3, T, TRIM_L); // casing on the laundry's east-wall opening (leads straight east to the kitchen)
 
   // Exterior doors (x7-8): dark-wood frame, white door, half window with mini-blinds, knob.
   for (const y of [11, 21]) {

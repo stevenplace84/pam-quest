@@ -169,26 +169,8 @@ export class InteriorScene extends Phaser.Scene {
     const nm = this.def.nameAt?.(tx, ty);
     if (nm && this.label.text !== nm) this.label.setText(nm);
     if (this.def.rows[ty]?.[tx] === 'E') { this.leave(this.def.exitAt?.(tx, ty)); return; }
-    const lk = this.def.links?.find(l => tx >= l.x && tx < l.x + l.w && ty >= l.y && ty < l.y + l.h);
-    if (lk) { this.linkTo(lk, ty - lk.y); return; }
     const next = this.screenAt();
     if (next.x !== this.screen.x || next.y !== this.screen.y) this.flipTo(next, this.pam.facing);
-  }
-
-  private linkTo(l: NonNullable<Interior['links']>[number], row: number) {
-    this.scrolling = true;
-    playSfx('door');
-    const cam = this.cameras.main;
-    cam.fadeOut(120, 0, 0, 0);
-    cam.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
-      const f = this.pam.feet;
-      this.pam.x += (l.to.x + 0.5) * TILE - f.x;
-      this.pam.y += (l.to.y + row + 0.5) * TILE - f.y;
-      this.screen = this.screenAt();
-      cam.setScroll(this.screen.x * SCREEN_W - PLAY_X, this.screen.y * SCREEN_H - PLAY_Y);
-      cam.fadeIn(120);
-      this.scrolling = false;
-    });
   }
 
   private flipTo(next: { x: number; y: number }, facing: Facing) {

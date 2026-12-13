@@ -11,7 +11,7 @@ import { LIVING_TOP_BLOCKS, setupLivingTop } from '../art/livingTop';
 import { LIVING_BOTTOM_BLOCKS, decorateLivingBottom } from '../art/livingBottom';
 import { paintWallClock, type ClockStyle } from '../art/wallClocks';
 import { ANTIQUE_CLOCKS, ANTIQUE_BLOCKS, setupAntiqueClocks } from '../art/antiqueClocks';
-import { LAUNDRY_BLOCKS, LAUNDRY_RUG, LAUNDRY_KITCHEN_LINKS, paintLaundry, setupLaundry } from '../art/laundry';
+import { LAUNDRY_BLOCKS, LAUNDRY_RUG, paintLaundry, setupLaundry } from '../art/laundry';
 import { paintHallway, setupHallCloset, SUITCASE_BLOCKS } from '../art/hallway';
 import { playSfx } from '../audio/sfx';
 import { DINING_BLOCKS, DINING_CLOCK_LINES, CLOCK_TILE, paintDining, setupDiningClocks } from '../art/dining';
@@ -39,8 +39,7 @@ function S(sx: number, sy: number, x0: number, y0: number, x1: number, y1: numbe
 S(0, 0, 0, 0, 15, 10, '', '0');           // unused corner screen: blacked out
 S(0, 1, 0, 0, 4, 10, '', '0');            // laundry is skinny: black out its left side
 S(0, 1, 5, 1, 10, 9, 'laundry');
-S(0, 1, 11, 8, 11, 9, 'laundry');         // laundry -> kitchen doorway: laundry EAST wall, SOUTH end (global x11,y19-20)
-S(0, 1, 15, 1, 15, 2, 'kitchen');         // kitchen side of the pair: kitchen WEST wall, NORTH end (global x15,y12-13); the two openings are linked (rooms are not to scale)
+S(0, 1, 11, 1, 15, 2, 'laundry');   // straight tile path EAST from the laundry (east wall, global y12-13) into the kitchen's west wall, north end (kitchen floor starts x16)
 S(0, 1, 7, 0, 8, 0, 'laundry', 'E');      S(0, 1, 7, 10, 8, 10, 'laundry', 'E'); // north / south exits
 S(1, 1, 0, 0, 15, 9, 'kitchen');          S(1, 1, 11, 10, 13, 10, 'kitchen');     // + way south into hallway
 S(1, 0, 1, 1, 15, 10, 'dining');
@@ -111,7 +110,6 @@ export const HOUSE: Interior = {
   // Striped kitchen rug (local x1-3, y5-8) sounds like carpet.
   surfaceAt: (tx, ty) => (tx >= KX + 1 && tx <= KX + 3 && ty >= KY + 5 && ty <= KY + 8) || (tx === LAUNDRY_RUG.x && ty >= LAUNDRY_RUG.y && ty < LAUNDRY_RUG.y + LAUNDRY_RUG.h) ? 'carpet' : undefined,
   blocks: [...GUEST_BED_BLOCKS, ...KITCHEN_BLOCKS, ...DINING_BLOCKS, ...LIVING_TOP_BLOCKS, ...LIVING_BOTTOM_BLOCKS, ...ANTIQUE_BLOCKS, ...SUITCASE_BLOCKS, ...LAUNDRY_BLOCKS],
-  links: LAUNDRY_KITCHEN_LINKS,
   // One hook for all room art + interactions (paint, E-talk spots).
   setup: (scene, api) => {
     paintLaundry(scene, grid.map(r => r.join('')));
