@@ -82,11 +82,10 @@ export function paintGuestBed(scene: Phaser.Scene) {
   r(210, 36, 8, 6, '#3a2a20'); r(211, 37, 6, 4, '#c0b090'); dot(218, 22, 4, '#e8d9b0');
   r(210, 26, 6, 5, '#e8d9a8'); r(212, 27, 2, 3, '#7a5a3a');
 
-  // wall frames on east wall + west-wall gallery (marriage certificate + b/w photos) + closet door
+  // wall frames on east wall + west-wall gallery (marriage certificate + b/w photos)
   for (const [y, h] of [[24, 14], [50, 12]] as [number, number][]) { r(W + 4, y, 8, h, '#c9a24a'); r(W + 5, y + 1, 6, h - 2, '#6a6a60'); }
   r(-13, 22, 11, 16, '#c9a24a'); r(-12, 23, 9, 14, '#efe6cc'); r(-10, 26, 5, 1, '#6a3a3a'); r(-10, 29, 5, 1, '#6a6a6a'); r(-10, 32, 5, 1, '#6a6a6a');
   for (const y of [42, 52, 62, 72]) { r(-11, y, 7, 7, '#2a2a2a'); r(-10, y + 1, 5, 5, y % 20 ? '#9a9a90' : '#b0b0a8'); }
-  r(-14, 116, 12, 28, '#f1ede0'); for (const y of [118, 132]) { r(-12, y, 8, 11, '#d8d2c0'); r(-11, y + 1, 6, 9, '#f6f2e6'); } r(-4, 130, 1, 3, '#b88a3a');
 
   // window with gold/olive pleated curtain on the east wall
   r(W + 1, 74, 2, 52, '#2e2e2e'); r(W + 5, 80, 9, 40, '#a9c4d6'); r(W + 5, 80, 1, 40, '#e8f1f6'); r(W + 5, 99, 9, 2, '#e8dcc0');
