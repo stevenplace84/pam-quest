@@ -28,6 +28,7 @@ export interface ApplianceOpts {
  * Use inside an Interior.setup hook: `addAppliance(scene, api, opts)`.
  */
 export function addAppliance(scene: Phaser.Scene, api: { interactables: { add(i: any): any }; dialog: any }, o: ApplianceOpts) {
+  applianceState.busy = false; // fresh room entry: never inherit a stuck lock
   const keys: string[] = [];
   for (let i = 0; i < o.frames; i++) {
     const k = `${o.key}-${i}`;
