@@ -35,7 +35,7 @@ function S(sx: number, sy: number, x0: number, y0: number, x1: number, y1: numbe
 
 S(0, 0, 0, 0, 15, 10, '', '0');           // unused corner screen: blacked out
 S(0, 1, 0, 0, 4, 10, '', '0');            // laundry is skinny: black out its left side
-S(0, 1, 5, 1, 10, 9, 'laundry');          S(0, 1, 11, 2, 15, 3, 'laundry');        // laundry -> kitchen door: UPPER left of the kitchen, 2 wide
+S(0, 1, 5, 1, 10, 9, 'laundry');          S(0, 1, 11, 8, 12, 9, 'laundry'); S(0, 1, 12, 2, 13, 9, 'laundry'); S(0, 1, 14, 2, 15, 3, 'laundry'); // kitchen door = east wall, SOUTH end (x11,y19-20), then a short hall north to the kitchen opening        // laundry -> kitchen door: UPPER left of the kitchen, 2 wide
 S(0, 1, 7, 0, 8, 0, 'laundry', 'E');      S(0, 1, 7, 10, 8, 10, 'laundry', 'E'); // north / south exits
 S(1, 1, 0, 0, 15, 9, 'kitchen');          S(1, 1, 11, 10, 13, 10, 'kitchen');     // + way south into hallway
 S(1, 0, 1, 1, 15, 10, 'dining');

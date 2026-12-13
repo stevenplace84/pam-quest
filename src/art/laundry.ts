@@ -45,7 +45,7 @@ export function paintLaundry(scene: Phaser.Scene, rows: string[]): void {
       r(x, y, T - 1, 0, 1, T, '#c9b99a'); r(x, y, 0, T - 1, T, 1, '#c9b99a'); // beige grout
       if (rnd() < 0.5) r(x, y, 3 + (rnd() * 9 | 0), 3 + (rnd() * 9 | 0), 1, 1, '#d8ccb0');
     } else if (k === '#') {
-      if (x < 5 || x > 11 || ![-1,0,1].some(dy => [-1,0,1].some(dx => isFloor(x + dx, y + dy)))) continue;
+      if (x < 5 || x > 15 || ![-1,0,1].some(dy => [-1,0,1].some(dx => isFloor(x + dx, y + dy)))) continue;
       r(x, y, 0, 0, T, T, WALL);
       for (let i = 0; i < 6; i++) r(x, y, rnd() * 15 | 0, rnd() * 15 | 0, 1, 1, WALL_D);
       if (isFloor(x, y + 1)) r(x, y, 0, T - 3, T, 3, TRIM);          // baseboards on the side facing the room
@@ -54,8 +54,8 @@ export function paintLaundry(scene: Phaser.Scene, rows: string[]): void {
       if (isFloor(x - 1, y)) r(x, y, 0, 0, 3, T, TRIM);
     }
   }
-  // Corridor to the kitchen: dark-wood casing on both ends of the opening (x11, y13-14).
-  r(11, 13, 0, 0, 3, T, TRIM_L); r(11, 14, 0, 0, 3, T, TRIM_L);
+  // Corridor to the kitchen: dark-wood casing on both ends of the opening (x11, y19-20).
+  r(11, 19, 0, 0, 3, T, TRIM_L); r(11, 20, 0, 0, 3, T, TRIM_L); // casing on the laundry's east-wall opening (south end)
 
   // Exterior doors (x7-8): dark-wood frame, white door, half window with mini-blinds, knob.
   for (const y of [11, 21]) {
