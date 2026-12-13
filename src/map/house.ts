@@ -10,6 +10,7 @@ import { LIVING_BOTTOM_BLOCKS, decorateLivingBottom } from '../art/livingBottom'
 import { paintWallClock, type ClockStyle } from '../art/wallClocks';
 import { ANTIQUE_CLOCKS, ANTIQUE_BLOCKS, setupAntiqueClocks } from '../art/antiqueClocks';
 import { LAUNDRY_BLOCKS, LAUNDRY_RUG, paintLaundry, setupLaundry } from '../art/laundry';
+import { paintHallway, setupHallCloset, SUITCASE_BLOCKS } from '../art/hallway';
 import { playSfx } from '../audio/sfx';
 import { DINING_BLOCKS, DINING_CLOCK_LINES, CLOCK_TILE, paintDining } from '../art/dining';
 
@@ -105,7 +106,7 @@ export const HOUSE: Interior = {
   rows: grid.map(r => r.join('')),
   // Striped kitchen rug (local x1-3, y5-8) sounds like carpet.
   surfaceAt: (tx, ty) => (tx >= KX + 1 && tx <= KX + 3 && ty >= KY + 5 && ty <= KY + 8) || (tx === LAUNDRY_RUG.x && ty >= LAUNDRY_RUG.y && ty < LAUNDRY_RUG.y + LAUNDRY_RUG.h) ? 'carpet' : undefined,
-  blocks: [...KITCHEN_BLOCKS, ...DINING_BLOCKS, ...LIVING_TOP_BLOCKS, ...LIVING_BOTTOM_BLOCKS, ...ANTIQUE_BLOCKS, ...LAUNDRY_BLOCKS],
+  blocks: [...KITCHEN_BLOCKS, ...DINING_BLOCKS, ...LIVING_TOP_BLOCKS, ...LIVING_BOTTOM_BLOCKS, ...ANTIQUE_BLOCKS, ...SUITCASE_BLOCKS, ...LAUNDRY_BLOCKS],
   // One hook for all room art + interactions (paint, E-talk spots).
   setup: (scene, api) => {
     paintLaundry(scene, grid.map(r => r.join('')));
@@ -124,6 +125,8 @@ export const HOUSE: Interior = {
         onInteract: () => api.dialog.open(c.lines[k++ % c.lines.length]),
       });
     }
+    paintHallway(scene, grid.map(r => r.join('')));
+    setupHallCloset(scene, api);
     setupAntiqueClocks(scene, () => (scene as any).pam?.feet);
     for (const a of ANTIQUE_CLOCKS) {
       if (!a.lines) continue;

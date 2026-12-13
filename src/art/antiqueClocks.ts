@@ -10,20 +10,20 @@ interface AClock {
   tx: number; ty: number; phase: number; wood: string; dark: string; brass: string; lines?: string[];
 }
 export const ANTIQUE_CLOCKS: AClock[] = [
-  { id: 'gf', kind: 'grandfather', tx: 20, ty: 29, phase: 0.0, wood: '#6b3a1e', dark: '#43230f', brass: '#d4a73c',
+  { id: 'gf', kind: 'grandfather', tx: 26, ty: 30, phase: 0.0, wood: '#6b3a1e', dark: '#43230f', brass: '#d4a73c',
     lines: ['A grandfather clock.\nTick... tock... it\nhas opinions.', 'It chimes only when\nyou are trying to\nthink.'] },
-  { id: 'cu', kind: 'cuckoo', tx: 19, ty: 24, phase: 0.23, wood: '#7a4a24', dark: '#4a2c14', brass: '#c9a24a',
+  { id: 'cu', kind: 'cuckoo', tx: 25, ty: 31, phase: 0.23, wood: '#7a4a24', dark: '#4a2c14', brass: '#c9a24a',
     lines: ['The cuckoo clock\nsquawks: "Cuckoo!"\nRude, but punctual.'] },
-  { id: 'bj', kind: 'banjo', tx: 26, ty: 24, phase: 0.41, wood: '#a8742f', dark: '#6b4416', brass: '#e0bb55' },
-  { id: 'rg', kind: 'regulator', tx: 22, ty: 21, phase: 0.58, wood: '#8a5a34', dark: '#5a3820', brass: '#c8a45a' },
-  { id: 'sh', kind: 'schoolhouse', tx: 19, ty: 33, phase: 0.77, wood: '#4e2c17', dark: '#2e1809', brass: '#b88a3a' },
-  { id: 'mt', kind: 'mantel', tx: 25, ty: 36, phase: 0.92, wood: '#2a2420', dark: '#161210', brass: '#d9b04a',
+  { id: 'bj', kind: 'banjo', tx: 25, ty: 37, phase: 0.41, wood: '#a8742f', dark: '#6b4416', brass: '#e0bb55' },
+  { id: 'rg', kind: 'regulator', tx: 27.5, ty: 43, phase: 0.58, wood: '#8a5a34', dark: '#5a3820', brass: '#c8a45a' },
+  { id: 'sh', kind: 'schoolhouse', tx: 25, ty: 41, phase: 0.77, wood: '#4e2c17', dark: '#2e1809', brass: '#b88a3a' },
+  { id: 'mt', kind: 'mantel', tx: 29, ty: 37, phase: 0.92, wood: '#2a2420', dark: '#161210', brass: '#d9b04a',
     lines: ['A mantel clock on a\nlittle table. It is\nlistening to you.', 'Tick. Tock. It says\nit is ten past\nwhenever.'] },
 ];
 /** Solid furniture: the grandfather clock (1x2) and the mantel clock's table. */
 export const ANTIQUE_BLOCKS: Block[] = [
-  { x: 20, y: 29, w: 1, h: 2, color: '#6b3a1e', painted: true },
-  { x: 25, y: 36, w: 1, h: 1, color: '#2a2420', painted: true },
+  { x: 26, y: 30, w: 1, h: 2, color: '#6b3a1e', painted: true },
+  { x: 29, y: 37, w: 1, h: 1, color: '#2a2420', painted: true },
 ];
 
 const hex = (c: string) => parseInt(c.slice(1), 16);
