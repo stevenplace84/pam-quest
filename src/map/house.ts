@@ -1,3 +1,5 @@
+import { setupGuestDoll } from '../art/guestDoll';
+import { paintGuestBed, GUEST_BED_BLOCKS } from '../art/guestBed';
 import { SCREEN_COLS as SC, SCREEN_ROWS as SR } from '../config';
 import type { Interior } from './interiors';
 import type { Block } from './blocks';
@@ -13,7 +15,7 @@ import { MASTER_BLOCKS, paintMasterBed } from '../art/masterBed';
 import { MASTER_BATH_BLOCKS, paintMasterBath } from '../art/masterBath';
 import { paintHallway, setupHallCloset, SUITCASE_BLOCKS } from '../art/hallway';
 import { playSfx } from '../audio/sfx';
-import { DINING_BLOCKS, DINING_CLOCK_LINES, CLOCK_TILE, paintDining } from '../art/dining';
+import { DINING_BLOCKS, DINING_CLOCK_LINES, CLOCK_TILE, paintDining, setupDiningClocks } from '../art/dining';
 
 // Pam's house interior (skeleton, generic rooms; Steve's layout). Screens 16x11 on a 3x4 grid:
 //   row0:  [black]     dining       living (top)
@@ -107,7 +109,7 @@ export const HOUSE: Interior = {
   rows: grid.map(r => r.join('')),
   // Striped kitchen rug (local x1-3, y5-8) sounds like carpet.
   surfaceAt: (tx, ty) => (tx >= KX + 1 && tx <= KX + 3 && ty >= KY + 5 && ty <= KY + 8 ? 'carpet' : undefined),
-  blocks: [...KITCHEN_BLOCKS, ...DINING_BLOCKS, ...LIVING_TOP_BLOCKS, ...LIVING_BOTTOM_BLOCKS, ...ANTIQUE_BLOCKS, ...SUITCASE_BLOCKS, ...MASTER_BLOCKS, ...MASTER_BATH_BLOCKS],
+  blocks: [...GUEST_BED_BLOCKS, ...KITCHEN_BLOCKS, ...DINING_BLOCKS, ...LIVING_TOP_BLOCKS, ...LIVING_BOTTOM_BLOCKS, ...ANTIQUE_BLOCKS, ...SUITCASE_BLOCKS, ...MASTER_BLOCKS, ...MASTER_BATH_BLOCKS],
   // One hook for all room art + interactions (paint, E-talk spots).
   setup: (scene, api) => {
     paintKitchen(scene, grid.map(r => r.join('')), KX, KY);
@@ -116,6 +118,8 @@ export const HOUSE: Interior = {
     paintDining(scene);
     paintMasterBed(scene);
     paintMasterBath(scene);
+    paintGuestBed(scene);
+    setupGuestDoll(scene, api);
     setupLivingTop(scene, api);
     decorateLivingBottom(scene, api.interactables as any, (t) => api.dialog.open(t));
     for (const c of WALL_CLOCKS) {
@@ -129,6 +133,7 @@ export const HOUSE: Interior = {
     paintHallway(scene, grid.map(r => r.join('')));
     setupHallCloset(scene, api);
     setupAntiqueClocks(scene, () => (scene as any).pam?.feet);
+    setupDiningClocks(scene, () => (scene as any).pam?.feet);
     for (const a of ANTIQUE_CLOCKS) {
       if (!a.lines) continue;
       let j = 0;

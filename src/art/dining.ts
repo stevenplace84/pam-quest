@@ -3,6 +3,7 @@
 // collision comes from the matching DINING_BLOCKS in map/house.ts. Global interior tiles (dining = x17-31, y1-10).
 import type Phaser from 'phaser';
 import type { Block } from '../map/blocks';
+import { playSfx } from '../audio/sfx';
 
 const T = 16;
 const hex = (s: string) => parseInt(s.slice(1), 16);
@@ -13,10 +14,10 @@ export const DINING_BLOCKS: Block[] = [
   { x: 18, y: 1, w: 1, h: 2, color: '#5a2c1c', painted: true },   // grandfather clock (3 tiles tall: hood on the wall row)
   { x: 29, y: 1, w: 2, h: 1, color: '#6a4228', painted: true },   // small wooden mantel table under the east-end clock
   { x: 17, y: 3, w: 1, h: 5, color: '#5a3220', painted: true },   // buffet table along the west wall
-  { x: 24, y: 10, w: 4, h: 1, color: '#a58a63', painted: true },  // island overflow into the dining room (continues the kitchen island, x24-27)
+  { x: 24, y: 10, w: 6, h: 1, color: '#a58a63', painted: true },  // island overflow into the dining room (continues the kitchen island, x24-27)
   { x: 25, y: 9, w: 1, h: 1, color: '#5a3220', painted: true },   // bar stool
   { x: 26, y: 9, w: 1, h: 1, color: '#5a3220', painted: true },   // bar stool
-  { x: 30, y: 8, w: 2, h: 2, color: '#4a2a1a', painted: true },   // antique cabinet (lower right); row 10 stays open to the kitchen
+  { x: 30, y: 8, w: 2, h: 3, color: '#4a2a1a', painted: true },   // antique cabinet (lower right), 3 tiles tall to the bottom edge
   { x: 20, y: 3, w: 3, h: 3, color: '#e9e4d6', painted: true },   // round dining table (seats 6), near the window
 ];
 
@@ -33,17 +34,14 @@ export function paintDining(scene: Phaser.Scene) {
 
   // Floor: off-white diagonal tile (matches the kitchen side).
   const fx = DINING.x0 * T, fy = DINING.y0 * T, fw = (DINING.x1 - DINING.x0 + 1) * T, fh = (DINING.y1 - DINING.y0 + 1) * T;
-  r(fx, fy, fw, fh, '#e4dfd2');
-  g.fillStyle(hex('#cdc6b4'), 1);
-  for (let k = -fh; k < fw; k += 12) for (let i = 0; i < fh; i++) {
-    const x1 = fx + k + i, x2 = fx + k + fh - i;
-    if (x1 >= fx && x1 < fx + fw) g.fillRect(x1, fy + i, 1, 1);
-    if (x2 >= fx && x2 < fx + fw) g.fillRect(x2, fy + i, 1, 1);
-  }
+  r(fx, fy, fw, fh, '#ebe5d6');
+  for (let x = fx; x < fx + fw; x += T) r(x, fy, 1, fh, '#c9bea6');   // beige grout, square cream tile
+  for (let y = fy; y < fy + fh; y += T) r(fx, y, fw, 1, '#c9bea6');
+  for (let y = fy + 3; y < fy + fh; y += T) for (let x = fx + 4; x < fx + fw; x += T) r(x, y, 2, 1, '#f6f1e4');
 
   // North wall (row 0, x16-31): crown trim, cream body, chair-rail trim.
   const nx = 16 * T, nw = 16 * T;
-  r(nx, 0, nw, T, CREAM); r(nx, 0, nw, 2, TRIM); r(nx, 2, nw, 1, CREAM2); r(nx, T - 3, nw, 3, TRIM2); r(nx, T - 1, nw, 1, TRIM);
+  r(nx, 0, nw, T, CREAM); r(nx, 0, nw, 2, TRIM); r(nx, 2, nw, 1, CREAM2); r(nx, T - 5, nw, 5, TRIM2); r(nx, T - 5, nw, 1, '#8a5a38'); r(nx, T - 1, nw, 1, TRIM);
   for (let x = 17 * T; x < 32 * T; x += 40) r(x, 4, 1, 9, CREAM2, 0.6);
 
   // West wall (column x16, y0-10) and the strip of wall face at x17 that carries the pictures.
@@ -59,7 +57,6 @@ export function paintDining(scene: Phaser.Scene) {
   r(cx + 4, 4, 8, 8, '#e9e0c2'); r(cx + 4, 4, 8, 1, '#c8a45a'); r(cx + 4, 11, 8, 1, '#c8a45a'); // dial
   r(cx + 8, 5, 1, 4, '#222'); r(cx + 8, 8, 3, 1, '#222');                // hands
   r(cx + 5, 15, 6, 22, '#2b150d'); r(cx + 6, 16, 4, 20, '#3a2a22');      // pendulum window
-  r(cx + 7, 30, 2, 3, '#d4a840');                                        // brass pendulum bob
   r(cx + 2, ch - 5, 12, 4, '#3b1a10');                                   // base
 
   // Window with white blind + slate curtains: x20-22.
@@ -72,12 +69,19 @@ export function paintDining(scene: Phaser.Scene) {
     for (let i = 1; i < w; i += 3) r(x0 + i, 2, 1, T - 5, '#4d5560');
     for (let i = 2; i < w; i += 3) r(x0 + i, 2, 1, T - 5, '#7c8593');
   }
+  for (const [x0] of [[wx - 2], [wx + 3 * T - 8]] as const) for (let i = 2; i < 10; i += 3) r(x0 + i, 2, 1, 1, '#b8bcc4');   // grommets
   r(wx - 1, T - 3, 3 * T + 2, 3, '#efe9da');                                      // sill
 
   // Framed print right of the window: x25-26 (dark frame, cream mat, red-orange art).
   const px = 25 * T;
   r(px, 2, 2 * T, T - 6, '#3b2a20'); r(px + 2, 4, 2 * T - 4, T - 10, '#efe6d0');
   r(px + 6, 5, 2 * T - 12, T - 12, '#b8442a'); r(px + 10, 6, 6, 4, '#e8b04a'); r(px + 8, 8, 3, 2, '#2a2420');
+
+  // Two ornate antique wall clocks side by side (x27-28), right of the print.
+  for (const ox0 of [27 * T + 1, 28 * T + 2]) {
+    r(ox0 + 3, 0, 6, 2, '#3b1a10'); r(ox0 + 1, 2, 10, 10, '#5a2c1c'); r(ox0 + 3, 4, 6, 6, '#e9e0c2'); r(ox0 + 6, 5, 1, 3, '#222'); r(ox0 + 6, 7, 2, 1, '#222');
+    r(ox0 + 4, 12, 4, 2, '#3b1a10'); r(ox0 + 5, 14, 2, 2, '#c8a45a');
+  }
 
   // East-end small wooden mantel clock: x29-30 (clock on the wall, table below in row 1).
   const mx = 29 * T;
@@ -92,32 +96,39 @@ export function paintDining(scene: Phaser.Scene) {
     r(bx + 5, by + dy, 6, 7, '#8a8f96'); r(bx + 6, by + dy + 1, 4, 5, c);                // dishes
   }
 
+  // On the side table: lamp, glass dome clock, yellow + red vases, tapestry runner.
+  r(bx + 5, by + 2, 6, 1, '#efe5c8'); r(bx + 6, by + 3, 4, 1, '#d8c8a0'); r(bx + 7, by + 4, 2, 5, '#3b2a1a');                 // lamp
+  r(bx + 4, by + 16, 8, 8, '#cfe0e0'); r(bx + 5, by + 17, 6, 6, '#e8d8a8');                                                   // glass dome clock
+  r(bx + 4, by + 28, 8, 7, '#e8c82a'); r(bx + 4, by + 38, 8, 8, '#e8c82a'); r(bx + 5, by + 48, 6, 8, '#8a1a22');             // vases
+  r(bx + 4, by + 40, 8, 2, '#c8a210'); r(bx + 6, by + 50, 2, 3, '#c0394a');
+
   // Round dining table (seats six) by the window: center (21.5, 4.5) tiles, radius 25px, six wooden chairs.
   const tcx = 21.5 * T, tcy = 4.5 * T;
   const disc = (cx0: number, cy0: number, rad: number, c: string) => {
     g.fillStyle(hex(c), 1);
     for (let y = -rad; y <= rad; y++) { const w = Math.floor(Math.sqrt(rad * rad - y * y)); g.fillRect(tcx + cx0 - w, tcy + cy0 + y, 2 * w, 1); }
   };
-  for (let i = 0; i < 6; i++) {
-    const a = (i / 6) * Math.PI * 2 + Math.PI / 6, px0 = Math.round(Math.cos(a) * 33), py0 = Math.round(Math.sin(a) * 31);
-    r(tcx + px0 - 5, tcy + py0 - 5, 10, 10, '#3b2216'); r(tcx + px0 - 4, tcy + py0 - 4, 8, 8, '#7d5232');
+  for (let i = 0; i < 4; i++) {
+    const a = (i / 4) * Math.PI * 2 + Math.PI / 4, px0 = Math.round(Math.cos(a) * 33), py0 = Math.round(Math.sin(a) * 31);
+    r(tcx + px0 - 5, tcy + py0 - 5, 10, 10, '#2a160c'); r(tcx + px0 - 4, tcy + py0 - 4, 8, 8, '#5a3220'); r(tcx + px0 - 4, tcy + py0 - 1, 8, 1, '#2a160c');
   }
-  disc(0, 0, 26, '#cfc6b0'); disc(0, 0, 25, '#f4f0e6'); disc(0, 0, 21, '#e7e1d2');   // white cloth with a hem
+  disc(0, 0, 26, '#8a1e24'); disc(0, 0, 24, '#f2ede0'); disc(0, 0, 18, '#e9e2d0');   // holiday cloth: cream with red/green poinsettia border
+  for (let i = 0; i < 14; i++) { const a = (i / 14) * Math.PI * 2; r(tcx + Math.round(Math.cos(a) * 21) - 1, tcy + Math.round(Math.sin(a) * 21) - 1, 3, 3, i % 2 ? '#b8242c' : '#2f6a3a'); }
   disc(0, 0, 6, '#8a2230'); disc(-2, -2, 3, '#c0394a'); r(tcx + 1, tcy - 8, 2, 4, '#3d6a3a'); // cranberry + greenery centerpiece
-  for (let i = 0; i < 6; i++) {                                                          // place settings
-    const a = (i / 6) * Math.PI * 2 + Math.PI / 6;
+  for (let i = 0; i < 4; i++) {                                                          // place settings
+    const a = (i / 4) * Math.PI * 2 + Math.PI / 4;
     r(tcx + Math.round(Math.cos(a) * 15) - 3, tcy + Math.round(Math.sin(a) * 14) - 3, 6, 6, '#ffffff');
   }
 
   // Island overflow (x24-27, row 10): same granite, speckle, outline and edge highlight as the kitchen island
   // it continues (art/kitchen.ts), so the two read as one slab. Seam to the island below is left open.
   const ox = 24 * T, oy = 10 * T, GRAN = '#b8966a', GRAN_D = '#8a6c46', GRAN_L = '#d9c29a';
-  r(ox, oy, 4 * T, T, GRAN);
+  r(ox, oy, 6 * T, T, GRAN);
   let sd = 7; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
-  for (let i = 0; i < 4 * T * T / 7; i++) r(ox + ((rnd() * 4 * T) | 0), oy + ((rnd() * T) | 0), 1, 1, rnd() < 0.5 ? GRAN_D : GRAN_L);
-  r(ox, oy, 4 * T, 1, '#d6bc8c'); // overhang highlight on the dining side
+  for (let i = 0; i < 6 * T * T / 7; i++) r(ox + ((rnd() * 6 * T) | 0), oy + ((rnd() * T) | 0), 1, 1, rnd() < 0.5 ? GRAN_D : GRAN_L);
+  r(ox, oy, 6 * T, 1, '#d6bc8c'); // overhang highlight on the dining side
   g.lineStyle(1, 0x1e140a, 0.55); g.beginPath();
-  g.moveTo(ox + 0.5, oy + T); g.lineTo(ox + 0.5, oy + 0.5); g.lineTo(ox + 4 * T - 0.5, oy + 0.5); g.lineTo(ox + 4 * T - 0.5, oy + T); g.strokePath();
+  g.moveTo(ox + 0.5, oy + T); g.lineTo(ox + 0.5, oy + 0.5); g.lineTo(ox + 6 * T - 0.5, oy + 0.5); g.lineTo(ox + 6 * T - 0.5, oy + T); g.strokePath();
 
   // Two bar stools just north of the overflow (x25, x26 at row 9): same round seats as the kitchen's.
   for (const sx of [25.5, 26.5]) {
@@ -129,10 +140,39 @@ export function paintDining(scene: Phaser.Scene) {
 
   // Antique cabinet (x30-31, rows 8-9): dark wood, glass-front doors, carved top, brass pulls.
   const kx = 30 * T, ky = 8 * T;
-  r(kx, ky, 2 * T, 2 * T, '#2b1a10'); r(kx + 1, ky + 1, 2 * T - 2, 2 * T - 2, '#4a2a1a');
-  r(kx + 3, ky + 3, 12, 11, '#2e3a42'); r(kx + 17, ky + 3, 12, 11, '#2e3a42');        // glass doors
-  r(kx + 4, ky + 4, 4, 9, '#4a5a66'); r(kx + 18, ky + 4, 4, 9, '#4a5a66');           // glass glints
-  r(kx + 3, ky + 17, 26, 11, '#5a3320'); r(kx + 15, ky + 20, 2, 3, '#d4a840');        // lower drawers + pull
-  r(kx + 7, ky + 21, 2, 2, '#d4a840'); r(kx + 23, ky + 21, 2, 2, '#d4a840');
+  r(kx, ky, 2 * T, 3 * T, '#2b1a10'); r(kx + 1, ky + 1, 2 * T - 2, 3 * T - 2, '#4a2a1a');
+  r(kx + 3, ky + 3, 12, 22, '#2e3a42'); r(kx + 17, ky + 3, 12, 22, '#2e3a42');        // glass doors
+  r(kx + 4, ky + 4, 4, 18, '#4a5a66'); r(kx + 18, ky + 4, 4, 18, '#4a5a66');           // glass glints
+  r(kx + 3, ky + 28, 26, 17, '#5a3320'); r(kx + 15, ky + 34, 2, 3, '#d4a840');        // lower drawers + pull
+  r(kx + 7, ky + 35, 2, 2, '#d4a840'); r(kx + 23, ky + 35, 2, 2, '#d4a840');
   r(kx, ky, 2 * T, 2, '#6a4228');                                                      // carved top edge
+}
+
+/** Animate the dining clocks: swinging pendulums, sweeping second hands, a soft tick (louder near Pam), each out of phase. */
+export function setupDiningClocks(scene: Phaser.Scene, getPam: () => { x: number; y: number } | undefined) {
+  const clocks = [
+    { cx: 18 * T + 8, cy: 8, sec: 3, pend: { x: 18 * T + 8, y: 16, len: 15 }, phase: 0 },              // grandfather
+    { cx: 27 * T + 7, cy: 7, sec: 2, pend: { x: 27 * T + 7, y: 12, len: 3 }, phase: 330 },             // wall clock 1
+    { cx: 28 * T + 8, cy: 7, sec: 2, pend: { x: 28 * T + 8, y: 12, len: 3 }, phase: 710 },             // wall clock 2
+    { cx: 29 * T + 10, cy: 6, sec: 1.5, phase: 520 },                                                  // mantel clock
+  ];
+  for (const k of clocks) {
+    const hand = scene.add.graphics({ x: k.cx, y: k.cy }).setDepth(7);
+    hand.fillStyle(0xb8242c, 1).fillRect(0, -k.sec, 1, k.sec);
+    let rod: Phaser.GameObjects.Graphics | undefined;
+    if (k.pend) {
+      rod = scene.add.graphics({ x: k.pend.x, y: k.pend.y }).setDepth(7);
+      rod.fillStyle(0xd4a840, 1).fillRect(0, 0, 1, k.pend.len).fillCircle(0.5, k.pend.len, k.pend.len > 5 ? 2 : 1.2);
+    }
+    let n = 0;
+    scene.time.delayedCall(k.phase, () => scene.time.addEvent({ delay: 1000, loop: true, callback: () => {
+      n++;
+      hand.angle = (n % 60) * 6;
+      if (rod) scene.tweens.add({ targets: rod, angle: (n % 2 ? 1 : -1) * 14, duration: 900, ease: 'Sine.easeInOut' });
+      const p = getPam();
+      if (!p) return;
+      const d = Math.hypot(p.x - k.cx, p.y - k.cy);
+      if (d < 150) playSfx('tick', { volume: 0.5 * Math.pow(1 - d / 150, 1.6), pitchVar: 0.05 });
+    } }));
+  }
 }
