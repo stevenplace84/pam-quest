@@ -33,6 +33,7 @@ const BASE = [
 const FRAMES: Record<string, string[]> = {
   open: BASE,
   blink: BASE.map(r => r.replace(/k/g, 'q')),
+  mouth: BASE.map(r => r.replace('RR', 'kk')),
   tilt: BASE.map((r, i) => (i >= 1 && i <= 10 ? '.' + r.slice(0, 15) : r)), // head leans a pixel
 };
 
@@ -54,9 +55,31 @@ export function setupGuestDoll(scene: Phaser.Scene, api: { interactables: { add(
     tex.refresh();
   }
   const img = scene.add.image(GUEST_DOLL_SPOT.px, GUEST_DOLL_SPOT.py, 'guestdoll-open').setDepth(2);
-  let holdTilt = 0, t = 0;
-  scene.time.addEvent({ delay: 100, loop: true, callback: () => {
-    t += 100;
+  let holdTilt = 0, t = 0, nextMama = 30000 + Math.random() * 4000, mamaAt = -1;
+  const x0 = GUEST_DOLL_SPOT.px, y0 = GUEST_DOLL_SPOT.py;
+  // every ~30s: lean, jitter, say "ma-ma" with the mouth moving, settle back (angle keyframes in degrees by ms)
+  const ANG: [number, number][] = [[0, 0], [400, -3], [800, 3], [1200, -5], [1600, 5], [2000, 2], [2600, 0]];
+  const angleAt = (m: number) => { for (let i = 1; i < ANG.length; i++) if (m <= ANG[i][0]) { const [a0, v0] = ANG[i - 1], [a1, v1] = ANG[i]; return v0 + (v1 - v0) * (m - a0) / (a1 - a0); } return 0; };
+  let said = false;
+  scene.time.addEvent({ delay: 50, loop: true, callback: () => {
+    t += 50;
+    if (mamaAt < 0 && t >= nextMama) { mamaAt = t; said = false; }
+    if (mamaAt >= 0) {
+      const m = t - mamaAt;
+      if (!said && m >= 600) {
+        said = true;
+        const pam = (scene as any).pam?.feet as { x: number; y: number } | undefined;
+        const d = pam ? Math.hypot(pam.x - x0, pam.y - y0) : 0;
+        playSfx('dollMama', { volume: Math.max(0.1, 0.9 - d / 380) });
+      }
+      const talking = (m >= 620 && m < 940) || (m >= 1080 && m < 1700);
+      img.setTexture(`guestdoll-${talking ? 'mouth' : m > 1850 && m < 1990 ? 'blink' : 'tilt'}`);
+      img.setAngle(angleAt(m));
+      const jit = m > 700 && m < 1800;
+      img.setPosition(x0 + (jit ? Math.round(Math.random() * 2 - 1) : 0), y0);
+      if (m >= 2600) { mamaAt = -1; nextMama = t + 28000 + Math.random() * 5000; img.setAngle(0).setPosition(x0, y0); }
+      return;
+    }
     const blink = t % 3700 < 140;
     const tilt = t % 9000 > 7400 || t < holdTilt;
     img.setTexture(`guestdoll-${tilt ? 'tilt' : blink ? 'blink' : 'open'}`);
