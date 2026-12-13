@@ -33,6 +33,9 @@ Read this file, then only the files for your task. Don't re-read the whole repo.
 
 - House interior art (all in `src/map/house.ts`, screens 3x4): ONE hook `Interior.setup(scene,{interactables,dialog})` runs kitchen/dining/living art + E-spots (no separate paint/talk/decor hooks). `src/map/blocks.ts` `Block` (tile rect, solid; `painted: true` = art covers it, tint/label only with `?blocklabels`) via `Interior.blocks`: `KITCHEN_BLOCKS`, `DINING_BLOCKS`, `LIVING_TOP_BLOCKS`, `LIVING_BOTTOM_BLOCKS`. Art: `art/kitchen.ts` (`paintKitchen`, texture `kitchen-art`), `art/dining.ts` (`paintDining`, clock lines), `art/livingTop.ts` (`setupLivingTop`), `art/livingBottom.ts` (`decorateLivingBottom`, `RECORD_PLAYER_SPOT`, foyer + purple front door in east wall = `house-front` door at overworld (44,26), exit (45,26)). Kitchen island x8-11 rows 0-1 continues north into dining row 10 (x24-27 global) with the same granite/edge; Erté statue at `ERTE_SPOT` (`props/ErteStatue.ts`, only art key `erte-west` from `art/erte.ts`, scale 0.5). Debug: `?room=house-<kitchen|dining|living|foyer|...>`, `?blocklabels`.
 
+## Known hacks
+- Laundry south door exits to the overworld house west wall because the laundry is an offset nook; leave as is, revisit in a v2 of the overworld map.
+
 ## Grid and screen
 - Tile 16px. One Zelda screen = 16x11 tiles (256x176). Map is 64x44 tiles = 4x4 screens. Screen lines must align with environment lines.
 - Map chars: `rows` of one char per tile; `legend` gives name, color (sampled from Steve's photos), `solid`.

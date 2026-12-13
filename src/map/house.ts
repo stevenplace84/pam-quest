@@ -11,6 +11,8 @@ import { LIVING_TOP_BLOCKS, setupLivingTop } from '../art/livingTop';
 import { LIVING_BOTTOM_BLOCKS, decorateLivingBottom } from '../art/livingBottom';
 import { paintWallClock, type ClockStyle } from '../art/wallClocks';
 import { ANTIQUE_CLOCKS, ANTIQUE_BLOCKS, setupAntiqueClocks } from '../art/antiqueClocks';
+import { MASTER_BLOCKS, paintMasterBed } from '../art/masterBed';
+import { MASTER_BATH_BLOCKS, paintMasterBath } from '../art/masterBath';
 import { paintHallway, setupHallCloset, SUITCASE_BLOCKS } from '../art/hallway';
 import { playSfx } from '../audio/sfx';
 import { DINING_BLOCKS, DINING_CLOCK_LINES, CLOCK_TILE, paintDining, setupDiningClocks } from '../art/dining';
@@ -49,10 +51,10 @@ for (const [x, y] of [[9, 7], [9, 8], [9, 9], [13, 7], [14, 7]]) { grid[SR + y][
 S(1, 2, 10, 0, 13, 10, 'hall');          // hall column (x10-13) sits directly under the kitchen's south opening (x11-13)
 S(1, 3, 10, 0, 13, 9, 'hall');
 S(1, 2, 0, 4, 9, 5, 'hall');              S(1, 2, 14, 4, 15, 5, 'hall');        // to baths / office
-S(1, 3, 0, 6, 9, 7, 'hall');              S(1, 3, 14, 6, 15, 7, 'hall');        // to master bed / guest bed
+S(1, 3, 0, 3, 9, 4, 'hall');              S(1, 3, 14, 6, 15, 7, 'hall');        // to master bed / guest bed
 S(2, 2, 0, 1, 14, 9, 'office');           S(2, 2, 0, 4, 0, 5, 'hall');
 S(2, 3, 1, 1, 14, 9, 'guest-bed');        S(2, 3, 0, 6, 0, 7, 'hall');
-S(0, 3, 1, 1, 14, 9, 'master-bed');       S(0, 3, 15, 6, 15, 7, 'hall');
+S(0, 3, 1, 1, 14, 9, 'master-bed');       S(0, 3, 15, 3, 15, 4, 'hall');
 S(0, 3, 0, 4, 0, 5, 'master-bed', 'E');   // west door to outside
 S(0, 3, 2, 0, 3, 0, 'master-bed');        // north-wall door (left side) up to the master bath
 S(0, 2, 1, 1, 6, 10, 'master-bath');
@@ -107,13 +109,15 @@ export const HOUSE: Interior = {
   rows: grid.map(r => r.join('')),
   // Striped kitchen rug (local x1-3, y5-8) sounds like carpet.
   surfaceAt: (tx, ty) => (tx >= KX + 1 && tx <= KX + 3 && ty >= KY + 5 && ty <= KY + 8 ? 'carpet' : undefined),
-  blocks: [...GUEST_BED_BLOCKS, ...KITCHEN_BLOCKS, ...DINING_BLOCKS, ...LIVING_TOP_BLOCKS, ...LIVING_BOTTOM_BLOCKS, ...ANTIQUE_BLOCKS, ...SUITCASE_BLOCKS],
+  blocks: [...GUEST_BED_BLOCKS, ...KITCHEN_BLOCKS, ...DINING_BLOCKS, ...LIVING_TOP_BLOCKS, ...LIVING_BOTTOM_BLOCKS, ...ANTIQUE_BLOCKS, ...SUITCASE_BLOCKS, ...MASTER_BLOCKS, ...MASTER_BATH_BLOCKS],
   // One hook for all room art + interactions (paint, E-talk spots).
   setup: (scene, api) => {
     paintKitchen(scene, grid.map(r => r.join('')), KX, KY);
     setupFridge(scene, api, (KX + 13) * 16, KY * 16);
     setupPantry(scene, api, (KX + 9) * 16, (KY + 9) * 16);
     paintDining(scene);
+    paintMasterBed(scene);
+    paintMasterBath(scene);
     paintGuestBed(scene);
     setupGuestDoll(scene, api);
     setupLivingTop(scene, api);
