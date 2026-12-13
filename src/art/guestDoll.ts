@@ -63,7 +63,7 @@ export function setupGuestDoll(scene: Phaser.Scene, api: { interactables: { add(
   } });
   let n = 0;
   api.interactables.add({
-    center: () => ({ x: GUEST_DOLL_SPOT.px, y: GUEST_DOLL_SPOT.py }), reach: 48,
+    center: () => ({ x: GUEST_DOLL_SPOT.px, y: GUEST_DOLL_SPOT.py }), reach: 56,
     onInteract: () => { holdTilt = t + 1500; playSfx('pantryCreak', { volume: 0.25 }); api.dialog.open(DOLL_LINES[n++ % DOLL_LINES.length]); },
   });
 }
