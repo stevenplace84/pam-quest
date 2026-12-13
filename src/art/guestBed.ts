@@ -6,7 +6,7 @@ import type { Block } from '../map/blocks';
 const T = 16, RX = 33, RY = 34; // room origin tile
 const OX = RX * T, OY = RY * T;
 
-/** Where the antique baby doll sits on the bed (pillow end). A later sprite task draws it here. Tile + pixel centre. */
+/** Where the antique baby doll sits on the bed (pillow end). guestDoll.ts draws it here. Tile + pixel centre. */
 export const GUEST_DOLL_SPOT = { tx: RX + 4, ty: RY + 1, px: (RX + 4) * T + 8, py: (RY + 1) * T + 8 };
 
 const gb = (x: number, y: number, w: number, h: number): Block => ({ x: RX + x, y: RY + y, w, h, color: '#000', painted: true });
@@ -63,8 +63,7 @@ export function paintGuestBed(scene: Phaser.Scene) {
   for (let i = 0; i < 4; i++) r(65, 14 + i * 2, 16 - (i % 2) * 4, 1, '#6a4428');
   // "Find smiles inside" photo-canvas boxes at the foot
   r(54, 44, 36, 14, '#d4d0c4'); r(54, 38, 36, 12, '#f1efe8'); r(54, 38, 36, 1, '#ffffff'); r(60, 42, 24, 1, '#5a6a7a'); r(64, 45, 16, 1, '#5a6a7a');
-  // doll placeholder: faint dashed marker only with ?blocklabels (a later task draws the antique doll here)
-  if (/blocklabels/.test(location.search)) { g.lineStyle(1, 0xff00ff, 1).strokeRect(GUEST_DOLL_SPOT.px - 8, GUEST_DOLL_SPOT.py - 8, 16, 16); }
+  // (the antique doll is drawn by guestDoll.ts at GUEST_DOLL_SPOT)
 
   // bedside bookcase (gray-blue) with lamp + cross-stitch
   r(96, 0, 16, 16, '#6f8296'); r(97, 2, 14, 13, '#56687a');
