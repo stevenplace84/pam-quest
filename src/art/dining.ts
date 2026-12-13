@@ -3,6 +3,7 @@
 // collision comes from the matching DINING_BLOCKS in map/house.ts. Global interior tiles (dining = x17-31, y1-10).
 import type Phaser from 'phaser';
 import type { Block } from '../map/blocks';
+import { playSfx } from '../audio/sfx';
 
 const T = 16;
 const hex = (s: string) => parseInt(s.slice(1), 16);
@@ -56,7 +57,6 @@ export function paintDining(scene: Phaser.Scene) {
   r(cx + 4, 4, 8, 8, '#e9e0c2'); r(cx + 4, 4, 8, 1, '#c8a45a'); r(cx + 4, 11, 8, 1, '#c8a45a'); // dial
   r(cx + 8, 5, 1, 4, '#222'); r(cx + 8, 8, 3, 1, '#222');                // hands
   r(cx + 5, 15, 6, 22, '#2b150d'); r(cx + 6, 16, 4, 20, '#3a2a22');      // pendulum window
-  r(cx + 7, 30, 2, 3, '#d4a840');                                        // brass pendulum bob
   r(cx + 2, ch - 5, 12, 4, '#3b1a10');                                   // base
 
   // Window with white blind + slate curtains: x20-22.
@@ -146,4 +146,33 @@ export function paintDining(scene: Phaser.Scene) {
   r(kx + 3, ky + 28, 26, 17, '#5a3320'); r(kx + 15, ky + 34, 2, 3, '#d4a840');        // lower drawers + pull
   r(kx + 7, ky + 35, 2, 2, '#d4a840'); r(kx + 23, ky + 35, 2, 2, '#d4a840');
   r(kx, ky, 2 * T, 2, '#6a4228');                                                      // carved top edge
+}
+
+/** Animate the dining clocks: swinging pendulums, sweeping second hands, a soft tick (louder near Pam), each out of phase. */
+export function setupDiningClocks(scene: Phaser.Scene, getPam: () => { x: number; y: number } | undefined) {
+  const clocks = [
+    { cx: 18 * T + 8, cy: 8, sec: 3, pend: { x: 18 * T + 8, y: 16, len: 15 }, phase: 0 },              // grandfather
+    { cx: 27 * T + 7, cy: 7, sec: 2, pend: { x: 27 * T + 7, y: 12, len: 3 }, phase: 330 },             // wall clock 1
+    { cx: 28 * T + 8, cy: 7, sec: 2, pend: { x: 28 * T + 8, y: 12, len: 3 }, phase: 710 },             // wall clock 2
+    { cx: 29 * T + 10, cy: 6, sec: 1.5, phase: 520 },                                                  // mantel clock
+  ];
+  for (const k of clocks) {
+    const hand = scene.add.graphics({ x: k.cx, y: k.cy }).setDepth(7);
+    hand.fillStyle(0xb8242c, 1).fillRect(0, -k.sec, 1, k.sec);
+    let rod: Phaser.GameObjects.Graphics | undefined;
+    if (k.pend) {
+      rod = scene.add.graphics({ x: k.pend.x, y: k.pend.y }).setDepth(7);
+      rod.fillStyle(0xd4a840, 1).fillRect(0, 0, 1, k.pend.len).fillCircle(0.5, k.pend.len, k.pend.len > 5 ? 2 : 1.2);
+    }
+    let n = 0;
+    scene.time.delayedCall(k.phase, () => scene.time.addEvent({ delay: 1000, loop: true, callback: () => {
+      n++;
+      hand.angle = (n % 60) * 6;
+      if (rod) scene.tweens.add({ targets: rod, angle: (n % 2 ? 1 : -1) * 14, duration: 900, ease: 'Sine.easeInOut' });
+      const p = getPam();
+      if (!p) return;
+      const d = Math.hypot(p.x - k.cx, p.y - k.cy);
+      if (d < 150) playSfx('tick', { volume: 0.5 * Math.pow(1 - d / 150, 1.6), pitchVar: 0.05 });
+    } }));
+  }
 }
