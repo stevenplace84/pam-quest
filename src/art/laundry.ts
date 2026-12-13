@@ -7,13 +7,13 @@ import Phaser from 'phaser';
 import type { Block } from '../map/blocks';
 
 const T = 16;
-const OX = 0, OY = 11; // top-left tile of the laundry screen
+const OX = 0, OY = 7; // art is authored in rows 11-21; the room really sits OY (=7) rows higher (floor y5-13) so its SE corner meets the kitchen's NW opening
 export const LAUNDRY_BLOCKS: Block[] = [
-  { x: 5, y: 12, w: 1, h: 8, color: '#ffffff', label: 'cabs', painted: true },   // safe + tall cabinets + counter run (west wall)
-  { x: 10, y: 15, w: 1, h: 3, color: '#c3c7cd', label: 'W/D', painted: true },   // shelf + stacked washer/dryer (east wall)
+  { x: 5, y: 5, w: 1, h: 8, color: '#ffffff', label: 'cabs', painted: true },   // safe + tall cabinets + counter run (west wall)
+  { x: 10, y: 8, w: 1, h: 3, color: '#c3c7cd', label: 'W/D', painted: true },   // shelf + stacked washer/dryer (east wall)
 ];
 /** Tiles of the striped runner (footsteps sound like carpet). */
-export const LAUNDRY_RUG = { x: 8, y: 14, h: 5 };
+export const LAUNDRY_RUG = { x: 8, y: 7, h: 5 };
 
 let seed = 11;
 const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
@@ -24,7 +24,7 @@ const GR = '#1f212b';
 
 export function paintLaundry(scene: Phaser.Scene, rows: string[]): void {
   if (scene.textures.exists('laundry-art')) scene.textures.remove('laundry-art');
-  const tex = scene.textures.createCanvas('laundry-art', 16 * T, 11 * T);
+  const tex = scene.textures.createCanvas('laundry-art', 16 * T, 15 * T);
   if (!tex) return;
   const c = tex.getContext();
   // r(): rect in px relative to global tile (gx,gy)
@@ -34,18 +34,18 @@ export function paintLaundry(scene: Phaser.Scene, rows: string[]): void {
   const disc = (gx: number, gy: number, cx: number, cy: number, rad: number, col: string) => {
     c.fillStyle = col; c.beginPath(); c.arc((gx - OX) * T + cx, (gy - OY) * T + cy, rad, 0, 7); c.fill();
   };
-  const ch = (x: number, y: number) => rows[y]?.[x];
+  const ch = (x: number, y: number) => rows[y - OY]?.[x];
   const isFloor = (x: number, y: number) => ch(x, y) === '.' || ch(x, y) === 'E';
 
   // Walls + floor for the laundry room and the corridor to the kitchen (x4-15).
   for (let y = 11; y <= 21; y++) for (let x = 4; x <= 15; x++) {
     const k = ch(x, y);
-    if (k === '.' ) {
+    if (k === '.') {
       r(x, y, 0, 0, T, T, (x + y) % 2 ? '#e6dcc6' : '#eadfca');
       r(x, y, T - 1, 0, 1, T, '#c9b99a'); r(x, y, 0, T - 1, T, 1, '#c9b99a'); // beige grout
       if (rnd() < 0.5) r(x, y, 3 + (rnd() * 9 | 0), 3 + (rnd() * 9 | 0), 1, 1, '#d8ccb0');
-    } else if (k === '#') {
-      if (x < 5 || x > 15 || ![-1,0,1].some(dy => [-1,0,1].some(dx => isFloor(x + dx, y + dy)))) continue;
+    } else if (k === '#' || k === '0') {
+      if (x < 5 || x > 15 || ![-1,0,1].some(dy => [-1,0,1].some(dx => (x <= 11 || dx === 0 || dy === 0) && isFloor(x + dx, y + dy)))) continue;
       r(x, y, 0, 0, T, T, WALL);
       for (let i = 0; i < 6; i++) r(x, y, rnd() * 15 | 0, rnd() * 15 | 0, 1, 1, WALL_D);
       if (isFloor(x, y + 1)) r(x, y, 0, T - 3, T, 3, TRIM);          // baseboards on the side facing the room
@@ -54,7 +54,7 @@ export function paintLaundry(scene: Phaser.Scene, rows: string[]): void {
       if (isFloor(x - 1, y)) r(x, y, 0, 0, 3, T, TRIM);
     }
   }
-  r(11, 12, 0, 0, 3, T, TRIM_L); r(11, 13, 0, 0, 3, T, TRIM_L); // casing on the laundry's east-wall opening (leads straight east to the kitchen)
+  r(11, 19, 0, 0, 3, T, TRIM_L); r(11, 20, 0, 0, 3, T, TRIM_L); // casing on the laundry's east-wall opening (leads straight east to the kitchen)
 
   // Exterior doors (x7-8): dark-wood frame, white door, half window with mini-blinds, knob.
   for (const y of [11, 21]) {
@@ -127,20 +127,20 @@ export function paintLaundry(scene: Phaser.Scene, rows: string[]): void {
   r(5, 11, 2, 2, 12, 11, '#a8742e'); r(5, 11, 3, 3, 10, 9, '#3a2a1e'); for (let i = 0; i < 6; i++) r(5, 11, 4 + (i % 3) * 3, 4 + (i / 3 | 0) * 4, 2, 2, ['#e8e0c0', '#4a7ab0', '#c8a040'][i % 3]); // amber curio shadow box
 
   tex.refresh();
-  scene.add.image(OX * T, OY * T, 'laundry-art').setOrigin(0).setDepth(5);
+  scene.add.image(0, 0, 'laundry-art').setOrigin(0).setDepth(5);
 }
 
 interface Api { interactables: { add(i: any): any }; dialog: { open(t: string, top?: boolean): void } }
 const SPOTS: { x: number; y: number; lines: string[]; reach?: number }[] = [
-  { x: 5.5, y: 13, lines: ['A Liberty gun safe.\nIt is locked. Pam does\nnot know the code.', 'Snacks live on top.\nThe good stuff lives\ninside. Maybe.'] },
-  { x: 5.5, y: 17.5, lines: ['An antique mantel clock.\nIt ticks. Mostly\non time.'] },
-  { x: 5.5, y: 18.6, lines: ['A little red Santa car.\nIt is only December\nin here.'] },
-  { x: 5.5, y: 19.5, lines: ['The chalkboard reads:\nDecember. Christmas\nis the 25th!'] },
-  { x: 10.5, y: 16.8, lines: ['Stacked washer and\ndryer. One of them\neats socks.', 'The dryer is done.\nIt has been done\nfor a while.'] },
-  { x: 9.5, y: 11.5, lines: ['A barometer. It says\nchange. Sounds right.'] },
-  { x: 9.5, y: 21.5, lines: ['Fire extinguisher and\na fly swatter. Pam is\nready for anything.'] },
-  { x: 6.5, y: 21.5, lines: ['Mardi Gras fleur-de-lis.\nLaissez les bons\ntemps rouler!'] },
-  { x: 6.5, y: 11.5, lines: ['Welcome! Please wipe\nyour feet. Joe\nwill not.'] },
+  { x: 5.5, y: 6, lines: ['A Liberty gun safe.\nIt is locked. Pam does\nnot know the code.', 'Snacks live on top.\nThe good stuff lives\ninside. Maybe.'] },
+  { x: 5.5, y: 10.5, lines: ['An antique mantel clock.\nIt ticks. Mostly\non time.'] },
+  { x: 5.5, y: 11.6, lines: ['A little red Santa car.\nIt is only December\nin here.'] },
+  { x: 5.5, y: 12.5, lines: ['The chalkboard reads:\nDecember. Christmas\nis the 25th!'] },
+  { x: 10.5, y: 9.8, lines: ['Stacked washer and\ndryer. One of them\neats socks.', 'The dryer is done.\nIt has been done\nfor a while.'] },
+  { x: 9.5, y: 4.5, lines: ['A barometer. It says\nchange. Sounds right.'] },
+  { x: 9.5, y: 14.5, lines: ['Fire extinguisher and\na fly swatter. Pam is\nready for anything.'] },
+  { x: 6.5, y: 14.5, lines: ['Mardi Gras fleur-de-lis.\nLaissez les bons\ntemps rouler!'] },
+  { x: 6.5, y: 4.5, lines: ['Welcome! Please wipe\nyour feet. Joe\nwill not.'] },
 ];
 export function setupLaundry(api: Api): void {
   for (const s of SPOTS) {
