@@ -39,12 +39,13 @@ export function paintMasterBed(scene: Phaser.Scene) {
   r(gx(2) + 1, gy(33) + 2, 12, 8, '#f6f6f6'); r(gx(2) + 1, gy(33) + 2, 12, 1, '#3d5f9a'); r(gx(2) + 1, gy(33) + 9, 12, 1, '#3d5f9a');
   r(gx(3) + 4, gy(33) + 9, 7, 6, '#ffffff'); r(gx(3) + 4, gy(33) + 9, 7, 1, '#cfd3d8');
 
-  // West exterior door (rows 37-38): white door, window with blinds, dark curtain panel.
+  // West exterior door (rows 37-38): white 6-panel door with a blinds window, brass knob, dark frame, curtain panel at its side.
   r(gx(0), gy(37) - 2, T, 2 * T + 4, TRIM);
-  r(gx(0) + 2, gy(37), 11, 2 * T, '#f2f2ee');
-  r(gx(0) + 4, gy(37) + 3, 7, 12, '#9fb4c4'); for (let y = gy(37) + 4; y < gy(37) + 15; y += 2) r(gx(0) + 4, y, 7, 1, '#d8dde0');
-  r(gx(0) + 11, gy(37) + 15, 2, 2, '#c8a45a');
-  r(gx(0) + 1, gy(37) - 1, 5, 2 * T + 2, '#2a2024', 0.9);
+  r(gx(0) + 2, gy(37), 12, 2 * T, '#f4f4f0');
+  for (const [px, py, pw, ph] of [[4, 2, 8, 9], [4, 13, 8, 4], [4, 19, 8, 4], [4, 25, 8, 5]] as const) { r(gx(0) + px, gy(37) + py, pw, ph, '#e4e4de'); r(gx(0) + px + 1, gy(37) + py + 1, pw - 2, ph - 2, '#f9f9f6'); }
+  r(gx(0) + 5, gy(37) + 3, 6, 7, '#9fb4c4'); for (let y = gy(37) + 4; y < gy(37) + 10; y += 2) r(gx(0) + 5, y, 6, 1, '#d8dde0');
+  r(gx(0) + 11, gy(37) + 17, 2, 2, '#d4a840'); r(gx(0) + 11, gy(37) + 16, 2, 1, '#8a6a20');
+  r(gx(0) + 1, gy(37) - 2, 2, 2 * T + 2, '#3a3236', 0.95);
 
   // Bed: dark lattice headboard against the north wall, yellow floral quilt, gray/cream pillows.
   r(gx(7), gy(34), 3 * T, 22, BLK); r(gx(7) + 2, gy(34) + 3, 3 * T - 4, 17, BLK2);
