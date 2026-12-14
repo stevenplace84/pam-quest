@@ -10,8 +10,8 @@ export const SONGS: Record<string, Song> = {
   yard: YARD_SONG,
   house: HOUSE_SONG,
   garage: GARAGE_SONG,
-  disco: DISCO_SONG,
-  disco2: DISCO_SONG_B,
+  disco: DISCO_SONG_B, // Punch Bowl Stomp plays first
+  disco2: DISCO_SONG,   // Boogie Shed Fever (jukebox)
 };
 
 export const AREA_SONG: Record<string, string> = {
