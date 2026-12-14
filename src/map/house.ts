@@ -64,7 +64,7 @@ S(0, 3, 1, 1, 14, 9, 'master-bed');       S(0, 3, 15, 3, 15, 4, 'hall');
 S(0, 3, 0, 4, 0, 5, 'master-bed', 'E');   // west door to outside
 S(0, 3, 2, 0, 3, 0, 'master-bed');        // north-wall door (left side) up to the master bath
 S(0, 2, 1, 1, 6, 10, 'master-bath');
-S(0, 2, 8, 1, 14, 9, 'guest-bath');       S(0, 2, 15, 4, 15, 5, 'hall');
+S(0, 2, 9, 1, 14, 9, 'guest-bath');       S(0, 2, 15, 4, 15, 5, 'hall');
 
 // Kitchen furniture (screen (1,1): origin KX,KY). Placeholder blocks; real art comes later.
 const KX = SC, KY = SR;
