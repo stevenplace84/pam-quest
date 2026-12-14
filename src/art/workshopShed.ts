@@ -3,6 +3,7 @@
 // Door = south wall tiles x7-8 (unchanged). Big workbench sits on the NORTH wall, opposite the door.
 import Phaser from 'phaser';
 import type { Block } from '../map/blocks';
+import { playSfx } from '../audio/sfx';
 
 const wb = (x: number, y: number, w: number, h: number): Block => ({ x, y, w, h, color: '#000', painted: true });
 export const WORKSHOP_BLOCKS: Block[] = [
@@ -130,4 +131,87 @@ export function paintWorkshopShed(scene: Phaser.Scene) {
   r(200, 140, 10, 10, '#d8a52a'); r(212, 142, 9, 8, '#4a7ab8'); r(202, 134, 8, 6, '#e8e4d0');
   r(20, 142, 12, 12, '#2f6fb0'); r(20, 142, 12, 2, '#1d4a7a'); r(34, 146, 8, 8, '#555');
   g.setDepth(1);
+}
+
+type Api = { interactables: { add(i: any): any }; dialog: { open(t: string, top?: boolean): void } };
+
+/** Whimsical E-interactions for the workshop items. Each spot cycles through its actions (small animation + sfx + dialog line). */
+export function setupWorkshopShed(scene: Phaser.Scene, api: Api) {
+  const col = (c: string) => parseInt(c.slice(1), 16);
+  // temp graphic drawn relative to (x,y); returns it for tweening, destroyed after `life` ms
+  const gfx = (x: number, y: number, draw: (r: (x: number, y: number, w: number, h: number, c: string) => void) => void, life = 1200) => {
+    const g = scene.add.graphics().setPosition(x, y).setDepth(3);
+    draw((rx, ry, w, h, c) => g.fillStyle(col(c), 1).fillRect(rx, ry, w, h));
+    scene.time.delayedCall(life, () => g.destroy());
+    return g;
+  };
+  const star = (x: number, y: number, c = '#fff6a0') => {
+    const g = gfx(x, y, r => { r(-1, -3, 2, 6, c); r(-3, -1, 6, 2, c); }, 600);
+    scene.tweens.add({ targets: g, alpha: 0, y: y - 6, angle: 90, duration: 600 });
+  };
+  const shake = (g: Phaser.GameObjects.Graphics, amp = 1.5, n = 6) =>
+    scene.tweens.add({ targets: g, x: g.x + amp, duration: 50, yoyo: true, repeat: n });
+  const hop = (g: Phaser.GameObjects.Graphics, dy = 5) => scene.tweens.add({ targets: g, y: g.y - dy, duration: 150, yoyo: true });
+  const seq = (steps: [number, () => void][]) => steps.forEach(([ms, f]) => scene.time.delayedCall(ms, f));
+
+  const spot = (x: number, y: number, reach: number, actions: { line: string; run: () => void }[]) => {
+    let n = 0;
+    api.interactables.add({ center: () => ({ x, y }), reach, onInteract: () => { const a = actions[n++ % actions.length]; a.run(); api.dialog.open(a.line); } });
+  };
+
+  // ----- dye bottles + parts cabinet (left of bench) -----
+  spot(80, 58, 28, [
+    { line: 'The dye bottles all lean in to gossip.', run: () => { for (const x of [60, 65, 70, 75, 80, 85, 90]) { const g = gfx(x, 22, r => r(0, 0, 3, 6, '#e6c040'), 900); hop(g, 3 + (x % 3)); } playSfx('tick'); } },
+    { line: 'A tiny drawer pops out. Just one lonely washer.', run: () => { const g = gfx(54, 10, r => { r(0, 0, 4, 2, '#a8a294'); r(1, 0, 2, 1, '#e8e8e8'); }, 1200); scene.tweens.add({ targets: g, y: 17, duration: 200, yoyo: true, hold: 700 }); playSfx('pantryCreak', { volume: 0.2 }); } },
+  ]);
+  // ----- bench middle: blinds, hanging tools -----
+  spot(128, 58, 30, [
+    { line: 'Clack-clack! The blinds do a little wave.', run: () => { for (let i = 0; i < 5; i++) { const g = gfx(112, 5 + i * 3, r => r(0, 0, 32, 1, '#9aa0a8'), 900); scene.tweens.add({ targets: g, y: g.y + 5, duration: 120, delay: i * 70, yoyo: true }); } seq([[0, () => playSfx('tick')], [150, () => playSfx('tick')], [300, () => playSfx('tick')]]); } },
+    { line: 'The hanging brushes sway like they are dancing.', run: () => { for (const x of [66, 72]) { const g = scene.add.graphics().setPosition(x + 1, 2).setDepth(3); g.fillStyle(col('#d8d0b0'), 1).fillRect(-1, 0, 3, 12); scene.tweens.add({ targets: g, angle: 14, duration: 180, yoyo: true, repeat: 3 }); scene.time.delayedCall(1500, () => g.destroy()); } playSfx('swipe', { volume: 0.2 }); } },
+    { line: 'The ear protectors say: shh, listen.', run: () => { const g = scene.add.graphics().setPosition(55, 2).setDepth(3); g.fillStyle(col('#e6a82a'), 1).fillRect(-5, 4, 6, 5).fillRect(1, 4, 6, 5); scene.tweens.add({ targets: g, angle: -12, duration: 220, yoyo: true, repeat: 3 }); scene.time.delayedCall(1500, () => g.destroy()); playSfx('blip', { volume: 0.2 }); } },
+  ]);
+  // ----- leather stamping -----
+  spot(158, 58, 28, [
+    { line: 'THUNK! Pam stamps a star into the leather.', run: () => {
+      const m = scene.add.graphics().setPosition(184, 24).setDepth(3); m.fillStyle(col('#9a6a32'), 1).fillRect(-2, 0, 4, 12).fillStyle(col('#caa064'), 1).fillRect(-6, -2, 12, 5);
+      scene.tweens.add({ targets: m, angle: -50, duration: 200, yoyo: true, hold: 60, onYoyo: () => { playSfx('thwack', { volume: 0.5 }); star(160, 31); gfx(158, 30, r => r(0, 0, 4, 2, '#5a3a1a'), 3000); } });
+      scene.time.delayedCall(700, () => m.destroy());
+    } },
+    { line: 'The wooden mallet is her favorite. She named it Doug.', run: () => { const m = scene.add.graphics().setPosition(176, 26).setDepth(3); m.fillStyle(col('#9a6a32'), 1).fillRect(-2, 0, 4, 10).fillStyle(col('#caa064'), 1).fillRect(-6, -3, 12, 5); scene.tweens.add({ targets: m, angle: 360, duration: 600 }); scene.time.delayedCall(700, () => m.destroy()); playSfx('swipe', { volume: 0.3 }); } },
+  ]);
+  // ----- right bench: shelf cans, plywood, parts drawer -----
+  spot(196, 58, 28, [
+    { line: 'The paint cans do the wave. Ta-da!', run: () => { [152, 158, 164, 170, 190, 196].forEach((x, i) => { const g = gfx(x, 8, r => r(0, 0, 5, 7, ['#d8a52a', '#d8d4c4', '#c8b24a', '#e8e4d0', '#4a7ab8', '#d8a52a'][i]), 1000); scene.tweens.add({ targets: g, y: 3, duration: 130, delay: i * 90, yoyo: true }); }); playSfx('blip', { volume: 0.2 }); } },
+    { line: 'Plywood sheets. Pam gives them a polite pat.', run: () => { star(150, 56); star(180, 58); playSfx('thwack', { volume: 0.25 }); } },
+    { line: 'A drawer slides out. Inside: a single sock.', run: () => { const g = gfx(186, 12, r => { r(0, 0, 10, 3, '#caa064'); r(4, 1, 2, 1, '#555'); }, 1300); scene.tweens.add({ targets: g, y: 19, duration: 200, yoyo: true, hold: 800 }); playSfx('pantryCreak', { volume: 0.2 }); } },
+  ]);
+  // ----- red tool chest + river painting -----
+  spot(32, 58, 28, [
+    { line: 'The drawer opens. A rubber duck! Squeak!', run: () => { const d = gfx(26, 28, r => { r(0, 0, 14, 4, '#6a0e0e'); }, 1400); scene.tweens.add({ targets: d, y: 36, duration: 220, yoyo: true, hold: 900 }); const duck = gfx(30, 32, r => { r(0, 2, 8, 5, '#f4d030'); r(5, 0, 4, 4, '#f4d030'); r(8, 1, 3, 1, '#e8801a'); r(7, 1, 1, 1, '#222'); }, 1300); scene.tweens.add({ targets: duck, y: 24, duration: 260, delay: 250, yoyo: true, hold: 500 }); playSfx('pantryCreak', { volume: 0.2 }); seq([[350, () => playSfx('blip', { volume: 0.5 })]]); } },
+    { line: 'The river painting: gelato not included.', run: () => { star(24, 6); star(44, 12); star(34, 8, '#ffffff'); playSfx('heart', { volume: 0.3 }); } },
+  ]);
+  // ----- clamp wall -----
+  spot(8, 62, 26, [
+    { line: 'Clamp clamp clamp! They hold hands.', run: () => { [34, 42, 50, 58, 66, 74, 82].forEach((y, i) => scene.time.delayedCall(i * 90, () => { const g = gfx(1, y, r => r(0, -1, 5, 5, '#fff6a0'), 160); g.setAlpha(0.8); playSfx('tick', { volume: 0.35 }); })); } },
+    { line: 'A yellow clamp winks at Pam.', run: () => { const g = gfx(1, 58, r => { r(0, -1, 5, 5, '#e0b820'); r(1, 0, 1, 1, '#222'); }, 900); shake(g, 1, 4); playSfx('blip', { volume: 0.25 }); } },
+  ]);
+  // ----- CNC -----
+  spot(32, 120, 28, [
+    { line: 'The CNC screen shows a smiley. Aww.', run: () => { const s = gfx(27, 89, r => { r(0, 0, 10, 6, '#8ad0f0'); r(2, 1, 1, 2, '#103050'); r(7, 1, 1, 2, '#103050'); r(2, 4, 6, 1, '#103050'); }, 1500); scene.tweens.add({ targets: s, alpha: 0.4, duration: 180, yoyo: true, repeat: 3 }); seq([[0, () => playSfx('blip')], [200, () => playSfx('blip', { pitchVar: 0.3 })]]); } },
+    { line: 'Bzzzt! It carves a tiny heart in the plywood.', run: () => { const g = gfx(28, 106, r => { r(0, 0, 3, 2, '#b01c1c'); r(5, 0, 3, 2, '#b01c1c'); r(0, 2, 8, 2, '#b01c1c'); r(2, 4, 4, 1, '#b01c1c'); }, 4000); g.setAlpha(0); scene.tweens.add({ targets: g, alpha: 1, duration: 900 }); const sp = gfx(30, 98, r => r(0, 0, 4, 6, '#2a2a2a'), 1000); scene.tweens.add({ targets: sp, y: 104, duration: 450, yoyo: true }); playSfx('hiss', { volume: 0.4 }); } },
+  ]);
+  // ----- red stool -----
+  spot(88, 76, 22, [
+    { line: 'Wheee! The stool spins. Squeak squeak.', run: () => { const g = gfx(88, 66, r => r(-8, 0, 16, 6, '#e0402c'), 900); scene.tweens.add({ targets: g, scaleX: 0.15, duration: 120, yoyo: true, repeat: 3 }); seq([[0, () => playSfx('blip', { volume: 0.3 })], [200, () => playSfx('blip', { volume: 0.3, pitchVar: 0.4 })], [400, () => playSfx('blip', { volume: 0.3 })]]); } },
+  ]);
+  // ----- miter saw -----
+  spot(212, 72, 28, [
+    { line: 'WHIRRR! Pam wisely keeps all ten fingers.', run: () => { const b = scene.add.graphics().setPosition(224, 66).setDepth(3); b.fillStyle(col('#c8ccd2'), 1).fillCircle(0, 0, 7); b.fillStyle(col('#555'), 1).fillRect(-1, -7, 2, 3).fillRect(-1, 4, 2, 3).fillRect(-7, -1, 3, 2).fillRect(4, -1, 3, 2); scene.tweens.add({ targets: b, angle: 720, duration: 900 }); scene.time.delayedCall(950, () => b.destroy()); playSfx('hiss', { volume: 0.5 }); const lamp = gfx(228, 38, r => r(0, 0, 6, 8, '#fff6a0'), 700); scene.tweens.add({ targets: lamp, alpha: 0.2, duration: 100, yoyo: true, repeat: 3 }); } },
+  ]);
+  // ----- east wall: paper roll, cord reel, saw blade -----
+  spot(244, 46, 24, [
+    { line: 'Pam tears off a paper towel. Very tidy.', run: () => { const g = gfx(243, 38, r => r(0, 0, 9, 8, '#f6f2e0'), 1200); g.setScale(1, 0.1); scene.tweens.add({ targets: g, scaleY: 1, duration: 300, yoyo: true, hold: 500 }); playSfx('swipe', { volume: 0.4 }); } },
+    { line: 'The orange cord reel unspools itself. Zzzzip!', run: () => { const g = scene.add.graphics().setPosition(248, 62).setDepth(3); g.fillStyle(col('#ffa030'), 1).fillCircle(0, 0, 3); g.fillStyle(col('#e8e8e8'), 1).fillRect(-1, -1, 2, 2); scene.tweens.add({ targets: g, angle: 1080, duration: 800 }); scene.time.delayedCall(900, () => g.destroy()); seq([0, 100, 200, 300, 400, 500].map(m => [m, () => playSfx('tick', { volume: 0.3 })] as [number, () => void])); } },
+    { line: 'The saw blade gleams. Ooh, shiny.', run: () => { star(220, 7, '#ffffff'); star(228, 15, '#ffffff'); playSfx('heart', { volume: 0.3 }); } },
+  ]);
 }
