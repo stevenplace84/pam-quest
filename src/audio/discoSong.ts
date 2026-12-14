@@ -1,5 +1,5 @@
 // Two original disco grooves for Joe's renovated shed (jukebox swaps between them).
-// "Boogie Shed Fever": A minor, 118 BPM. "Punch Bowl Stomp": D minor, 126 BPM. Four-on-the-floor kick,
+// "Boogie Shed Fever": A minor, 124 BPM. "Punch Bowl Stomp": D minor, 126 BPM. Four-on-the-floor kick,
 // off-beat open hats, octave-bouncing bass, electric-piano stabs, sparkly arps and a flute hook.
 import type { Section, Song } from './yardSong';
 
@@ -26,11 +26,22 @@ const ECHO_A = [
   '-:4 b5:2 d6:2', 'e6:4 g6:4', 'f6:2 e6:2 c6:4', 'b5:4 g#5:4',
 ];
 
+const PROG_A2 = ['Am7', 'Fmaj7', 'Dm7', 'E7', 'Am7', 'Fmaj7', 'G7', 'E7'];
+const HOOK_C = [
+  'e5:2 a5:2 c6:2 b5:2', 'a5:6 -:2', 'f5:2 a5:2 d6:2 c6:2', 'b5:2 g#5:2 e5:4',
+  'e5:2 a5:2 c6:2 e6:2', 'd6:2 c6:2 a5:4', 'b5:2 d6:2 g5:2 f5:2', 'g#5:2 b5:2 e6:4',
+];
+
+// 8 sections x 8 bars = 64 bars (~2:04 at 124 BPM); the outro falls back into the intro so the loop is seamless.
 const SECTIONS_A: Section[] = [
-  { name: 'intro',  chords: PROG_A, arp: 'none',    bass: 'disco', drums: 'disco', padVoice: 'epiano' },
-  { name: 'groove', chords: PROG_A, lead: HOOK_A, arp: 'sparkle', bass: 'disco', drums: 'disco', padVoice: 'epiano' },
-  { name: 'break',  chords: PROG_A, bell: ECHO_A, bellOctave: 0, arp: 'sparse', bass: 'pedal', drums: 'none', padVoice: 'epiano' },
-  { name: 'peak',   chords: PROG_A, lead: HOOK_A, bell: HOOK_A, bellOctave: 12, arp: 'sparkle', bass: 'disco', drums: 'disco', padVoice: 'epiano' },
+  { name: 'intro',     chords: PROG_A,  arp: 'sparse',  bass: 'pedal', drums: 'disco', padVoice: 'epiano' },
+  { name: 'groove',    chords: PROG_A,  arp: 'none',    bass: 'disco', drums: 'disco', padVoice: 'epiano' },
+  { name: 'hook',      chords: PROG_A,  lead: HOOK_A, arp: 'sparkle', bass: 'disco', drums: 'disco', padVoice: 'epiano' },
+  { name: 'build',     chords: PROG_A2, lead: HOOK_C, arp: 'flow', bass: 'groove', drums: 'disco', padVoice: 'epiano' },
+  { name: 'breakdown', chords: PROG_A,  bell: ECHO_A, bellOctave: 0, arp: 'sparse', bass: 'pedal', drums: 'none', padVoice: 'epiano' },
+  { name: 'peak',      chords: PROG_A,  lead: HOOK_A, bell: HOOK_A, bellOctave: 12, arp: 'sparkle', bass: 'disco', drums: 'disco', padVoice: 'epiano' },
+  { name: 'peak2',     chords: PROG_A2, lead: HOOK_C, bell: HOOK_C, bellOctave: 12, arp: 'sparkle', bass: 'disco', drums: 'disco', padVoice: 'epiano' },
+  { name: 'outro',     chords: PROG_A,  arp: 'flow',    bass: 'roots', drums: 'disco', padVoice: 'epiano' },
 ];
 
 const PROG_B = ['Dm7', 'Dm7', 'Gm7', 'Gm7', 'C7', 'Bbmaj7', 'A7', 'A7'];
@@ -39,11 +50,27 @@ const HOOK_B = [
   'e5:2 g5:2 c6:2 bb5:2', 'a5:2 bb5:2 d6:4', 'c#6:2 e6:2 a5:2 e5:2', 'a5:6 -:2',
 ];
 
-const SECTIONS_B: Section[] = [
-  { name: 'intro',  chords: PROG_B, arp: 'sparkle', bass: 'disco', drums: 'disco', padVoice: 'epiano' },
-  { name: 'groove', chords: PROG_B, lead: HOOK_B, arp: 'sparkle', bass: 'disco', drums: 'disco', padVoice: 'epiano' },
-  { name: 'peak',   chords: PROG_B, lead: HOOK_B, bell: HOOK_B, bellOctave: 12, arp: 'flow', bass: 'disco', drums: 'disco', padVoice: 'epiano' },
+const PROG_B2 = ['Gm7', 'C7', 'Bbmaj7', 'A7', 'Dm7', 'Gm7', 'C7', 'A7'];
+const HOOK_B2 = [
+  'd6:2 c6:2 bb5:2 a5:2', 'g5:6 -:2', 'e5:2 g5:2 bb5:2 c6:2', 'a5:2 g5:2 e5:4',
+  'f5:2 a5:2 d6:2 f6:2', 'e6:2 d6:2 bb5:4', 'c6:2 bb5:2 g5:2 e5:2', 'c#6:2 e6:2 a5:4',
+];
+const ECHO_B = [
+  '-:4 f6:2 e6:2', 'd6:6 -:2', '-:4 d6:2 f6:2', 'e6:6 -:2',
+  '-:4 a5:2 d6:2', 'bb5:4 g5:4', '-:4 e6:2 c6:2', 'c#6:4 a5:4',
 ];
 
-export const DISCO_SONG: Song = { bpm: 118, chords: CHORDS, sections: SECTIONS_A, volume: 0.85 };
+// Also 64 bars (~2:02 at 126 BPM).
+const SECTIONS_B: Section[] = [
+  { name: 'intro',     chords: PROG_B,  arp: 'sparkle', bass: 'pedal', drums: 'disco', padVoice: 'epiano' },
+  { name: 'groove',    chords: PROG_B,  arp: 'none',    bass: 'disco', drums: 'disco', padVoice: 'epiano' },
+  { name: 'hook',      chords: PROG_B,  lead: HOOK_B, arp: 'sparkle', bass: 'disco', drums: 'disco', padVoice: 'epiano' },
+  { name: 'build',     chords: PROG_B2, lead: HOOK_B2, arp: 'flow', bass: 'groove', drums: 'disco', padVoice: 'epiano' },
+  { name: 'breakdown', chords: PROG_B,  bell: ECHO_B, bellOctave: 0, arp: 'sparse', bass: 'pedal', drums: 'none', padVoice: 'epiano' },
+  { name: 'peak',      chords: PROG_B,  lead: HOOK_B, bell: HOOK_B, bellOctave: 12, arp: 'sparkle', bass: 'disco', drums: 'disco', padVoice: 'epiano' },
+  { name: 'peak2',     chords: PROG_B2, lead: HOOK_B2, bell: HOOK_B2, bellOctave: 12, arp: 'sparkle', bass: 'disco', drums: 'disco', padVoice: 'epiano' },
+  { name: 'outro',     chords: PROG_B,  arp: 'flow',    bass: 'roots', drums: 'disco', padVoice: 'epiano' },
+];
+
+export const DISCO_SONG: Song = { bpm: 124, chords: CHORDS, sections: SECTIONS_A, volume: 0.85 };
 export const DISCO_SONG_B: Song = { bpm: 126, chords: CHORDS, sections: SECTIONS_B, volume: 0.85 };
