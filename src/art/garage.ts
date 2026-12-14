@@ -20,7 +20,9 @@ export const GARAGE_BLOCKS: Block[] = [
   b(14, 1, 2, 2, '#5a3a26'),  // wooden machinist chest
   // left screen, west wall + middle
   b(1, 4, 2, 2, '#8a9096'),   // lathe
-  b(1, 7, 2, 2, '#5a6068'),   // band saw
+  b(1, 7, 2, 3, '#5a6068'),   // antique band saw + drill press + oil can (south wall, left tile)
+  b(6, 8, 1, 2, '#8a9096'),   // gray metal drawer cabinet
+  b(7, 9, 1, 1, '#222'),      // black box fan
   b(7, 5, 3, 3, '#6a4a30'),   // round table + 4 stools
   // right screen
   b(17, 1, 1, 2, '#e8c040'),  // Mobilgas pump
@@ -80,8 +82,18 @@ export function paintGarage(scene: Phaser.Scene) {
   // ---- LEFT SCREEN floor furniture ----
   // Lathe (gray bed with headstock + chuck) on the west wall.
   r(gx(1), gx(4), 2 * T, 2 * T, STEEL); r(gx(1), gx(4) + 4, 2 * T, 5, '#aab0b6'); r(gx(1) + 2, gx(4) + 10, 12, 10, STEEL2); r(gx(1) + 20, gx(4) + 14, 8, 14, STEEL2); r(gx(1), gx(5) + 8, 2 * T, 3, BLACK);
-  // Industrial band saw (jigsaw): black cabinet with tall arm.
-  r(gx(1), gx(7), 2 * T, 2 * T, '#3a3e44'); r(gx(1) + 4, gx(7) + 2, 6, 24, STEEL); r(gx(1) + 6, gx(7), 20, 4, STEEL); r(gx(1) + 12, gx(7) + 10, 18, 4, '#aab0b6');
+  // Antique band saw (gray wheel housing, red badge, table) + drill press column + red oil can with cardboard box, SW corner.
+  r(gx(1) + 8, gx(7) + 2, 14, 22, '#9aa0a6'); r(gx(1) + 12, gx(7) + 8, 6, 5, RED); r(gx(1) + 4, gx(7) + 24, 26, 4, '#6a6e72'); r(gx(1) + 10, gx(7) + 28, 12, 14, '#8a9096');
+  r(gx(2) + 12, gx(7), 3, 36, '#6a6e72'); r(gx(2) + 6, gx(7) + 6, 12, 5, '#b0b4ba'); r(gx(2) + 6, gx(7) - 4, 10, 5, '#e8e8e4'); // drill press + white lamp
+  r(gx(1) + 2, gx(9) + 2, 12, 12, '#b8202a'); r(gx(1), gx(8) + 6, 16, 10, '#c8a070');
+  // Gray metal file cabinet, black box fan, yellow vinyl stool.
+  r(gx(6), gx(8), T, 2 * T, '#9aa0a6'); for (let i = 0; i < 6; i++) r(gx(6) + 2, gx(8) + 2 + i * 5, 12, 3, '#7a8086');
+  r(gx(7) + 1, gx(9) + 1, 14, 14, '#202124'); r(gx(7) + 4, gx(9) + 4, 8, 8, '#3a3b3e'); r(gx(8) + 2, gx(8) + 2, 10, 8, '#e0c060');
+  // South wall (row 10): Goodyear sign, framed photos, Starrett chart, 'Mechanic on duty' banner, red door panel on the far left.
+  r(gx(1) + 2, 10 * T + 1, 14, 14, '#202124'); r(gx(1) + 4, 10 * T + 3, 10, 6, '#e8c020');
+  r(gx(2) + 6, 10 * T + 2, 10, 12, '#26272a'); r(gx(2) + 8, 10 * T + 4, 6, 8, '#d0d0cc');
+  r(gx(6) + 2, 10 * T + 2, 14, 12, '#d8d4c8'); r(gx(6) + 4, 10 * T + 4, 10, 8, '#c8503a');
+  r(gx(8) + 4, 10 * T + 1, 6, 14, '#2a4a8a'); r(gx(8) + 5, 10 * T + 3, 4, 9, '#e8e8e4');
   // Round wood table with four leather tan stools.
   r(gx(8), gx(6) + 2, 20, 20, WOOD2, 0); g.fillStyle(hex('#6a4a30')).fillCircle(gx(8) + 8, gx(6) + 8, 10); g.fillStyle(hex('#8a6240')).fillCircle(gx(8) + 8, gx(6) + 7, 9);
   for (const [sx, sy] of [[7, 6], [9, 6], [8, 5], [8, 7]] as const) { g.fillStyle(hex('#b8743a')).fillCircle(gx(sx) + 8, gx(sy) + 8, 6); g.fillStyle(hex('#d08a4a')).fillCircle(gx(sx) + 8, gx(sy) + 7, 5); }
