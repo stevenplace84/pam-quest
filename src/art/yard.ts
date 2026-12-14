@@ -755,7 +755,9 @@ function drawTrees(base: Ctx, over: Ctx) {
   for (const b of regions('tT', border).sort((a, b) => a.y1 - b.y1)) {
     const { X, Y, W, H } = px(b);
     const seed = b.x0 * 131 + b.y0 * 977;
-    if (hash(b.x0, b.y0, 50) < 0.55) oak(base, over, X, Y, W, H, seed); else pine(base, over, X, Y, W, H, seed);
+    const isOak = hash(b.x0, b.y0, 50) < 0.55;
+    yardProps.trees.push({ x0: b.x0, y0: b.y0, x1: b.x1, y1: b.y1, kind: isOak ? 'oak' : 'pine' });
+    if (isOak) oak(base, over, X, Y, W, H, seed); else pine(base, over, X, Y, W, H, seed);
   }
 }
 
@@ -825,7 +827,13 @@ function ironChair(g: Ctx, cx: number, cy: number) {
 let buildingBoxes: Box[] = [];
 let tireSwing: [number, number] | null = null;
 /** Pixel positions (top-left of tile) of the painted tire swing and mailboxes, filled by drawYard. */
-export const yardProps = { tire: null as [number, number] | null, mailboxes: [] as [number, number][], planters: [] as [number, number][] };
+export const yardProps = {
+  tire: null as [number, number] | null, mailboxes: [] as [number, number][], planters: [] as [number, number][],
+  /** Top-left pixel of the wall fountain tile; its stream is a live sprite (props/YardProps.ts) so Pam can turn it on. */
+  fountain: null as [number, number] | null,
+  /** Free-standing trees (tile rect + species), so Pam can shake them. */
+  trees: [] as { x0: number; y0: number; x1: number; y1: number; kind: 'oak' | 'pine' }[],
+};
 const inAnyBuilding = (tx: number, ty: number) => buildingBoxes.some(b => tx >= b.x0 && tx <= b.x1 && ty >= b.y0 && ty <= b.y1);
 function mailbox(g: Ctx, X: number, Y: number) {
   shadow(g, () => R(g, X + 8, Y + 12, 8, 3, '#000'), 0.3);
@@ -848,10 +856,9 @@ function fountain(g: Ctx, X: number, Y: number, lights: Ctx) {
   // stone sea-god wall fountain: arched back plate, face spout, shell basin of green water
   R(g, X + 3, Y - 6, 10, 12, C.stone); R(g, X + 4, Y - 7, 8, 1, C.stone); outlineRect(g, X + 3, Y - 6, 10, 12, C.stoneDk);
   R(g, X + 5, Y - 4, 6, 5, C.stoneLt); P(g, X + 6, Y - 2, C.stoneDk); P(g, X + 9, Y - 2, C.stoneDk); R(g, X + 6, Y, 4, 2, '#9a9a92');
-  R(g, X + 7, Y + 1, 2, 5, '#a8d8e8');
   R(g, X + 1, Y + 6, 14, 7, C.stone); R(g, X + 2, Y + 7, 12, 4, C.water); R(g, X + 3, Y + 7, 5, 1, C.waterLt);
   R(g, X + 1, Y + 12, 14, 1, C.stoneDk); oval(g, X + 8, Y + 13, 3, 2, C.stoneLt);
-  oval(lights, X + 8, Y + 8, 5, 3, 'rgba(160,230,255,0.35)');
+  yardProps.fountain = [X, Y]; // the stream, ripples and sparkle are drawn live when Pam turns it on
 }
 
 // ---------------------------------------------------------------- grass details
@@ -917,7 +924,7 @@ function egret(g: Ctx, x: number, footY: number) {
 
 // ---------------------------------------------------------------- entry point
 export function drawYard(base: Ctx, over: Ctx, lights: Ctx) {
-  yardProps.mailboxes.length = 0; yardProps.planters.length = 0; yardProps.tire = null;
+  yardProps.mailboxes.length = 0; yardProps.planters.length = 0; yardProps.tire = null; yardProps.fountain = null; yardProps.trees.length = 0;
   base.imageSmoothingEnabled = false;
   drawGround(base);
   drawDeckEdges(base);
