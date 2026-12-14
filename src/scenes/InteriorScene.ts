@@ -41,7 +41,7 @@ export class InteriorScene extends Phaser.Scene {
     this.scrolling = false; this.leaving = false;
   }
   private hp = 6;
-  private joe!: Joe;
+  private joe?: Joe;
   private dialog!: DialogBox;
   private pauseMenu!: PauseMenu;
   private interactables = new Interactables();
@@ -113,6 +113,8 @@ export class InteriorScene extends Phaser.Scene {
   /** Joe wanders every room (collision incl. exit tiles); starts on a random open tile on Pam's screen, away from her. */
   private spawnJoe() {
     const d = this.def, s = this.screen, pf = this.pam.feet;
+    // garage and sheds: Joe shows up on about 1 in 5 entries
+    if ((d.id === 'garage' || d.id.startsWith('shed')) && Math.random() >= 0.2) { this.joe = undefined; return; }
     const open: { x: number; y: number }[] = [];
     for (let ty = s.y * SCREEN_ROWS + 1; ty < (s.y + 1) * SCREEN_ROWS - 1; ty++)
       for (let tx = s.x * SCREEN_COLS + 1; tx < (s.x + 1) * SCREEN_COLS - 1; tx++)
@@ -122,11 +124,12 @@ export class InteriorScene extends Phaser.Scene {
       this.solid(x, y, w, h) || d.rows[Math.floor((y + h / 2) / TILE)]?.[Math.floor((x + w / 2) / TILE)] === 'E';
     this.joe = new Joe(this, { hitsWall, tx: t.x, ty: t.y });
     this.interactables.add({
-      center: () => this.joe.center,
+      center: () => this.joe!.center,
       onInteract: () => {
-        this.joe.lookAt(this.pam.feet.x, this.pam.feet.y);
-        this.joe.paused = true;
-        this.dialog.open(this.joe.nextLine(), this.joe.y % (SCREEN_ROWS * TILE) > (SCREEN_ROWS * TILE) / 2);
+        const joe = this.joe!;
+        joe.lookAt(this.pam.feet.x, this.pam.feet.y);
+        joe.paused = true;
+        this.dialog.open(joe.nextLine(), joe.y % (SCREEN_ROWS * TILE) > (SCREEN_ROWS * TILE) / 2);
       },
     });
   }
@@ -151,7 +154,7 @@ export class InteriorScene extends Phaser.Scene {
     this.interactWasDown = !!input.interact;
     this.attackWasDown = input.attack;
     if (this.dialog.isOpen) {
-      if (pressed || spoonPressed) { this.dialog.close(); this.joe.paused = false; }
+      if (pressed || spoonPressed) { this.dialog.close(); if (this.joe) this.joe.paused = false; }
       return;
     }
     if (applianceState.busy) return; // animation running; placed after the dialog block so E/spoon can still close its dialog
@@ -161,8 +164,8 @@ export class InteriorScene extends Phaser.Scene {
     }
     this.pam.update(dt);
     const pf = this.pam.feet;
-    this.joe.update(dt, { x: pf.x - 5, y: pf.y - 4, w: 10, h: 8 });
-    this.joe.sprite.setDepth(this.joe.y > this.pam.y ? 10.5 : 9.5);
+    this.joe?.update(dt, { x: pf.x - 5, y: pf.y - 4, w: 10, h: 8 });
+    if (this.joe) this.joe.sprite.setDepth(this.joe.y > this.pam.y ? 10.5 : 9.5);
     this.hearts.update(this.pam.hp);
     const f = this.pam.feet;
     const tx = Math.floor(f.x / TILE), ty = Math.floor(f.y / TILE);
