@@ -123,6 +123,14 @@ export const EFFECTS: Record<string, SfxFn> = {
     noiseBurst(c, d, t, { type: 'bandpass', freq: 900 * r, q: 1.2, dur: 0.12, gain: 0.3, attack: 0.004 });
     tone(c, d, t, { type: 'sine', from: 220 * r, to: 120 * r, dur: 0.1, gain: 0.2 });
   },
+  'stoveClick': (c, d, t, r) => { // igniter tick-tick-whoosh
+    for (let k = 0; k < 3; k++) tone(c, d, t + k * 0.07, { type: 'square', from: 1800 * r, to: 900 * r, dur: 0.02, gain: 0.18 });
+    noiseBurst(c, d, t + 0.2, { type: 'lowpass', freq: 600 * r, dur: 0.25, gain: 0.3, attack: 0.03 });
+  },
+  'stoveSizzle': (c, d, t, r) => { // pan sizzle + kettle whistle
+    noiseBurst(c, d, t, { type: 'highpass', freq: 5000 * r, dur: 0.9, gain: 0.2, attack: 0.05 });
+    tone(c, d, t + 0.1, { type: 'sine', from: 1500 * r, to: 1750 * r, dur: 0.5, gain: 0.05 });
+  },
   'fridgeHum': (c, d, t, r) => { // compressor hum
     tone(c, d, t, { type: 'sawtooth', from: 58 * r, dur: 1.4, gain: 0.05 });
     tone(c, d, t, { type: 'triangle', from: 116 * r, dur: 1.4, gain: 0.04 });
