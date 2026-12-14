@@ -6,6 +6,7 @@ import type { Block } from './blocks';
 import { DISCO_BLOCKS, setupDiscoShed } from './discoShed';
 import { paintWorkshopShed, setupWorkshopShed, WORKSHOP_BLOCKS } from '../art/workshopShed';
 import { GARAGE_BLOCKS, paintGarage } from '../art/garage';
+import { setupGarageProps } from '../props/GarageProps';
 
 // Interior maps. One char per tile; a screen is 16x11 tiles like the overworld, an interior may be
 // N screens wide/tall (the camera flips between screens, see scenes/InteriorScene.ts).
@@ -66,7 +67,7 @@ function garageRows(): string[] {
 export const INTERIORS: Record<string, Interior> = {
   // 2 screens wide: south exits at x4-5 (left door) and x26-27 (right door); closed garage door on the east wall.
   'garage':        { id: 'garage', name: 'GARAGE', screensX: 2, screensY: 1, floor: '#7d7f84', spawn: { x: 4, y: 9 },
-    rows: garageRows(), blocks: GARAGE_BLOCKS, setup: scene => paintGarage(scene), exitAt: tx => (tx < 16 ? 'garage-left' : 'garage-right'),
+    rows: garageRows(), blocks: GARAGE_BLOCKS, setup: (scene, api) => { paintGarage(scene); setupGarageProps(scene, api); }, exitAt: tx => (tx < 16 ? 'garage-left' : 'garage-right'),
     barriers: [{ id: 'garage-door', char: 'D', tiles: [3, 4, 5, 6, 7].map(y => ({ x: 31, y })) }] },
   'shed-dungeon':  { id: 'shed-dungeon', name: 'SHED', screensX: 1, screensY: 1, rows: box(1, 1, 7), floor: '#8a6238', spawn: { x: 8, y: 8 },
     blocks: WORKSHOP_BLOCKS, setup: (scene, api) => { paintWorkshopShed(scene); setupWorkshopShed(scene, api); } },
