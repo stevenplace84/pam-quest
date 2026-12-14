@@ -7,6 +7,7 @@ import { paintKitchen } from '../art/kitchen';
 import type { Door } from './doors';
 import { setupFridge } from '../art/fridgeSetup';
 import { setupPantry } from '../art/pantrySetup';
+import { setupKitchenGags } from '../art/kitchenGags';
 import { LIVING_TOP_BLOCKS, setupLivingTop } from '../art/livingTop';
 import { LIVING_BOTTOM_BLOCKS, decorateLivingBottom } from '../art/livingBottom';
 import { paintWallClock, type ClockStyle } from '../art/wallClocks';
@@ -123,6 +124,7 @@ export const HOUSE: Interior = {
     paintKitchen(scene, grid.map(r => r.join('')), KX, KY);
     setupFridge(scene, api, (KX + 13) * 16, KY * 16);
     setupPantry(scene, api, (KX + 9) * 16, (KY + 9) * 16);
+    setupKitchenGags(scene, api, KX, KY);
     paintDining(scene);
     paintMasterBed(scene);
     paintMasterBath(scene);
