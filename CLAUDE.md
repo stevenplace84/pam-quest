@@ -67,3 +67,4 @@ When your PR merges, tell the coordinator in your final reply: new/renamed files
 Skill with step-by-step recipes: `.claude/skills/pamelot/SKILL.md`.
 
 - Lawnmower Easter egg (`?mower` debug URL starts beside it): `src/props/Mower.ts` (E to mount/dismount, drive, grass stripes recolor until screen change, clippings) + art `src/art/mower.ts`; wired in OverworldScene. Garage interior art `src/art/garage.ts`. Disco room in Joe's gray shed: `src/map/discoShed.ts` + `src/audio/discoSong.ts`.
+- Mobile: `src/ui/TouchControls.ts` `installTouchControls()` (called from `main.ts`) adds a DOM overlay (joystick + A/B/E/MENU) on touch devices or `?touch`; it dispatches synthetic key events (arrows, Space, X, E, Esc), so Controls/PauseMenu/DialogBox/title all work unchanged. Portrait shows a rotate hint.

@@ -2,10 +2,12 @@ import Phaser from 'phaser';
 import { TitleScene } from './scenes/TitleScene';
 import { OverworldScene } from './scenes/OverworldScene';
 import { InteriorScene } from './scenes/InteriorScene';
+import { installTouchControls } from './ui/TouchControls';
 import { SCREEN_WIDTH, SCREEN_HEIGHT } from './config';
 
 // Pixel-art screen (size set in config.ts), scaled up with crisp pixels.
 function start() {
+  installTouchControls();
   new Phaser.Game({
     type: Phaser.AUTO,
     parent: 'game',
