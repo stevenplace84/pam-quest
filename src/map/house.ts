@@ -1,4 +1,5 @@
 import { setupGuestDoll } from '../art/guestDoll';
+import { setupRoomProps } from '../props/RoomProps';
 import { paintGuestBed, GUEST_BED_BLOCKS } from '../art/guestBed';
 import { SCREEN_COLS as SC, SCREEN_ROWS as SR } from '../config';
 import type { Interior } from './interiors';
@@ -140,6 +141,7 @@ export const HOUSE: Interior = {
     setupOffice(scene, api);
     paintGuestBed(scene);
     setupGuestDoll(scene, api);
+    setupRoomProps(scene, api);
     setupLivingTop(scene, api);
     decorateLivingBottom(scene, api.interactables as any, (t) => api.dialog.open(t));
     for (const c of WALL_CLOCKS) {
