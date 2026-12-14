@@ -2,6 +2,7 @@ import type Phaser from 'phaser';
 import { SCREEN_COLS, SCREEN_ROWS } from '../config';
 import { HOUSE } from './house';
 import type { Block } from './blocks';
+import { paintWorkshopShed, WORKSHOP_BLOCKS } from '../art/workshopShed';
 
 // Interior maps. One char per tile; a screen is 16x11 tiles like the overworld, an interior may be
 // N screens wide/tall (the camera flips between screens, see scenes/InteriorScene.ts).
@@ -63,7 +64,8 @@ export const INTERIORS: Record<string, Interior> = {
   'garage':        { id: 'garage', name: 'GARAGE', screensX: 2, screensY: 1, floor: '#7d7f84', spawn: { x: 4, y: 9 },
     rows: garageRows(), exitAt: tx => (tx < 16 ? 'garage-left' : 'garage-right'),
     barriers: [{ id: 'garage-door', char: 'D', tiles: [3, 4, 5, 6, 7].map(y => ({ x: 31, y })) }] },
-  'shed-dungeon':  { id: 'shed-dungeon', name: 'SHED', screensX: 1, screensY: 1, rows: box(1, 1, 7), floor: '#8fa38c', spawn: { x: 8, y: 8 } },
+  'shed-dungeon':  { id: 'shed-dungeon', name: 'SHED', screensX: 1, screensY: 1, rows: box(1, 1, 7), floor: '#8a6238', spawn: { x: 8, y: 8 },
+    blocks: WORKSHOP_BLOCKS, setup: scene => paintWorkshopShed(scene) },
   'shed-gray':     { id: 'shed-gray', name: 'GRAY SHED', screensX: 1, screensY: 1, rows: box(1, 1, 7), floor: '#6f7a8c', spawn: { x: 8, y: 8 } },
   'house': HOUSE,
 };
