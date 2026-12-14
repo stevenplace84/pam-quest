@@ -131,16 +131,29 @@ export function paintKitchen(scene: Phaser.Scene, rows: string[], ox: number, oy
   rect(fx + T - 1, 2 * T - 9, 2, 9, '#4a535c'); rect(fx + T - 5, 2 * T - 7, 2, 5, '#e9eef2'); rect(fx + T + 3, 2 * T - 7, 2, 5, '#e9eef2'); // split + handles
   outline(13, 0, 2, 2);
 
-  // Island (x8-11, y0-1): granite top, gray cabinet face on the south edge, two bar stools tucked in.
+  // Island (x8-11, y0-1): granite top, gray cabinet face on the south edge, fruit bowl on top.
   rect(8 * T, 0, 4 * T, 2 * T, GRAN); speckle(8 * T, 0, 4 * T, 2 * T);
   rect(8 * T, 2 * T - 6, 4 * T, 6, CAB); rect(8 * T, 2 * T - 6, 4 * T, 1, GRAN_D); rect(8 * T, 2 * T - 5, 4 * T, 1, CAB_L);
   for (let i = 0; i < 4; i++) { rect(8 * T + i * T + 6, 2 * T - 3, 4, 1, PULL); rect(8 * T + i * T, 2 * T - 5, 1, 5, CAB_D); }
   rect(8 * T, 2 * T - 7, 4 * T, 1, '#d6bc8c'); // front edge highlight
-  for (const sx of [9.5, 11.5]) {
-    const cx = sx * T, cy = 2 * T - 9;
-    c.fillStyle = '#2a1a10'; c.beginPath(); c.arc(cx, cy, 5.5, 0, 7); c.fill();
-    c.fillStyle = '#6b4428'; c.beginPath(); c.arc(cx, cy, 4, 0, 7); c.fill();
-    c.fillStyle = '#8a5a36'; c.beginPath(); c.arc(cx - 1, cy - 1, 1.8, 0, 7); c.fill();
+  { // fruit bowl on the island (center x=10 tiles, y~17)
+    const bx = 10 * T, by = 17;
+    const dot = (x: number, y: number, r: number, col: string, hi: string) => {
+      c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill();
+      c.fillStyle = hi; c.beginPath(); c.arc(x - r * 0.35, y - r * 0.35, r * 0.35, 0, 7); c.fill();
+    };
+    c.fillStyle = 'rgba(40,25,10,0.35)'; c.beginPath(); c.ellipse(bx, by + 6, 10, 3, 0, 0, 7); c.fill(); // shadow
+    // banana draped behind
+    c.strokeStyle = '#3a2a08'; c.lineWidth = 4; c.beginPath(); c.arc(bx + 2, by - 1, 6, 3.6, 5.6); c.stroke();
+    c.strokeStyle = '#f2cf3a'; c.lineWidth = 2.5; c.beginPath(); c.arc(bx + 2, by - 1, 6, 3.6, 5.6); c.stroke();
+    dot(bx - 5, by - 1, 3.6, '#c2271d', '#f0786a');   // apple
+    dot(bx + 5, by - 1, 3.6, '#e8851a', '#f7b95a');   // orange
+    dot(bx, by - 3, 3.4, '#6fa832', '#b4de6e');       // green apple
+    rect(bx, by - 7, 1, 2, '#4a2e12');                // stem
+    // bowl: dark rim, cream/blue ceramic
+    c.fillStyle = '#1e2c4a'; c.beginPath(); c.ellipse(bx, by + 1.5, 9.5, 2, 0, 0, 7); c.fill();
+    c.fillStyle = '#2f4a80'; c.beginPath(); c.moveTo(bx - 9, by + 1.5); c.quadraticCurveTo(bx, by + 12, bx + 9, by + 1.5); c.closePath(); c.fill();
+    c.fillStyle = '#e9e2cf'; rect(bx - 6, by + 4, 12, 1, '#e9e2cf'); rect(bx - 4, by + 6, 8, 1, '#7d95c4');
   }
   outline(8, 0, 4, 2);
   rect(8 * T, 0, 4 * T, 1, GRAN); speckle(8 * T, 0, 4 * T, 1); // open seam: the island continues north into the dining room (art/dining.ts)
