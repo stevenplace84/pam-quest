@@ -116,9 +116,20 @@ export const EFFECTS: Record<string, SfxFn> = {
     noiseBurst(c, d, t, { type: 'bandpass', freq: 3200 * r, q: 1.2, dur: 0.3, gain: 0.3, attack: 0.04 });
     for (let i = 0; i < 4; i++) tone(c, d, t + 0.04 + i * 0.06, { type: 'sine', from: (900 + Math.random() * 600) * r, to: 1800 * r, dur: 0.05, gain: 0.07 });
   },
+  'ps5Chime': (c, d, t, r) => { // rising startup shimmer
+    [523, 659, 784, 1047].forEach((f, i) => tone(c, d, t + i * 0.09, { type: 'sine', from: f * r, dur: 0.35, gain: 0.12 }));
+  },
   'fridgeOpen': (c, d, t, r) => { // door seal pop + suction
     noiseBurst(c, d, t, { type: 'bandpass', freq: 900 * r, q: 1.2, dur: 0.12, gain: 0.3, attack: 0.004 });
     tone(c, d, t, { type: 'sine', from: 220 * r, to: 120 * r, dur: 0.1, gain: 0.2 });
+  },
+  'stoveClick': (c, d, t, r) => { // igniter tick-tick-whoosh
+    for (let k = 0; k < 3; k++) tone(c, d, t + k * 0.07, { type: 'square', from: 1800 * r, to: 900 * r, dur: 0.02, gain: 0.18 });
+    noiseBurst(c, d, t + 0.2, { type: 'lowpass', freq: 600 * r, dur: 0.25, gain: 0.3, attack: 0.03 });
+  },
+  'stoveSizzle': (c, d, t, r) => { // pan sizzle + kettle whistle
+    noiseBurst(c, d, t, { type: 'highpass', freq: 5000 * r, dur: 0.9, gain: 0.2, attack: 0.05 });
+    tone(c, d, t + 0.1, { type: 'sine', from: 1500 * r, to: 1750 * r, dur: 0.5, gain: 0.05 });
   },
   'fridgeHum': (c, d, t, r) => { // compressor hum
     tone(c, d, t, { type: 'sawtooth', from: 58 * r, dur: 1.4, gain: 0.05 });
@@ -174,6 +185,16 @@ export const EFFECTS: Record<string, SfxFn> = {
       tone(c, d, s, { type: 'sawtooth', from: 520 * r, to: 300 * r, dur: 0.1, gain: 0.28 });
       noiseBurst(c, d, s, { type: 'bandpass', freq: 1200, q: 1.5, dur: 0.06, gain: 0.25, attack: 0.002 });
     }
+  },
+  'flush': (c, d, t, r) => { // gurgling swirl then tank refill
+    for (let i = 0; i < 6; i++) noiseBurst(c, d, t + i * 0.18, { type: 'bandpass', freq: (2400 - i * 300) * r, q: 0.8, dur: 0.25, gain: 0.3, attack: 0.03 });
+    for (let i = 0; i < 4; i++) tone(c, d, t + 0.9 + i * 0.1, { type: 'sine', from: (240 + i * 40) * r, to: 120 * r, dur: 0.12, gain: 0.15 });
+    noiseBurst(c, d, t + 1.3, { type: 'highpass', freq: 3500 * r, dur: 0.6, gain: 0.12, attack: 0.15 });
+  },
+  'shower': (c, d, t, r) => { // steady spray with a drip
+    noiseBurst(c, d, t, { type: 'highpass', freq: 3000 * r, dur: 1.2, gain: 0.3, attack: 0.1 });
+    noiseBurst(c, d, t, { type: 'bandpass', freq: 5500 * r, q: 0.7, dur: 1.2, gain: 0.2, attack: 0.1 });
+    for (let i = 0; i < 4; i++) tone(c, d, t + 0.3 + i * 0.25, { type: 'sine', from: 1200 * r, to: 700 * r, dur: 0.05, gain: 0.08 });
   },
   'bubbles': (c, d, t, r) => {
     for (let i = 0; i < 9; i++) {
