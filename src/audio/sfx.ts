@@ -108,6 +108,21 @@ export const EFFECTS: Record<string, SfxFn> = {
     noiseBurst(c, d, t, { type: 'bandpass', freq: 700 * r, q: 0.8, dur: 0.1, gain: 0.5, attack: 0.002 });
     tone(c, d, t, { type: 'sine', from: 300 * r, to: 100 * r, dur: 0.08, gain: 0.3 });
   },
+  // Riding mower: a putt per engine beat, a sputtering start and a winding-down stop.
+  'mower-putt': (c, d, t, r) => {
+    tone(c, d, t, { type: 'sawtooth', from: 64 * r, to: 52 * r, dur: 0.07, gain: 0.22 });
+    noiseBurst(c, d, t, { type: 'lowpass', freq: 500, dur: 0.05, gain: 0.18, attack: 0.002 });
+  },
+  'mower-start': (c, d, t, r) => {
+    for (let i = 0; i < 5; i++) {
+      tone(c, d, t + i * 0.1, { type: 'sawtooth', from: (44 + i * 7) * r, to: 38 * r, dur: 0.08, gain: 0.25 });
+      noiseBurst(c, d, t + i * 0.1, { type: 'lowpass', freq: 600, dur: 0.06, gain: 0.2, attack: 0.002 });
+    }
+  },
+  'mower-stop': (c, d, t, r) => {
+    tone(c, d, t, { type: 'sawtooth', from: 75 * r, to: 28 * r, dur: 0.45, gain: 0.22 });
+    noiseBurst(c, d, t, { type: 'lowpass', freq: 400, dur: 0.3, gain: 0.12 });
+  },
   'hiss': (c, d, t, r) => {
     noiseBurst(c, d, t, { type: 'highpass', freq: 4500 * r, q: 0.5, dur: 0.35, gain: 0.5, attack: 0.04 });
     noiseBurst(c, d, t, { type: 'bandpass', freq: 6500 * r, q: 2, dur: 0.3, gain: 0.25, attack: 0.05 });
