@@ -18,6 +18,7 @@ import { TireSwing } from '../props/TireSwing';
 import { Mailbox } from '../props/Mailbox';
 import { HotTub } from '../props/HotTub';
 import { Mower } from '../props/Mower';
+import { setupYardProps } from '../props/YardProps';
 import { DialogBox } from '../ui/DialogBox';
 import { Flamethrower } from '../items/Flamethrower';
 import { playYardMusic } from '../audio/music';
@@ -122,6 +123,7 @@ export class OverworldScene extends Phaser.Scene {
     this.pauseMenu = new PauseMenu(this);
     this.flamer = new Flamethrower(this, pam);
     this.mower = new Mower(this, pam, this.interactables, t => this.dialog.open(t), () => this.screen);
+    setupYardProps(this, { interactables: this.interactables, dialog: this.dialog, feet: () => this.players[0].feet });
     this.screen = this.screenAt(pam.feet.x, pam.feet.y);
     this.cameras.main.setScroll(...this.cameraScrollFor(this.screen.x, this.screen.y));
     this.updateMinimap();
