@@ -8,6 +8,7 @@ import type { Door } from './doors';
 import { setupFridge } from '../art/fridgeSetup';
 import { setupPantry } from '../art/pantrySetup';
 import { setupKitchenGags } from '../art/kitchenGags';
+import { setupSink } from '../art/sinkSetup';
 import { setupStove } from '../art/stoveSetup';
 import { LIVING_TOP_BLOCKS, setupLivingTop } from '../art/livingTop';
 import { LIVING_BOTTOM_BLOCKS, decorateLivingBottom } from '../art/livingBottom';
@@ -128,6 +129,7 @@ export const HOUSE: Interior = {
     setupFridge(scene, api, (KX + 13) * 16, KY * 16);
     setupPantry(scene, api, (KX + 9) * 16, (KY + 9) * 16);
     setupKitchenGags(scene, api, KX, KY);
+    setupSink(scene, api, KX, KY);
     setupStove(scene, api, (KX + 5) * 16, (KY + 9) * 16);
     paintDining(scene);
     paintMasterBed(scene);
