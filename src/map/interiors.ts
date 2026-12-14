@@ -2,6 +2,7 @@ import type Phaser from 'phaser';
 import { SCREEN_COLS, SCREEN_ROWS } from '../config';
 import { HOUSE } from './house';
 import type { Block } from './blocks';
+import { DISCO_BLOCKS, setupDiscoShed } from './discoShed';
 
 // Interior maps. One char per tile; a screen is 16x11 tiles like the overworld, an interior may be
 // N screens wide/tall (the camera flips between screens, see scenes/InteriorScene.ts).
@@ -64,6 +65,8 @@ export const INTERIORS: Record<string, Interior> = {
     rows: garageRows(), exitAt: tx => (tx < 16 ? 'garage-left' : 'garage-right'),
     barriers: [{ id: 'garage-door', char: 'D', tiles: [3, 4, 5, 6, 7].map(y => ({ x: 31, y })) }] },
   'shed-dungeon':  { id: 'shed-dungeon', name: 'SHED', screensX: 1, screensY: 1, rows: box(1, 1, 7), floor: '#8fa38c', spawn: { x: 8, y: 8 } },
-  'shed-gray':     { id: 'shed-gray', name: 'GRAY SHED', screensX: 1, screensY: 1, rows: box(1, 1, 7), floor: '#6f7a8c', spawn: { x: 8, y: 8 } },
+  // Joe's gray shed is now a disco floor (no photos were sent): see map/discoShed.ts.
+  'shed-gray':     { id: 'shed-gray', name: 'DISCO SHED', screensX: 1, screensY: 1, rows: box(1, 1, 7), floor: '#1b1230', music: 'disco', spawn: { x: 8, y: 8 },
+    blocks: DISCO_BLOCKS, surfaceAt: () => 'wood', setup: setupDiscoShed },
   'house': HOUSE,
 };
