@@ -65,3 +65,5 @@ Not NES-limited: richer colors, more detail, photo-accurate colors, "badass". Pi
 When your PR merges, tell the coordinator in your final reply: new/renamed files, changed constants or scene keys, new npm scripts, anything a future task must know. The docs thread then updates `CLAUDE.md` and the skill, only if something here became wrong or a durable new fact appeared (move merged items out of "Pending PRs"). If your PR changes something this file describes, fix that line in the same PR. Don't add changelog noise.
 
 Skill with step-by-step recipes: `.claude/skills/pamelot/SKILL.md`.
+
+- Mobile: `src/ui/TouchControls.ts` `installTouchControls()` (called from `main.ts`) adds a DOM overlay (joystick + A/B/E/MENU) on touch devices or `?touch`; it dispatches synthetic key events (arrows, Space, X, E, Esc), so Controls/PauseMenu/DialogBox/title all work unchanged. Portrait shows a rotate hint.
