@@ -127,7 +127,7 @@ export class OverworldScene extends Phaser.Scene {
     // Doors (map/doors.ts): dark marker, entering sleeps this scene and starts the interior.
     for (const d of DOORS) this.add.rectangle(d.x * TILE, d.y * TILE, d.w * TILE, d.h * TILE, 0x1c120a, 0.8).setOrigin(0).setDepth(1);
     const room = HOUSE_SPAWNS[new URLSearchParams(location.search).get('room') ?? '']; // debug: ?room=house-kitchen
-    const gdoor = DOORS.find(d => d.id === new URLSearchParams(location.search).get('room')); // debug: ?room=garage-left|garage-right
+    const gdoor = DOORS.find(d => d.id === new URLSearchParams(location.search).get('room')); // debug: ?room=<door id>, e.g. garage-left, shed-gray
     if (gdoor) this.time.delayedCall(50, () => this.enterDoor(gdoor));
     if (room) this.time.delayedCall(50, () => this.enterDoor({ id: 'house-laundry-south', to: 'house' } as Door, room));
     this.events.on(Phaser.Scenes.Events.WAKE, (_s: unknown, data: { doorId: string; hp: number }) => this.exitDoor(data));

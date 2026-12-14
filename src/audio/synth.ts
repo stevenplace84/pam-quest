@@ -137,6 +137,10 @@ export class Band {
         this.bass(t + st * 2 * STEP, len * 2 * STEP * 0.9, chord.bass + off);
     } else if (sec.bass === 'drive') {
       for (let e = 0; e < 8; e++) this.bass(t + e * 2 * STEP, STEP * 1.8, chord.bass + (e === 3 || e === 7 ? 12 : 0));
+    } else if (sec.bass === 'disco') {
+      // octave-bouncing eighths with a sixteenth pickup
+      for (let e = 0; e < 8; e++) this.bass(t + e * 2 * STEP, STEP * 1.5, chord.bass + (e % 2 ? 12 : 0));
+      this.bass(t + 15 * STEP, STEP * 0.8, chord.bass + 7);
     } else if (sec.bass === 'groove') {
       this.bass(t, STEP * 5, chord.bass);
       this.bass(t + STEP * 6, STEP * 2, chord.bass);
@@ -157,6 +161,13 @@ export class Band {
       this.snare(t + STEP * 4, 1.6);
       if (fill) { this.snare(t + STEP * 12, 1.4); [[12, 190], [13, 160], [14, 130], [15, 100]].forEach(([s, f]) => this.tom(t + s * STEP, f, 1)); this.kick(t + STEP * 14, 1.2); }
       else this.snare(t + STEP * 12, 1.6);
+    } else if (sec.drums === 'disco') {
+      // four on the floor, clap on 2 and 4, open hat on the off-beats
+      for (let s = 0; s < 16; s += 4) this.kick(t + s * STEP, 1.1);
+      for (let s = 2; s < 16; s += 4) this.hat(t + s * STEP, 0.8, true);
+      for (let s = 1; s < 16; s += 2) if (s % 4 !== 2) this.hat(t + s * STEP, 0.3, false);
+      this.snare(t + STEP * 4, 0.8); this.snare(t + STEP * 12, 0.8);
+      if (i === 7) { this.snare(t + STEP * 14, 0.6); this.snare(t + STEP * 15, 0.6); }
     } else if (sec.drums === 'kit') {
       for (let s = 0; s < 16; s += 2) this.hat(t + s * STEP, s % 4 === 0 ? 0.8 : 0.5, s === 14);
       this.kick(t, 0.8); this.kick(t + STEP * 7, 0.45); this.kick(t + STEP * 10, 0.7);
