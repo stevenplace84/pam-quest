@@ -20,8 +20,8 @@ const SEEN_KEY = 'pamelot.discoSeen';
 let seen = false;
 const PALETTE = [0xff2d95, 0x2de2ff, 0xffe23d, 0x7cff3a, 0xb05cff, 0xff7a1a];
 const SONGS = [
-  { id: 'disco', name: 'Boogie Shed Fever' },
-  { id: 'disco2', name: 'Punch Bowl Stomp' },
+  { id: 'disco', name: 'Punch Bowl Stomp' },
+  { id: 'disco2', name: 'Boogie Shed Fever' },
 ];
 const JUKE_LINES = [
   'Jukebox: now playing "%s". Joe loaded it himself!',
