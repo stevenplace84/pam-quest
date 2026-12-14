@@ -3,6 +3,7 @@ import { SCREEN_COLS, SCREEN_ROWS } from '../config';
 import { HOUSE } from './house';
 import { SHE_SHED } from './sheShed';
 import type { Block } from './blocks';
+import { DISCO_BLOCKS, setupDiscoShed } from './discoShed';
 import { paintWorkshopShed, setupWorkshopShed, WORKSHOP_BLOCKS } from '../art/workshopShed';
 import { GARAGE_BLOCKS, paintGarage } from '../art/garage';
 
@@ -69,7 +70,9 @@ export const INTERIORS: Record<string, Interior> = {
     barriers: [{ id: 'garage-door', char: 'D', tiles: [3, 4, 5, 6, 7].map(y => ({ x: 31, y })) }] },
   'shed-dungeon':  { id: 'shed-dungeon', name: 'SHED', screensX: 1, screensY: 1, rows: box(1, 1, 7), floor: '#8a6238', spawn: { x: 8, y: 8 },
     blocks: WORKSHOP_BLOCKS, setup: (scene, api) => { paintWorkshopShed(scene); setupWorkshopShed(scene, api); } },
-  'shed-gray':     { id: 'shed-gray', name: 'GRAY SHED', screensX: 1, screensY: 1, rows: box(1, 1, 7), floor: '#6f7a8c', spawn: { x: 8, y: 8 } },
+  // Joe's gray shed is now a disco floor (no photos were sent): see map/discoShed.ts.
+  'shed-gray':     { id: 'shed-gray', name: 'DISCO SHED', screensX: 1, screensY: 1, rows: box(1, 1, 7), floor: '#1b1230', music: 'disco', spawn: { x: 8, y: 8 },
+    blocks: DISCO_BLOCKS, surfaceAt: () => 'wood', setup: setupDiscoShed },
   'she-shed': SHE_SHED,
   'house': HOUSE,
 };
