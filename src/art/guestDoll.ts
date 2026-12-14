@@ -61,7 +61,16 @@ export function setupGuestDoll(scene: Phaser.Scene, api: { interactables: { add(
   const ANG: [number, number][] = [[0, 0], [400, -3], [800, 3], [1200, -5], [1600, 5], [2000, 2], [2600, 0]];
   const angleAt = (m: number) => { for (let i = 1; i < ANG.length; i++) if (m <= ANG[i][0]) { const [a0, v0] = ANG[i - 1], [a1, v1] = ANG[i]; return v0 + (v1 - v0) * (m - a0) / (a1 - a0); } return 0; };
   let said = false;
+  // Only act while Pam is inside the guest bedroom (tiles x33-46, y34-42): no mama through the walls.
+  const inRoom = () => {
+    const f = (scene as any).pam?.feet as { x: number; y: number } | undefined;
+    return !!f && f.x >= 33 * 16 && f.x < 47 * 16 && f.y >= 34 * 16 && f.y < 43 * 16;
+  };
   scene.time.addEvent({ delay: 50, loop: true, callback: () => {
+    if (!inRoom()) {
+      if (mamaAt >= 0) { mamaAt = -1; nextMama = t + 8000 + Math.random() * 4000; img.setAngle(0).setPosition(x0, y0); }
+      return;
+    }
     t += 50;
     if (mamaAt < 0 && t >= nextMama) { mamaAt = t; said = false; }
     if (mamaAt >= 0) {
