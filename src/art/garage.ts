@@ -20,7 +20,9 @@ export const GARAGE_BLOCKS: Block[] = [
   b(14, 1, 2, 2, '#5a3a26'),  // wooden machinist chest
   // left screen, west wall + middle
   b(1, 4, 2, 2, '#8a9096'),   // lathe
-  b(1, 7, 2, 2, '#5a6068'),   // band saw
+  b(1, 7, 2, 3, '#5a6068'),   // antique band saw + drill press + oil can (south wall, left tile)
+  b(6, 8, 1, 2, '#8a9096'),   // gray metal drawer cabinet
+  b(7, 9, 1, 1, '#222'),      // black box fan
   b(7, 5, 3, 3, '#6a4a30'),   // round table + 4 stools
   // right screen
   b(17, 1, 1, 2, '#e8c040'),  // Mobilgas pump
@@ -35,6 +37,26 @@ export function paintGarage(scene: Phaser.Scene) {
   const r = (x: number, y: number, w: number, h: number, c: string, a = 1) => { g.fillStyle(hex(c), a).fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
   const gx = (t: number) => t * T;
   const WALL = '#7b7d82', WALL2 = '#6a6c71', BLACK = '#1c1c1f', RED = '#c8201e', RED2 = '#e0382c', WOOD = '#c9904e', WOOD2 = '#a8703a', IRON = '#26272a', STEEL = '#8a9096', STEEL2 = '#5a6068';
+
+  // Reusable bits: gas pump (globe + body + dial + hose), round enamel sign, framed B&W photo.
+  const pump = (x: number, y: number, body: string, white: string, cap: string) => {
+    r(x + 6, y + 10, 4, 5, '#2a2b2e'); r(x + 5, y + 8, 6, 2, cap);                                   // neck
+    g.fillStyle(hex('#2a2b2e')).fillCircle(x + 8, y + 6, 7); g.fillStyle(hex(white)).fillCircle(x + 8, y + 6, 6); g.fillStyle(hex(body)).fillCircle(x + 8, y + 6, 3); r(x + 7, y + 3, 2, 6, white); r(x + 5, y + 5, 6, 2, white); // globe + star/wing
+    r(x + 2, y + 14, 12, 30, body); r(x + 2, y + 14, 12, 2, '#000000', 0.25); r(x + 2, y + 14, 1, 30, '#ffffff', 0.2); r(x + 13, y + 14, 1, 30, '#000000', 0.2);
+    r(x + 4, y + 17, 8, 9, white); r(x + 5, y + 18, 6, 3, '#1a1a1c'); for (let i = 0; i < 3; i++) r(x + 5 + i * 2, y + 23, 1, 2, '#1a1a1c');   // dial window
+    r(x + 3, y + 28, 10, 4, white); r(x + 4, y + 29, 8, 1, body); r(x + 4, y + 31, 8, 1, '#7a7a76');  // ETHYL/brand band
+    g.fillStyle(hex(white)).fillCircle(x + 8, y + 37, 4); g.fillStyle(hex(body)).fillCircle(x + 8, y + 37, 2); r(x + 1, y + 43, 14, 3, '#1a1a1c'); // roundel + base
+    r(x + 14, y + 20, 1, 15, '#111'); r(x + 15, y + 32, 3, 5, '#111'); r(x + 15, y + 30, 2, 3, '#444'); // hose + nozzle
+  };
+  const roundSign = (cx: number, cy: number, rad: number, bg: string, fg: string, kind = '') => {
+    g.fillStyle(hex('#2a2b2e')).fillCircle(cx, cy, rad + 1); g.fillStyle(hex(bg)).fillCircle(cx, cy, rad); g.fillStyle(hex(fg)).fillCircle(cx, cy, rad - 3);
+    if (kind === 'dino') { g.fillStyle(hex('#1a3a2a')); r(cx - 4, cy - 1, 8, 3, '#1a3a2a'); r(cx + 2, cy - 4, 2, 4, '#1a3a2a'); r(cx - 4, cy + 2, 2, 2, '#1a3a2a'); r(cx + 1, cy + 2, 2, 2, '#1a3a2a'); r(cx - 6, cy, 2, 1, '#1a3a2a'); }
+  };
+  const photo = (x: number, y: number, w: number, h: number, k: number) => {
+    r(x, y, w, h, '#1a1a1c'); r(x + 1, y + 1, w - 2, h - 2, '#e8e6e0'); r(x + 2, y + 2, w - 4, h - 4, ['#8a8c90', '#6a6c70', '#a0a2a6', '#7a7c80'][k % 4]);
+    if (k % 2 === 0) { r(x + 3, y + h - 6, w - 6, 3, '#2a2b2e'); r(x + 5, y + h - 8, w - 10, 2, '#2a2b2e'); r(x + 4, y + h - 4, 2, 2, '#e0e0e0'); r(x + w - 6, y + h - 4, 2, 2, '#e0e0e0'); } // classic car
+    else { r(x + 3, y + 3, w - 6, 3, '#c8c8c4'); r(x + w / 2 - 1, y + 5, 2, h - 9, '#2a2b2e'); }       // figure / pole
+  };
 
   // Speckled gray/black epoxy floor (seeded so it never shimmers).
   r(gx(1), gx(1), 30 * T, 9 * T, '#6c6e73');
@@ -52,8 +74,8 @@ export function paintGarage(scene: Phaser.Scene) {
 
   // ---- LEFT SCREEN north wall ----
   // Joe Dunn Arts oval sign hung over the cabinets/table (cream oval, gold rim, dark brown field).
-  r(gx(6) + 2, 1, 60, 13, '#3a2a1c'); r(gx(6) + 4, 3, 56, 9, '#2a1c12'); r(gx(6) + 6, 2, 52, 1, '#c8a45a');
-  const sign = scene.add.text(gx(6) + 32, 8, 'Joe Dunn Arts', { fontFamily: 'Georgia, serif', fontSize: '7px', color: '#f0e4c8' }).setOrigin(0.5).setDepth(2).setResolution(2);
+  g.fillStyle(hex('#c8a45a')).fillEllipse(gx(6) + 24, 8, 64, 16); g.fillStyle(hex('#2a1a10')).fillEllipse(gx(6) + 24, 8, 60, 13);
+  const sign = scene.add.text(gx(6) + 24, 8, 'Joe Dunn Arts', { fontFamily: 'Georgia, serif', fontStyle: 'bold italic', fontSize: '8px', color: '#fff4d0', stroke: '#000', strokeThickness: 2 }).setOrigin(0.5).setDepth(2).setResolution(3);
   void sign;
   // Black glass-front cabinets + shelf of electronics, over the cabinet block.
   r(gx(1), T, 4 * T, 2 * T, BLACK); r(gx(1) + 3, T + 3, 26, 14, '#2a3036'); r(gx(3) + 3, T + 3, 26, 14, '#2a3036');
@@ -62,11 +84,10 @@ export function paintGarage(scene: Phaser.Scene) {
   r(gx(5), T + 8, 4 * T, 12, WOOD); r(gx(5), T + 8, 4 * T, 2, '#e2b070'); r(gx(5), T + 20, 4 * T, 8, BLACK);
   r(gx(5) + 6, T + 12, 18, 6, '#1a1a1c'); r(gx(7) + 6, T - 4, 14, 10, '#111');
   // Texaco 'Ethyl' pump: red body, white face, black stripe, star globe.
-  r(gx(9) + 2, T + 4, 12, 26, RED); r(gx(9) + 4, T + 8, 8, 7, '#f4f0e0'); r(gx(9) + 3, T + 18, 10, 3, '#f4f0e0'); r(gx(9) + 5, T + 22, 6, 6, '#f4f0e0'); r(gx(9) + 7, T + 24, 2, 2, RED);
-  r(gx(9) + 2, 4, 12, 11, '#f4f0e0'); r(gx(9) + 4, 6, 8, 7, RED); r(gx(9) + 7, 8, 2, 3, '#f4f0e0');
+  pump(gx(9), 2, '#d8281e', '#f4f4f0', '#d8281e'); // Texaco Ethyl pump
   // Round signs on the wall: Sinclair Dino (white/green) + Shell oil; window blind.
-  r(gx(7) - 10, 2, 0, 0, WALL); r(gx(10) + 2, 3, 12, 11, '#f0f0ec'); r(gx(10) + 6, 7, 5, 4, '#2a6a4a');
-  r(gx(10) + 14, 3, 14, 12, '#f4f4f0'); r(gx(10) + 14, 3, 14, 1, '#c8c8c4'); // white window blind
+  roundSign(gx(10) + 8, 9, 6, '#f4f4f0', '#2a6a4a', 'dino'); // Sinclair Dino
+  for (let k = 0; k < 4; k++) r(gx(10) + 18, 3 + k * 3, 10, 1, '#d0d0cc'); r(gx(10) + 17, 2, 12, 12, '#f4f4f0', 0.25); r(gx(10) + 17, 2, 12, 1, '#a8a8a4'); r(gx(10) + 17, 13, 12, 1, '#a8a8a4'); // white window blind
   // Bridgeport vertical mill: gray column, head, table, handwheel, lamp + readout.
   r(gx(12) + 6, T + 2, 8, 12, STEEL); r(gx(12) + 4, T + 4, 12, 5, '#b0b4ba'); r(gx(12) + 8, T + 12, 4, 6, STEEL2);
   r(gx(12), T + 16, 28, 4, STEEL); r(gx(12) + 4, T + 20, 14, 10, STEEL2); r(gx(12) + 20, T + 4, 8, 6, '#c8c8c4'); r(gx(13) + 8, 3, 2, 8, '#d8d8d4'); // lamp
@@ -79,9 +100,26 @@ export function paintGarage(scene: Phaser.Scene) {
 
   // ---- LEFT SCREEN floor furniture ----
   // Lathe (gray bed with headstock + chuck) on the west wall.
-  r(gx(1), gx(4), 2 * T, 2 * T, STEEL); r(gx(1), gx(4) + 4, 2 * T, 5, '#aab0b6'); r(gx(1) + 2, gx(4) + 10, 12, 10, STEEL2); r(gx(1) + 20, gx(4) + 14, 8, 14, STEEL2); r(gx(1), gx(5) + 8, 2 * T, 3, BLACK);
-  // Industrial band saw (jigsaw): black cabinet with tall arm.
-  r(gx(1), gx(7), 2 * T, 2 * T, '#3a3e44'); r(gx(1) + 4, gx(7) + 2, 6, 24, STEEL); r(gx(1) + 6, gx(7), 20, 4, STEEL); r(gx(1) + 12, gx(7) + 10, 18, 4, '#aab0b6');
+  // Lathe on a bench against the west wall: dark cabinet, wood top, gray bed, headstock + chuck, carriage + tool post, tailstock, handwheel.
+  const lx = gx(1), ly = gx(4);
+  r(lx, ly + 22, 2 * T, 10, '#2a2b2e'); r(lx + 2, ly + 24, 12, 7, '#3a3b3e'); r(lx + 18, ly + 24, 12, 7, '#3a3b3e'); r(lx, ly + 20, 2 * T, 3, '#c9904e'); r(lx, ly + 20, 2 * T, 1, '#e2b070');
+  r(lx + 1, ly + 15, 30, 5, '#6a6e72'); r(lx + 1, ly + 15, 30, 1, '#b0b4ba');                         // bed
+  r(lx + 1, ly + 3, 10, 13, '#8a9096'); r(lx + 1, ly + 3, 10, 2, '#b0b4ba'); r(lx + 3, ly + 7, 5, 4, '#3a3d42'); r(lx + 3, ly + 5, 4, 1, '#c8201e');   // headstock + gearbox
+  r(lx + 11, ly + 6, 4, 8, '#3a3d42'); r(lx + 15, ly + 8, 5, 3, '#c8ccd0');                          // chuck + workpiece
+  r(lx + 17, ly + 11, 6, 5, '#7a7e84'); r(lx + 19, ly + 8, 2, 4, '#2a2b2e'); r(lx + 18, ly + 17, 3, 3, '#c8201e'); // carriage, tool post, handwheel
+  r(lx + 25, ly + 8, 6, 8, '#8a9096'); r(lx + 22, ly + 10, 3, 3, '#c8ccd0');                           // tailstock + quill
+  // Antique band saw (gray wheel housing, red badge, table) + drill press column + red oil can with cardboard box, SW corner.
+  r(gx(1) + 8, gx(7) + 2, 14, 22, '#9aa0a6'); r(gx(1) + 12, gx(7) + 8, 6, 5, RED); r(gx(1) + 4, gx(7) + 24, 26, 4, '#6a6e72'); r(gx(1) + 10, gx(7) + 28, 12, 14, '#8a9096');
+  r(gx(2) + 12, gx(7), 3, 36, '#6a6e72'); r(gx(2) + 6, gx(7) + 6, 12, 5, '#b0b4ba'); r(gx(2) + 6, gx(7) - 4, 10, 5, '#e8e8e4'); // drill press + white lamp
+  r(gx(1) + 2, gx(9) + 2, 12, 12, '#b8202a'); r(gx(1), gx(8) + 6, 16, 10, '#c8a070');
+  // Gray metal file cabinet, black box fan, yellow vinyl stool.
+  r(gx(6), gx(8), T, 2 * T, '#9aa0a6'); for (let i = 0; i < 6; i++) r(gx(6) + 2, gx(8) + 2 + i * 5, 12, 3, '#7a8086');
+  r(gx(7) + 1, gx(9) + 1, 14, 14, '#202124'); r(gx(7) + 4, gx(9) + 4, 8, 8, '#3a3b3e'); r(gx(8) + 2, gx(8) + 2, 10, 8, '#e0c060');
+  // South wall (row 10): Goodyear sign, framed photos, Starrett chart, 'Mechanic on duty' banner, red door panel on the far left.
+  r(gx(1) + 2, 10 * T + 1, 14, 14, '#202124'); r(gx(1) + 4, 10 * T + 3, 10, 6, '#e8c020');
+  r(gx(2) + 6, 10 * T + 2, 10, 12, '#26272a'); r(gx(2) + 8, 10 * T + 4, 6, 8, '#d0d0cc');
+  r(gx(6) + 2, 10 * T + 2, 14, 12, '#d8d4c8'); r(gx(6) + 4, 10 * T + 4, 10, 8, '#c8503a');
+  r(gx(8) + 4, 10 * T + 1, 6, 14, '#2a4a8a'); r(gx(8) + 5, 10 * T + 3, 4, 9, '#e8e8e4');
   // Round wood table with four leather tan stools.
   r(gx(8), gx(6) + 2, 20, 20, WOOD2, 0); g.fillStyle(hex('#6a4a30')).fillCircle(gx(8) + 8, gx(6) + 8, 10); g.fillStyle(hex('#8a6240')).fillCircle(gx(8) + 8, gx(6) + 7, 9);
   for (const [sx, sy] of [[7, 6], [9, 6], [8, 5], [8, 7]] as const) { g.fillStyle(hex('#b8743a')).fillCircle(gx(sx) + 8, gx(sy) + 8, 6); g.fillStyle(hex('#d08a4a')).fillCircle(gx(sx) + 8, gx(sy) + 7, 5); }
@@ -92,7 +130,7 @@ export function paintGarage(scene: Phaser.Scene) {
   r(gx(16), 0, 4 * T, T, RED); r(gx(16), 0, 4 * T, 2, IRON); r(gx(16) + 2, T - 2, 4 * T - 4, 2, '#9a1814');
   r(gx(16) + 4, 3, 4, 6, IRON); r(gx(19) + 4, 3, 4, 6, IRON);
   // Mobilgas pump: red base, tall glass globe glowing yellow.
-  r(gx(17) + 2, T + 14, 12, 18, RED2); r(gx(17) + 4, T + 18, 8, 6, '#f4f0e0'); r(gx(17) + 3, T + 2, 10, 12, '#f4e8a0'); r(gx(17) + 5, T + 4, 6, 8, '#e8c040'); r(gx(17) + 2, T - 2, 12, 4, '#2a6ab8');
+  pump(gx(17), 2, '#d8281e', '#f4f4f0', '#2a6ab8'); // Mobilgas pump: red body, white globe with red Pegasus, blue cap
   // Red Texaco barrel with star.
   g.fillStyle(hex('#b81818')).fillEllipse(gx(19) + 8, gx(3) + 9, 14, 14); r(gx(19) + 2, gx(3) + 4, 12, 10, '#d02820'); r(gx(19) + 2, gx(3) + 3, 12, 2, '#f0f0ec'); r(gx(19) + 7, gx(3) + 7, 3, 3, '#f4f0e0');
   // Wood bar: orange-brown top, dark front with mountain/elk logo, black bar shelf + neon + framed B&W photos above.
@@ -102,8 +140,8 @@ export function paintGarage(scene: Phaser.Scene) {
   for (const x of [22, 24, 26]) { r(gx(x), gx(3) + 2, 16, 5, WOOD); r(gx(x), gx(3) + 2, 16, 1, '#e2b070'); r(gx(x) + 1, gx(3) + 7, 2, 9, IRON); r(gx(x) + 13, gx(3) + 7, 2, 9, IRON); r(gx(x) + 1, gx(3) + 11, 14, 1, IRON); }
   // Wall: neon sign, framed photos, round vintage signs (Pennzoil yellow, Corvette), traffic light.
   r(gx(21) + 4, 3, 22, 8, '#101012'); r(gx(21) + 6, 5, 18, 4, '#ff4a3a');
-  for (let k = 0; k < 4; k++) { r(gx(24) + 20 + k * 14, 2, 11, 12, IRON); r(gx(24) + 22 + k * 14, 4, 7, 8, '#d8d8d4'); }
-  g.fillStyle(hex('#f0c020')).fillCircle(gx(20) + 8, 8, 6); g.fillStyle(hex('#c82018')).fillCircle(gx(20) + 8, 8, 3);
+  for (let k = 0; k < 4; k++) photo(gx(24) + 18 + k * 14, 2, 12, 12, k);
+  roundSign(gx(20) + 8, 8, 6, '#f0c020', '#c82018'); // Pennzoil-style yellow round sign
   r(gx(28) + 8, 3, 8, 12, '#1a1a1c'); r(gx(28) + 10, 4, 4, 3, '#d02820'); r(gx(28) + 10, 8, 4, 3, '#e8c020'); r(gx(28) + 10, 12, 4, 2, '#20a8a0');
   // Red Craftsman rolling tool chest.
   r(gx(29), T + 6, 2 * T, 26, '#b82020'); for (let y = 0; y < 4; y++) { r(gx(29) + 2, T + 8 + y * 6, 28, 4, '#d02a28'); r(gx(29) + 13, T + 10 + y * 6, 6, 1, '#e8e8e8'); } r(gx(29), T + 3, 2 * T, 4, '#2a2a2c');
@@ -121,5 +159,4 @@ export function paintGarage(scene: Phaser.Scene) {
   }
   r(gx(16) + 6, gx(4), 4, 3 * T, IRON, 0.35); // track shadow in the doorway
   // Hanging plants (pothos + fiddle-leaf) at the left tile.
-  for (const [px, py] of [[2, 1], [5, 3], [14, 8]] as const) { g.fillStyle(hex('#2f7a3a')).fillCircle(gx(px) + 8, gx(py) + 8, 7); g.fillStyle(hex('#4aa04a')).fillCircle(gx(px) + 6, gx(py) + 6, 4); }
 }
