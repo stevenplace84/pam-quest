@@ -14,6 +14,7 @@ import { ANTIQUE_CLOCKS, ANTIQUE_BLOCKS, setupAntiqueClocks } from '../art/antiq
 import { LAUNDRY_BLOCKS, LAUNDRY_RUG, paintLaundry, setupLaundry } from '../art/laundry';
 import { MASTER_BLOCKS, paintMasterBed } from '../art/masterBed';
 import { MASTER_BATH_BLOCKS, paintMasterBath } from '../art/masterBath';
+import { setupBaths } from '../art/bathSetup';
 import { GUEST_BATH_BLOCKS, paintGuestBath } from '../art/guestBath';
 import { OFFICE_BLOCKS, paintOffice } from '../art/office';
 import { setupOffice } from '../art/officeSetup';
@@ -128,6 +129,7 @@ export const HOUSE: Interior = {
     paintMasterBed(scene);
     paintMasterBath(scene);
     paintGuestBath(scene);
+    setupBaths(scene, api);
     paintOffice(scene);
     setupOffice(scene, api);
     paintGuestBed(scene);

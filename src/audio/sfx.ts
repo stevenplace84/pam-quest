@@ -178,6 +178,16 @@ export const EFFECTS: Record<string, SfxFn> = {
       noiseBurst(c, d, s, { type: 'bandpass', freq: 1200, q: 1.5, dur: 0.06, gain: 0.25, attack: 0.002 });
     }
   },
+  'flush': (c, d, t, r) => { // gurgling swirl then tank refill
+    for (let i = 0; i < 6; i++) noiseBurst(c, d, t + i * 0.18, { type: 'bandpass', freq: (2400 - i * 300) * r, q: 0.8, dur: 0.25, gain: 0.3, attack: 0.03 });
+    for (let i = 0; i < 4; i++) tone(c, d, t + 0.9 + i * 0.1, { type: 'sine', from: (240 + i * 40) * r, to: 120 * r, dur: 0.12, gain: 0.15 });
+    noiseBurst(c, d, t + 1.3, { type: 'highpass', freq: 3500 * r, dur: 0.6, gain: 0.12, attack: 0.15 });
+  },
+  'shower': (c, d, t, r) => { // steady spray with a drip
+    noiseBurst(c, d, t, { type: 'highpass', freq: 3000 * r, dur: 1.2, gain: 0.3, attack: 0.1 });
+    noiseBurst(c, d, t, { type: 'bandpass', freq: 5500 * r, q: 0.7, dur: 1.2, gain: 0.2, attack: 0.1 });
+    for (let i = 0; i < 4; i++) tone(c, d, t + 0.3 + i * 0.25, { type: 'sine', from: 1200 * r, to: 700 * r, dur: 0.05, gain: 0.08 });
+  },
   'bubbles': (c, d, t, r) => {
     for (let i = 0; i < 9; i++) {
       const s = t + i * 0.07 + Math.random() * 0.04, f = (300 + Math.random() * 500) * r;
