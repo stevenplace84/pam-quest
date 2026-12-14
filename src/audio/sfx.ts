@@ -116,6 +116,25 @@ export const EFFECTS: Record<string, SfxFn> = {
     noiseBurst(c, d, t, { type: 'bandpass', freq: 3200 * r, q: 1.2, dur: 0.3, gain: 0.3, attack: 0.04 });
     for (let i = 0; i < 4; i++) tone(c, d, t + 0.04 + i * 0.06, { type: 'sine', from: (900 + Math.random() * 600) * r, to: 1800 * r, dur: 0.05, gain: 0.07 });
   },
+  'sinkRun': (c, d, t, r) => {
+    noiseBurst(c, d, t, { type: 'bandpass', freq: 2600 * r, q: 0.9, dur: 0.7, gain: 0.3, attack: 0.05 });
+    for (let i = 0; i < 6; i++) tone(c, d, t + 0.1 + i * 0.1, { type: 'sine', from: (700 + Math.random() * 500) * r, to: 1500 * r, dur: 0.05, gain: 0.06 });
+  },
+  'sinkOff': (c, d, t, r) => {
+    noiseBurst(c, d, t, { type: 'bandpass', freq: 1800 * r, q: 1, dur: 0.15, gain: 0.2, attack: 0.002 });
+    tone(c, d, t + 0.2, { type: 'sine', from: 1400 * r, to: 700 * r, dur: 0.05, gain: 0.12 }); // last drip
+  },
+  'bubblePop': (c, d, t, r) => {
+    tone(c, d, t, { type: 'sine', from: 500 * r, to: 1400 * r, dur: 0.07, gain: 0.2 });
+    noiseBurst(c, d, t + 0.07, { type: 'highpass', freq: 5000 * r, dur: 0.04, gain: 0.2, attack: 0.001 });
+  },
+  'dishDrop': (c, d, t, r) => {
+    tone(c, d, t, { type: 'sine', from: 200 * r, to: 90 * r, dur: 0.12, gain: 0.3 });
+    noiseBurst(c, d, t, { type: 'bandpass', freq: 3500 * r, q: 2, dur: 0.08, gain: 0.2, attack: 0.002 });
+  },
+  'sparkle': (c, d, t, r) => {
+    for (let i = 0; i < 4; i++) tone(c, d, t + i * 0.06, { type: 'triangle', from: (1500 + i * 450) * r, dur: 0.1, gain: 0.1 });
+  },
   'ps5Chime': (c, d, t, r) => { // rising startup shimmer
     [523, 659, 784, 1047].forEach((f, i) => tone(c, d, t + i * 0.09, { type: 'sine', from: f * r, dur: 0.35, gain: 0.12 }));
   },
