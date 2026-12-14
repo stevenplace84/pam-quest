@@ -450,8 +450,12 @@ function drawSheShed(g: Ctx, b: Box) {
   R(g, X, wallTop + 2, 3, Y + H - wallTop - 2, C.trim); R(g, X + W - 3, wallTop + 2, 3, Y + H - wallTop - 2, C.trim);
   // eagle ornament on the peak
   R(g, mid - 2, wallTop - 6, 4, 3, '#a0a09a'); P(g, mid - 3, wallTop - 7, '#a0a09a'); P(g, mid + 2, wallTop - 7, '#a0a09a');
-  // closed front wall (no door): one small white-trimmed window
+  // window on the front wall + an open white-framed doorway at the west end (Pam walks in from the lawn)
   windowPane(g, Math.round(mid) - 7, wallTop + 8, 14, 12);
+  R(g, X + 3, wallTop + 4, 12, Y + H - wallTop - 4, C.trim); R(g, X + 5, wallTop + 6, 8, Y + H - wallTop - 6, '#3a2c22');
+  R(g, X + 5, wallTop + 6, 8, 4, '#efe6d0'); R(g, X + 6, wallTop + 14, 6, 6, '#8a5fd0'); R(g, X + 5, Y + H - 2, 8, 2, '#caa874');
+  // gargoyle on the gable
+  R(g, mid - 2, wallTop - 9, 4, 3, '#8e8e86'); P(g, mid - 3, wallTop - 10, '#8e8e86'); P(g, mid + 2, wallTop - 10, '#8e8e86'); P(g, mid - 1, wallTop - 8, '#c8c4b8');
   // hanging planters + asparagus ferns at the corners
   for (const hx of [X + 5, X + W - 5]) { R(g, hx, wallTop + 3, 1, 4, '#333'); oval(g, hx, wallTop + 9, 3, 2, '#e8e4dc'); for (let i = 0; i < 5; i++) line(g, hx, wallTop + 9, hx - 3 + i * 1.5, wallTop + 14, '#7fae4a'); }
   fern(g, X + 3, Y + H, 7); fern(g, X + W - 3, Y + H, 7);
