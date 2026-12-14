@@ -1,6 +1,7 @@
 import type Phaser from 'phaser';
 import { SCREEN_COLS, SCREEN_ROWS } from '../config';
 import { HOUSE } from './house';
+import { SHE_SHED } from './sheShed';
 import type { Block } from './blocks';
 
 // Interior maps. One char per tile; a screen is 16x11 tiles like the overworld, an interior may be
@@ -65,5 +66,6 @@ export const INTERIORS: Record<string, Interior> = {
     barriers: [{ id: 'garage-door', char: 'D', tiles: [3, 4, 5, 6, 7].map(y => ({ x: 31, y })) }] },
   'shed-dungeon':  { id: 'shed-dungeon', name: 'SHED', screensX: 1, screensY: 1, rows: box(1, 1, 7), floor: '#8fa38c', spawn: { x: 8, y: 8 } },
   'shed-gray':     { id: 'shed-gray', name: 'GRAY SHED', screensX: 1, screensY: 1, rows: box(1, 1, 7), floor: '#6f7a8c', spawn: { x: 8, y: 8 } },
+  'she-shed': SHE_SHED,
   'house': HOUSE,
 };

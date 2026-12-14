@@ -2,7 +2,7 @@
 // interior `to` (see map/interiors.ts). The interior's 'E' exit tiles bring Pam back to `exit`
 // (an overworld tile just outside this door). Door tiles must be walkable in the overworld map.
 // Door tiles are walkable even if the map char is solid (see isSolidTile), so the painted art is unchanged.
-// Not enterable: she-shed by the hot tub (Steve: not for now). House: see map/house.ts.
+// She-shed by the hot tub is entered from the west (lawn). House: see map/house.ts.
 import { HOUSE_DOORS } from './house';
 
 export interface Door {
@@ -21,6 +21,8 @@ export const DOORS: Door[] = [
   { id: 'shed-dungeon', to: 'shed-dungeon', x: 10, y: 14, w: 3, h: 1, exit: { x: 11, y: 15 } },
   // Joe's gray shed: painted white door is on the south face (tile 5), entered walking north.
   { id: 'shed-gray', to: 'shed-gray', x: 5, y: 16, w: 1, h: 1, exit: { x: 5, y: 17 } },
+  // She-shed (small green shed by the hot tub, tiles x21-25 y29-31): doorway on the west end, entered walking east.
+  { id: 'she-shed', to: 'she-shed', x: 21, y: 30, w: 1, h: 2, exit: { x: 20, y: 30 } },
   ...HOUSE_DOORS, // house doors (map/house.ts)
 ];
 
