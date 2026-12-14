@@ -17,6 +17,7 @@ import { Enemy } from '../enemies/Enemy';
 import { TireSwing } from '../props/TireSwing';
 import { Mailbox } from '../props/Mailbox';
 import { HotTub } from '../props/HotTub';
+import { Mower } from '../props/Mower';
 import { DialogBox } from '../ui/DialogBox';
 import { Flamethrower } from '../items/Flamethrower';
 import { playYardMusic } from '../audio/music';
@@ -56,6 +57,7 @@ export class OverworldScene extends Phaser.Scene {
   private interactWasDown = false;
   private watering!: Watering;
   private hotTub!: HotTub;
+  private mower!: Mower;
   private dialog!: DialogBox;
   private pauseMenu!: PauseMenu;
   private attackWasDown = false;
@@ -119,6 +121,7 @@ export class OverworldScene extends Phaser.Scene {
     this.dialog = new DialogBox(this);
     this.pauseMenu = new PauseMenu(this);
     this.flamer = new Flamethrower(this, pam);
+    this.mower = new Mower(this, pam, this.interactables, t => this.dialog.open(t), () => this.screen);
     this.screen = this.screenAt(pam.feet.x, pam.feet.y);
     this.cameras.main.setScroll(...this.cameraScrollFor(this.screen.x, this.screen.y));
     this.updateMinimap();
@@ -239,12 +242,13 @@ export class OverworldScene extends Phaser.Scene {
       if (pressed || spoonPressed) { this.dialog.close(); this.murray.paused = false; this.joe.paused = false; }
       return;
     }
-    if (pressed) {
+    if (pressed && !this.mower.active) {
       const target = this.interactables.find(pam.feet, pam.facing);
       if (target) { target.onInteract(); return; }
     }
 
-    if (!this.hotTub.busy) pam.update(dt, this.flamer.update(dt, input));
+    if (this.mower.update(dt, input, pressed)) { /* riding the mower */ }
+    else if (!this.hotTub.busy) pam.update(dt, this.flamer.update(dt, input));
     const f = pam.feet;
     this.murray.update(dt, { x: f.x - 5, y: f.y - 4, w: 10, h: 8 }, { x: f.x, y: f.y });
     this.murray.sprite.setDepth(this.murray.y > pam.y ? 10.5 : 9.5); // whoever is lower draws in front
@@ -255,7 +259,7 @@ export class OverworldScene extends Phaser.Scene {
     this.enemies.update(dt, pam);
     this.hearts.update(pam.hp);
     const door = doorAt(Math.floor(f.x / TILE), Math.floor(f.y / TILE));
-    if (door) { this.enterDoor(door); return; }
+    if (door && !this.mower.active) { this.enterDoor(door); return; }
     if (pam.hp <= 0) { this.faint(); return; }
     this.updateMinimap();
 

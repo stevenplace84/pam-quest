@@ -35,6 +35,8 @@ export class Player {
   private swingMs = 0;
   /** Frame to show instead of walking or swinging (e.g. 'fire-side-0' while an item is in use). */
   pose: string | null = null;
+  /** Mute footsteps (e.g. while riding the mower). */
+  silentSteps = false;
   /** Health in half hearts, like Zelda 1. */
   maxHp = 6;
   hp = 6;
@@ -136,7 +138,7 @@ export class Player {
       this.walkTime += dtMs;
       this.step(dir, (SPEED * dtMs) / 1000);
       this.stepMs += dtMs;
-      if (this.stepMs >= 280) { this.stepMs = 0; const f = this.feet; playSfx('step-' + this.surfaceAt(Math.floor(f.x / TILE), Math.floor(f.y / TILE)), { volume: 0.8, pitchVar: 0.12 }); }
+      if (this.stepMs >= 280) { if (this.silentSteps) this.stepMs = 0; else { this.stepMs = 0; const f = this.feet; playSfx('step-' + this.surfaceAt(Math.floor(f.x / TILE), Math.floor(f.y / TILE)), { volume: 0.8, pitchVar: 0.12 }); } }
     }
     this.draw();
   }
