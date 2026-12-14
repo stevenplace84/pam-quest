@@ -113,6 +113,13 @@ export function paintGarage(scene: Phaser.Scene) {
   r(31 * T + 2, gx(3), T - 2, 5 * T, '#eceae4');
   for (let i = 0; i < 5; i++) { const y = gx(3) + i * T; r(31 * T + 2, y, T - 2, 1, '#b8b6b0'); r(31 * T + 4, y + 3, T - 7, T - 7, '#f6f4ee'); r(31 * T + 4, y + 3, T - 7, 1, '#d4d2cc'); }
   r(31 * T, gx(3), 2, 5 * T, '#2a2b2e'); r(31 * T + 2, gx(2) + 6, T - 2, 4, '#7a6a30'); // track + spring
+  // Red sliding-door divider between the left and right screens (x16, rows 1-3 and 7-9; open gap rows 4-6): black track + red panels.
+  for (const [y0, y1] of [[1, 3], [7, 9]] as const) {
+    r(gx(16), gx(y0), T, (y1 - y0 + 1) * T, RED); r(gx(16), gx(y0), 2, (y1 - y0 + 1) * T, '#9a1814'); r(gx(16) + 5, gx(y0) + 2, 2, (y1 - y0 + 1) * T - 4, RED2);
+    r(gx(16), gx(y0), T, 3, IRON); r(gx(16), gx(y1) + 13, T, 3, IRON);
+    r(gx(16) + 8, gx(y0) + 20, 3, 8, IRON); r(gx(16) + 2, gx(y0) + 5, 12, 3, IRON);
+  }
+  r(gx(16) + 6, gx(4), 4, 3 * T, IRON, 0.35); // track shadow in the doorway
   // Hanging plants (pothos + fiddle-leaf) at the left tile.
   for (const [px, py] of [[2, 1], [5, 3], [14, 8]] as const) { g.fillStyle(hex('#2f7a3a')).fillCircle(gx(px) + 8, gx(py) + 8, 7); g.fillStyle(hex('#4aa04a')).fillCircle(gx(px) + 6, gx(py) + 6, 4); }
 }

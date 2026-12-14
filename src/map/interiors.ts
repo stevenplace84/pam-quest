@@ -56,6 +56,7 @@ function garageRows(): string[] {
   const put = (y: number, x: number, c: string) => { rows[y] = rows[y].slice(0, x) + c + rows[y].slice(x + 1); };
   [4, 5, 26, 27].forEach(x => put(last, x, 'E'));
   for (let y = 3; y <= 7; y++) put(y, 31, 'D');
+  for (const y of [1, 2, 3, 7, 8, 9]) put(y, 16, '#'); // red sliding-door divider between the two screens (gap rows 4-6)
   return rows;
 }
 
