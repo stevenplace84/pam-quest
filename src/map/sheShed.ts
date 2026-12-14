@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import type { Interior } from './interiors';
 import type { Block } from './blocks';
 import { playSfx } from '../audio/sfx';
+import { applianceState } from '../props/Appliance';
 
 // She-shed interior (photo: reference/she-shed-interior.png). Half-size room: 10x9 tiles inside one screen
 // (x3..12, y2..10), the rest of the screen is blacked out. Back wall rows y2-4 are painted wall; floor y5..9.
@@ -26,11 +27,6 @@ function rows(): string[] {
 const blk = (x: number, y: number, w: number, h: number, label: string): Block =>
   ({ x, y, w, h, color: '#8a6a4a', label, solid: true, painted: true } as Block);
 
-const BED_LINES = [
-  'A bed on ropes! It sways like a lazy boat. Zzz...',
-  'Pam sits a spell. The best nap spot in the yard.',
-  'Whee! Do not tell Joe how comfy this is.',
-];
 
 type C2 = CanvasRenderingContext2D;
 const R = (c: C2, col: string, x: number, y: number, w: number, h: number) => { c.fillStyle = col; c.fillRect(x, y, w, h); };
@@ -112,10 +108,28 @@ export const SHE_SHED: Interior = {
     const px = (BED.x + BED.w / 2) * 16, py = RY * 16 + 4;
     const sprite = scene.add.image(px, py, 'sheshed-bed').setOrigin(0.5, 0).setDepth(2);
     scene.tweens.add({ targets: sprite, angle: { from: -3.5, to: 3.5 }, duration: 1900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-    let n = 0;
+    // E on the bed: Pam hops on and rides the sway; any button hops her off in front of the bed.
+    let riding = false, armed = false;
+    const pam = (scene as any).pam as { x: number; y: number; facing: string; pose: string | null; draw(): void; controls: { read(): any } };
+    const seat = () => {
+      const a = Phaser.Math.DegToRad(sprite.angle), d = 50;
+      pam.x = px - Math.sin(a) * d - 8; pam.y = py + Math.cos(a) * d - 14; pam.draw();
+    };
+    const hopOff = () => {
+      riding = false; applianceState.busy = false;
+      pam.x = 7 * 16 + 4; pam.y = 7 * 16 + 2; pam.facing = 'down'; pam.draw(); playSfx('blip');
+    };
+    const onUpdate = () => {
+      if (!riding) return;
+      seat();
+      const i = pam.controls.read(), any = i.up || i.down || i.left || i.right || i.attack || i.interact || i.item;
+      if (!any) armed = true; else if (armed) hopOff();
+    };
+    scene.events.on(Phaser.Scenes.Events.UPDATE, onUpdate);
+    scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => { scene.events.off(Phaser.Scenes.Events.UPDATE, onUpdate); riding = false; applianceState.busy = false; });
     api.interactables.add({
       center: () => ({ x: px, y: (BED.y + BED.h) * 16 }), reach: 30,
-      onInteract: () => { playSfx('blip'); api.dialog.open(BED_LINES[n++ % BED_LINES.length]); },
+      onInteract: () => { riding = true; armed = false; applianceState.busy = true; pam.facing = 'down'; pam.pose = null; playSfx('blip'); seat(); },
     });
   },
 };
