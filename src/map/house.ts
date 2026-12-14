@@ -16,6 +16,7 @@ import { MASTER_BLOCKS, paintMasterBed } from '../art/masterBed';
 import { MASTER_BATH_BLOCKS, paintMasterBath } from '../art/masterBath';
 import { GUEST_BATH_BLOCKS, paintGuestBath } from '../art/guestBath';
 import { OFFICE_BLOCKS, paintOffice } from '../art/office';
+import { setupOffice } from '../art/officeSetup';
 import { paintHallway, setupHallCloset, SUITCASE_BLOCKS } from '../art/hallway';
 import { playSfx } from '../audio/sfx';
 import { DINING_BLOCKS, DINING_CLOCK_LINES, CLOCK_TILE, paintDining, setupDiningClocks } from '../art/dining';
@@ -128,6 +129,7 @@ export const HOUSE: Interior = {
     paintMasterBath(scene);
     paintGuestBath(scene);
     paintOffice(scene);
+    setupOffice(scene, api);
     paintGuestBed(scene);
     setupGuestDoll(scene, api);
     setupLivingTop(scene, api);
