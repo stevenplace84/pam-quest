@@ -14,6 +14,7 @@ import { ANTIQUE_CLOCKS, ANTIQUE_BLOCKS, setupAntiqueClocks } from '../art/antiq
 import { LAUNDRY_BLOCKS, LAUNDRY_RUG, paintLaundry, setupLaundry } from '../art/laundry';
 import { MASTER_BLOCKS, paintMasterBed } from '../art/masterBed';
 import { MASTER_BATH_BLOCKS, paintMasterBath } from '../art/masterBath';
+import { GUEST_BATH_BLOCKS, paintGuestBath } from '../art/guestBath';
 import { OFFICE_BLOCKS, paintOffice } from '../art/office';
 import { paintHallway, setupHallCloset, SUITCASE_BLOCKS } from '../art/hallway';
 import { playSfx } from '../audio/sfx';
@@ -114,7 +115,7 @@ export const HOUSE: Interior = {
   rows: grid.map(r => r.join('')),
   // Striped kitchen rug (local x1-3, y5-8) sounds like carpet.
   surfaceAt: (tx, ty) => (tx >= KX + 1 && tx <= KX + 3 && ty >= KY + 5 && ty <= KY + 8) || (tx === LAUNDRY_RUG.x && ty >= LAUNDRY_RUG.y && ty < LAUNDRY_RUG.y + LAUNDRY_RUG.h) ? 'carpet' : undefined,
-  blocks: [...GUEST_BED_BLOCKS, ...KITCHEN_BLOCKS, ...DINING_BLOCKS, ...LIVING_TOP_BLOCKS, ...LIVING_BOTTOM_BLOCKS, ...ANTIQUE_BLOCKS, ...SUITCASE_BLOCKS, ...MASTER_BLOCKS, ...MASTER_BATH_BLOCKS, ...OFFICE_BLOCKS, ...LAUNDRY_BLOCKS],
+  blocks: [...GUEST_BED_BLOCKS, ...KITCHEN_BLOCKS, ...DINING_BLOCKS, ...LIVING_TOP_BLOCKS, ...LIVING_BOTTOM_BLOCKS, ...ANTIQUE_BLOCKS, ...SUITCASE_BLOCKS, ...MASTER_BLOCKS, ...MASTER_BATH_BLOCKS, ...GUEST_BATH_BLOCKS, ...OFFICE_BLOCKS, ...LAUNDRY_BLOCKS],
   // One hook for all room art + interactions (paint, E-talk spots).
   setup: (scene, api) => {
     paintLaundry(scene, grid.map(r => r.join('')));
@@ -125,6 +126,7 @@ export const HOUSE: Interior = {
     paintDining(scene);
     paintMasterBed(scene);
     paintMasterBath(scene);
+    paintGuestBath(scene);
     paintOffice(scene);
     paintGuestBed(scene);
     setupGuestDoll(scene, api);
