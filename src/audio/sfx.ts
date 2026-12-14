@@ -234,6 +234,20 @@ export const EFFECTS: Record<string, SfxFn> = {
     noiseBurst(c, d, t, { type: 'bandpass', freq: 3000 * r, q: 1.5, dur: 0.25, gain: 0.4, attack: 0.02 });
     tone(c, d, t, { type: 'triangle', from: 500 * r, to: 900 * r, dur: 0.2, gain: 0.15 });
   },
+  'coffeeBrew': (c, d, t, r) => { // percolating burble
+    for (let k = 0; k < 6; k++) tone(c, d, t + k * 0.22, { type: 'sine', from: (260 + (k % 3) * 60) * r, to: (420 + (k % 2) * 80) * r, dur: 0.16, gain: 0.12 });
+    noiseBurst(c, d, t, { type: 'bandpass', freq: 2500 * r, q: 1, dur: 1.2, gain: 0.08, attack: 0.1 });
+  },
+  'coffeeGurgle': (c, d, t, r) => {
+    for (let k = 0; k < 3; k++) tone(c, d, t + k * 0.12, { type: 'sine', from: 180 * r, to: 340 * r, dur: 0.1, gain: 0.18 });
+  },
+  'microHum': (c, d, t, r) => { // door click + magnetron hum
+    noiseBurst(c, d, t, { type: 'bandpass', freq: 1800 * r, q: 2, dur: 0.04, gain: 0.25, attack: 0.002 });
+    tone(c, d, t + 0.1, { type: 'sawtooth', from: 120 * r, dur: 1.4, gain: 0.05 });
+  },
+  'microBeep': (c, d, t, r) => {
+    for (let k = 0; k < 3; k++) tone(c, d, t + k * 0.18, { type: 'square', from: 1700 * r, dur: 0.1, gain: 0.1 });
+  },
 };
 
 const MUTE_KEY = 'pamelot.muted';
