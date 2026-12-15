@@ -15,7 +15,7 @@ HD=[ '................',
  '...oHHSSSSHHo...',
  '...oHSESSESHo...',
  '...oHSSSSSSHo...',
- '...ohHSsMSHho...']
+ '...ohHSMSSHho...']
 HU=[ '................',
  '................',
  '.....oooooo.....',
@@ -40,8 +40,8 @@ def put(c,rows,x=0,y=0):
         for i,ch in enumerate(r):
             if ch!='.' and 0<=x+i<W and 0<=y+j<H: c[y+j][x+i]=ch
 # body front: arm swing = sleeve offset
-BODY_F=[ '..oDdHHHHHHdDo..',
- '.oDDDdHHHHdDDDo.',
+BODY_F=[ '..oDdHSSSSHdDo..',
+ '.oDDDdHSSHdDDo.',
  '.oDbDDDDDDDDbDo.',
  '.oDDoDDbDDDoDDo.',
  '.oSSoDDDDbDoSSo.',
