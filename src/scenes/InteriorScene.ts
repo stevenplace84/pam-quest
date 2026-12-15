@@ -113,6 +113,7 @@ export class InteriorScene extends Phaser.Scene {
   /** Joe wanders every room (collision incl. exit tiles); starts on a random open tile on Pam's screen, away from her. */
   private spawnJoe() {
     const d = this.def, s = this.screen, pf = this.pam.feet;
+    if (d.id === 'shed-gray') { this.joe = undefined; return; } // the disco shed has its own dancing Joe
     // garage and sheds: Joe shows up on about 1 in 5 entries
     if ((d.id === 'garage' || d.id.startsWith('shed')) && Math.random() >= 0.2) { this.joe = undefined; return; }
     const open: { x: number; y: number }[] = [];

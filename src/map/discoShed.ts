@@ -3,6 +3,7 @@ import type { Block } from './blocks';
 import { FONT, TILE } from '../config';
 import { setAreaSong } from '../audio/music';
 import { playSfx } from '../audio/sfx';
+import { addDiscoJoe, DISCO_JOE_BLOCK } from '../props/DiscoJoe';
 
 // Joe's gray shed, renovated into a disco (Steve: no interior photos were sent, so it's a joke).
 // Tiles (room is 16x11): jukebox x3-4 y1-2, punch table x10-12 y1-2, speakers in the corners,
@@ -14,6 +15,7 @@ export const DISCO_BLOCKS: Block[] = [
   { x: 14, y: 1, w: 1, h: 2, color: '#111', painted: true },
   { x: 1, y: 8, w: 1, h: 2, color: '#111', painted: true },
   { x: 14, y: 8, w: 1, h: 2, color: '#111', painted: true },
+  { ...DISCO_JOE_BLOCK, color: '#fff', painted: true },   // Joe dancing
 ];
 
 const SEEN_KEY = 'pamelot.discoSeen';
@@ -45,6 +47,7 @@ export function setupDiscoShed(scene: Phaser.Scene, api: { interactables: { add(
     scene.time.delayedCall(500, () => api.dialog.open("Wow, Joe's really renovated this shed. He must not have sent a lot of pictures."));
   }
 
+  addDiscoJoe(scene);
   const back = scene.add.graphics().setDepth(1);      // static room dressing
   const floor = scene.add.graphics().setDepth(2);     // color-changing dance floor + jukebox glow
   const beams = scene.add.graphics().setDepth(3).setBlendMode(Phaser.BlendModes.ADD);
