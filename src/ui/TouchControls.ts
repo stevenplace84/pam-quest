@@ -17,14 +17,21 @@ function fire(key: string, isDown: boolean) {
   } as KeyboardEventInit));
 }
 
+const STORE = 'pamelot.touchControls';
+
+// Default: only on phones/tablets (coarse primary pointer) or ?touch. Touchscreen laptops no longer show the pads.
+// A saved choice (toggle with the T key) overrides the default.
 export function wantsTouchControls(): boolean {
+  let saved: string | null = null;
+  try { saved = localStorage.getItem(STORE); } catch { /* ignore */ }
+  if (saved === '1') return true;
+  if (saved === '0') return false;
   return new URLSearchParams(location.search).has('touch') ||
-    (typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches) ||
-    navigator.maxTouchPoints > 0;
+    (typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches);
 }
 
 export function installTouchControls() {
-  if (!wantsTouchControls()) return;
+  let visible = wantsTouchControls();
   const css = document.createElement('style');
   css.textContent = `
   html,body{touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -44,6 +51,7 @@ export function installTouchControls() {
   #tc-rot{position:fixed;left:0;right:0;top:0;padding:8px;text-align:center;color:#fff;background:rgba(0,0,0,.7);
     font:14px sans-serif;z-index:11;pointer-events:none;display:none}
   @media (orientation:portrait){#tc-rot{display:block}}`;
+  css.textContent += `#tc.off,#tc-rot.off{display:none!important}`;
   document.head.appendChild(css);
 
   const root = document.createElement('div');
@@ -101,5 +109,14 @@ export function installTouchControls() {
 
   // Release everything if the page loses focus so input never sticks.
   window.addEventListener('blur', () => { for (const k of [...down]) fire(k, false); });
+  const apply = () => { root.classList.toggle('off', !visible); rot.classList.toggle('off', !visible); };
+  apply();
+  // T toggles the on-screen pads (saved). Physical T only; synthetic touch keys never send it.
+  window.addEventListener('keydown', e => {
+    if (e.key !== 't' && e.key !== 'T') return;
+    visible = !visible;
+    try { localStorage.setItem(STORE, visible ? '1' : '0'); } catch { /* ignore */ }
+    apply();
+  });
   document.addEventListener('contextmenu', e => e.preventDefault());
 }
