@@ -6,6 +6,7 @@ import type { Block } from './blocks';
 import { DISCO_BLOCKS, setupDiscoShed } from './discoShed';
 import { paintWorkshopShed, setupWorkshopShed, WORKSHOP_BLOCKS } from '../art/workshopShed';
 import { GARAGE_BLOCKS, paintGarage } from '../art/garage';
+import { setupLeatherShop } from '../story/leatherShop';
 import { setupGarageProps } from '../props/GarageProps';
 
 // Interior maps. One char per tile; a screen is 16x11 tiles like the overworld, an interior may be
@@ -27,7 +28,7 @@ export interface Interior {
   blocks?: Block[];  // solid furniture rects (tinted + labelled placeholders), see map/blocks.ts
   plants?: { x: number; y: number }[]; // potted plants (tile coords): solid, Pam can water them with E
   barriers?: { id: string; char: string; tiles: { x: number; y: number }[] }[]; // toggleable walls, see map/Barrier.ts
-  setup?: (scene: Phaser.Scene, api: { interactables: { add(i: any): any }; dialog: { open(t: string, top?: boolean): void } }) => void; // the single hook for room art + E-interactions (paint, talk spots, props); see map/house.ts
+  setup?: (scene: Phaser.Scene, api: { interactables: { add(i: any): any }; dialog: { open(t: string, top?: boolean): void }; pam?: any; celebrate?: any; solidAt?: any }) => void; // the single hook for room art + E-interactions (paint, talk spots, props); see map/house.ts
   exitAt?: (tx: number, ty: number) => string | undefined;  // optional: which door id an 'E' tile returns to
 }
 
@@ -70,7 +71,7 @@ export const INTERIORS: Record<string, Interior> = {
     rows: garageRows(), blocks: GARAGE_BLOCKS, setup: (scene, api) => { paintGarage(scene); setupGarageProps(scene, api); }, exitAt: tx => (tx < 16 ? 'garage-left' : 'garage-right'),
     barriers: [{ id: 'garage-door', char: 'D', tiles: [3, 4, 5, 6, 7].map(y => ({ x: 31, y })) }] },
   'shed-dungeon':  { id: 'shed-dungeon', name: 'SHED', screensX: 1, screensY: 1, rows: box(1, 1, 7), floor: '#8a6238', spawn: { x: 8, y: 8 },
-    blocks: WORKSHOP_BLOCKS, setup: (scene, api) => { paintWorkshopShed(scene); setupWorkshopShed(scene, api); } },
+    blocks: WORKSHOP_BLOCKS, setup: (scene, api) => { paintWorkshopShed(scene); setupWorkshopShed(scene, api); setupLeatherShop(scene, api); } },
   // Joe's gray shed is now a disco floor (no photos were sent): see map/discoShed.ts.
   'shed-gray':     { id: 'shed-gray', name: 'DISCO SHED', screensX: 1, screensY: 1, rows: box(1, 1, 7), floor: '#1b1230', music: 'disco', spawn: { x: 8, y: 8 },
     blocks: DISCO_BLOCKS, surfaceAt: () => 'wood', setup: setupDiscoShed },
