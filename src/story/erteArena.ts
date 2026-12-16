@@ -71,7 +71,7 @@ addTrigger({
         s.setTint(0xff5050);
         s.scene.tweens.add({ targets: s, x: s.x + 2, duration: 40, yoyo: true, repeat: 10, onComplete: () => res() });
       }) },
-      { say: ['Mwahaha! At last!\nThis house is MINE now.', "Your cookies are in\nthe oven, Pam. They'll\nburn in 2:30.", 'Face me in the living\nroom... if you dare!'] },
+      { say: ['Mwahaha! At last!\nThis house is MINE now.', `Your cookies are in\nthe oven, Pam. They'll\nburn in ${formatTimer(COOKIE_SECONDS * 1000)}.`, 'Face me in the living\nroom... if you dare!'] },
       { flag: 'erte.awake' },
       { flag: 'erte.timeLeft', value: COOKIE_SECONDS * 1000 },
       { say: 'Oh no. Not my cookies!' },

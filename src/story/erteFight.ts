@@ -74,9 +74,12 @@ export function startErteFight(scene: Phaser.Scene, api: Api, onWin: () => void)
   }
   const beams = scene.add.graphics().setDepth(18);
   const hudScroll = <T extends { setScrollFactor(n: number): unknown; setDepth(n: number): unknown }>(o: T) => { o.setScrollFactor(0); o.setDepth(200); return o; };
-  hudScroll(scene.add.text(4, 137, 'ERTE', { fontFamily: FONT, fontSize: '8px', color: '#c8a050' }));
-  hudScroll(scene.add.rectangle(4, 147, 54, 5, 0x202020).setOrigin(0).setStrokeStyle(1, 0x7c7c7c));
+  const hudBits = [
+    hudScroll(scene.add.text(4, 137, 'ERTE', { fontFamily: FONT, fontSize: '8px', color: '#c8a050' })),
+    hudScroll(scene.add.rectangle(4, 147, 54, 5, 0x202020).setOrigin(0).setStrokeStyle(1, 0x7c7c7c)),
+  ];
   const bar = hudScroll(scene.add.rectangle(5, 148, 52, 3, 0xc8a050).setOrigin(0)) as Phaser.GameObjects.Rectangle;
+  hudBits.push(bar);
 
   // statue collision: a Block the interior's solid() already checks (tile units, fractional ok)
   const def = sc.def;
@@ -384,6 +387,8 @@ export function startErteFight(scene: Phaser.Scene, api: Api, onWin: () => void)
     for (const d of dancers) d.img.destroy();
     for (const m of masks) m.img.destroy();
     boss.destroy(); beams.destroy(); joeImg?.destroy();
+    for (const h of hudBits) h.destroy();
+    flamer?.retire();
     const i = def.blocks?.indexOf(block); if (i >= 0) def.blocks.splice(i, 1);
     fightState.active = false;
     endErteFightMusic();
