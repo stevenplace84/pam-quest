@@ -313,11 +313,11 @@ export class BossTestScene extends Phaser.Scene {
     this.flames.push({ img, x: h.x, y: h.y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed });
   }
 
-  /** Three flames fanned at Pam, like a certain dragon. */
+  /** Four flames fanned around Pam (gap in the middle, so she can step between them), like a certain dragon. */
   private flameFan() {
     const h = this.headdress();
     const aim = Math.atan2(this.pam.y + 8 - h.y, this.pam.x + 8 - h.x);
-    const spread = this.phase2 ? [-0.45, -0.22, 0, 0.22, 0.45] : [-0.3, 0, 0.3];
+    const spread = this.phase2 ? [-0.95, -0.6, -0.28, 0.28, 0.6, 0.95] : [-0.75, -0.28, 0.28, 0.75];
     for (const a of spread) this.shootFlame(aim + a);
   }
 

@@ -106,7 +106,7 @@ export function startErteFight(scene: Phaser.Scene, api: Api, onWin: () => void)
   };
   const flameFan = () => {
     const h = head(), aim = Math.atan2(pam.y + 8 - h.y, pam.x + 8 - h.x);
-    for (const a of phase2() ? [-0.45, -0.22, 0, 0.22, 0.45] : [-0.3, 0, 0.3]) shoot(aim + a);
+    for (const a of phase2() ? [-0.95, -0.6, -0.28, 0.28, 0.6, 0.95] : [-0.75, -0.28, 0.28, 0.75]) shoot(aim + a);
     playSfx('erteFlame', { volume: 0.6 });
   };
   const flameRing = () => { for (let i = 0; i < 8; i++) shoot((i / 8) * Math.PI * 2 + Math.PI / 8, 45); };
