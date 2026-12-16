@@ -31,6 +31,7 @@ export function cookieProgress(): { done: number; total: number; next?: Step } {
 }
 
 export function setupCookies(scene: Phaser.Scene, api: Api, kx: number, ky: number) {
+  const T = 16;
   const pam: any = (scene as any).pam;
   let mixing = false;
   const objs: Phaser.GameObjects.GameObject[] = [];
@@ -74,19 +75,23 @@ export function setupCookies(scene: Phaser.Scene, api: Api, kx: number, ky: numb
     const bar = scene.add.graphics().setScrollFactor(0).setDepth(210);
     const txt = scene.add.text(160, 150, 'MASH E!', { fontFamily: FONT, fontSize: '8px', color: '#fff' }).setOrigin(0.5).setScrollFactor(0).setDepth(211);
     objs.push(bar, txt);
+    const bowl = scene.add.image((kx + 10) * T + 8, (ky + 2) * T - 8, makeItemIcon(scene, 'bowl')).setDepth(60);
+    objs.push(bowl);
+    const bx = bowl.x;
     let v = 0, was = false, spin = 0;
     const tick = (_t: number, dt: number) => {
       const s = pam.controls.read();
       const down = !!s.interact;
-      if (down && !was) { v += 9; spin += 1; playSfx('whisk', { pitchVar: 0.15 }); }
+      if (down && !was) { v += 9; spin += 1; playSfx('whisk', { pitchVar: 0.15 }); bowl.x = bx + (spin % 2 ? 2 : -2); bowl.angle = spin % 2 ? 8 : -8; }
       was = down;
+      if (!down) { bowl.x = bx; bowl.angle = 0; }
       v = Math.max(0, v - 12 * dt / 1000);
       bar.clear().fillStyle(0x000000, 0.7).fillRect(110, 158, 100, 8)
         .fillStyle(v > 70 ? 0xf8d878 : 0xd8a040, 1).fillRect(111, 159, Math.min(98, v * 0.98), 6);
       txt.setText(spin % 2 ? 'MASH E!' : 'MASH E! ');
       if (v >= 100) {
         scene.events.off('update', tick);
-        bar.destroy(); txt.destroy(); mixing = false;
+        bar.destroy(); txt.destroy(); bowl.destroy(); mixing = false;
         finish(i);
       }
     };
@@ -95,7 +100,6 @@ export function setupCookies(scene: Phaser.Scene, api: Api, kx: number, ky: numb
   };
 
   // Spots: [step id, world-px center, reach]. Added before the appliances' own spots in house.ts so ties go to the story step.
-  const T = 16;
   const spots: Array<[string, number, number, number]> = [
     ['eggs', (kx + 13) * T + 16, ky * T + 24, 24],
     ['flour', (kx + 9) * T + 16, (ky + 9) * T + 8, 24],
