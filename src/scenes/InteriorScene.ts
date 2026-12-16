@@ -14,6 +14,7 @@ import { cutsceneState } from '../story/cutscene';
 import { fireTriggers } from '../story/triggers';
 import { ERTE_SPOT } from '../map/house';
 import { DialogBox } from '../ui/DialogBox';
+import { Celebrate } from '../props/Celebrate';
 import { PauseMenu } from '../ui/PauseMenu';
 import { Interactables } from '../interact';
 import { applianceState } from '../props/Appliance';
@@ -46,6 +47,7 @@ export class InteriorScene extends Phaser.Scene {
   private hp = 6;
   private joe?: Joe;
   private dialog!: DialogBox;
+  private celebrate!: Celebrate;
   private pauseMenu!: PauseMenu;
   private interactables = new Interactables();
   private interactWasDown = false;
@@ -107,7 +109,8 @@ export class InteriorScene extends Phaser.Scene {
     this.interactables = new Interactables();
     this.spawnJoe();
     if (d.id === 'house') this.interactables.add(new ErteStatue(this, ERTE_SPOT.tx, ERTE_SPOT.ty, t => this.dialog.open(t)));
-    d.setup?.(this, { interactables: this.interactables, dialog: this.dialog });
+    this.celebrate = new Celebrate(this, this.pam, this.dialog);
+    d.setup?.(this, { interactables: this.interactables, dialog: this.dialog, pam: this.pam, celebrate: this.celebrate, solidAt: this.solid });
     this.watering = new Watering(this, this.pam);
     for (const p of d.plants ?? []) addPlant(this, this.interactables, this.watering, p.x * TILE + 8, p.y * TILE + 8, true);
     this.cameras.main.fadeIn(200);
@@ -160,6 +163,7 @@ export class InteriorScene extends Phaser.Scene {
     const spoonPressed = input.attack && !this.attackWasDown;
     this.interactWasDown = !!input.interact;
     this.attackWasDown = input.attack;
+    if (this.celebrate.busy) { this.celebrate.update(dt, pressed || spoonPressed); return; } // item-get moment
     if (this.dialog.isOpen) {
       if (pressed || spoonPressed) { this.dialog.close(); if (this.joe) this.joe.paused = false; }
       return;
