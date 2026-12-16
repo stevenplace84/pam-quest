@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { SCREEN_WIDTH as W, SCREEN_HEIGHT as H, FONT } from '../config';
 import { playTitleMusic } from '../audio/music';
+import { setOpenWorld } from '../story/quest';
 import { PAM_FRAMES, makePixelTexture } from '../art/pam';
 
 // 5x7 block letters for the big title, drawn 4 game pixels per cell.
@@ -69,7 +70,7 @@ export class TitleScene extends Phaser.Scene {
     this.tweens.add({ targets: title, y: 26, duration: 900, ease: 'Bounce.easeOut' });
     this.tweens.add({ targets: [spoon, sub], alpha: 1, delay: 900, duration: 400 });
 
-    const press = this.add.text(W / 2, 156, 'PRESS ENTER', {
+    const press = this.add.text(W / 2, 156, 'ENTER: START   O: OPEN WORLD', {
       fontFamily: FONT, fontSize: '8px', color: '#fcfcfc', stroke: '#000000', strokeThickness: 3,
     }).setOrigin(0.5, 0).setShadow(1, 1, '#000000', 0, false, true);
     this.time.addEvent({ delay: 500, loop: true, callback: () => press.setVisible(!press.visible) });
@@ -83,8 +84,9 @@ export class TitleScene extends Phaser.Scene {
     // so any pad button both connects it and starts the game.
     const kb = this.input.keyboard!;
     kb.on('keydown-ENTER', () => this.start());
+    kb.on('keydown-O', () => this.start(true));
     kb.on('keydown-SPACE', () => this.start());
-    kb.on('keydown', (e: KeyboardEvent) => { if (e.key !== 'Enter' && e.key !== ' ') this.poke(); });
+    kb.on('keydown', (e: KeyboardEvent) => { if (e.key !== 'Enter' && e.key !== ' ' && e.key.toLowerCase() !== 'o') this.poke(); });
     kb.on('keydown-J', () => this.kickSwing());
     kb.on('keydown-X', () => this.kickSwing());
     kb.on('keydown-K', () => this.kickSwing());
@@ -94,7 +96,7 @@ export class TitleScene extends Phaser.Scene {
       if (Math.abs(p.x - 68) < 14 && p.y > 55 && p.y < 150) this.kickSwing();
       this.poke();
     });
-    this.input.gamepad?.on('down', () => this.start());
+    this.input.gamepad?.on('down', (_p: unknown, b: Phaser.Input.Gamepad.Button) => this.start(b.index === 3)); // pad Y = open world
 
     this.resetIdle();
   }
@@ -109,10 +111,11 @@ export class TitleScene extends Phaser.Scene {
     this.idleTimer = this.time.delayedCall(IDLE_BEFORE_STORY_MS, () => this.showStory());
   }
 
-  private start() {
+  private start(openWorld = false) {
     if (this.started) return;
     if (this.story) { this.hideStory(); this.resetIdle(); return; } // first press skips the story
     this.started = true;
+    setOpenWorld(openWorld || new URLSearchParams(location.search).has('openworld'));
     this.idleTimer?.remove();
     if (!this.sound.locked) this.beep();
     this.cameras.main.flash(120, 252, 252, 252);

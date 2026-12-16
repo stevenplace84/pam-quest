@@ -4,6 +4,7 @@ import { Controls } from '../input';
 import { Interactables } from '../interact';
 import { Watering, addPlant } from '../props/Plant';
 import { Player, Facing } from '../Player';
+import { isOpenWorld } from '../story/quest';
 import { TILE, SCREEN_COLS, SCREEN_ROWS, SCREEN_WIDTH, SCREEN_HEIGHT, HUD_WIDTH, PLAY_X, PLAY_Y, FONT } from '../config';
 import { rows, legend, tileChars, WIDTH, HEIGHT, START, SCREENS_ACROSS, SCREENS_DOWN, nearestOpenTile, rectHitsWall } from '../map/overworld';
 import { makeYardTextures, yardProps } from '../art/yard';
@@ -195,6 +196,8 @@ export class OverworldScene extends Phaser.Scene {
     hud(this.add.rectangle(0, PLAY_Y + SCREEN_H, SCREEN_WIDTH, SCREEN_HEIGHT - PLAY_Y - SCREEN_H, 0x000000).setOrigin(0));
     const text = (x: number, y: number, s: string, color = '#fcfcfc') =>
       hud(this.add.text(x, y, s, { fontFamily: FONT, fontSize: '8px', color })) as Phaser.GameObjects.Text;
+
+    if (isOpenWorld()) text(2, SCREEN_HEIGHT - 28, 'OPEN WORLD', '#80e0a0');
 
     // Minimap near the top of the HUD column, like Zelda 1's top-left map.
     const mx = MINI_X, my = MINI_Y;
