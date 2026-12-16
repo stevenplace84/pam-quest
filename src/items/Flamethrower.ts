@@ -154,6 +154,13 @@ export class Flamethrower {
     this.hud.setVisible(true);
   }
 
+  /** Take the item away again (Erte fight is over): hides HUD + backpack and clears the flag. */
+  retire() {
+    this.owned = false; this.firing = false; quest.set('hasFlamethrower', false);
+    this.hud.setVisible(false); this.pack.setVisible(false); this.wand.setVisible(false); this.glow.setVisible(false);
+    this.pam.pose = null;
+  }
+
   // ---- finding it ----
 
   private checkSecretDoor() {
