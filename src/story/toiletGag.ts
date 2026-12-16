@@ -7,6 +7,7 @@ import { makeSceneHost } from './sceneHost';
 import { quest, } from './quest';
 import { playSfx } from '../audio/sfx';
 import { makeJoeTextures } from '../art/joe';
+import { startSepticFight } from './septicFight';
 
 const WINDOW_MS = 20000;
 let last = { id: '', n: 0, t: 0 };
@@ -21,13 +22,6 @@ export interface ToiletGagSpot {
   stand: { x: number; y: number };
   door: { x: number; y: number };
   via?: { x: number; y: number };
-}
-
-/** Stub for the later Joe-only side-view fight vs the septic tank boss. */
-export function startSepticFight(scene: Phaser.Scene, dialog?: { open(t: string): void }) {
-  console.log('[toiletGag] TODO: start septic tank side-view fight');
-  dialog?.open('TODO fight:\nJoe vs the septic tank!');
-  void scene;
 }
 
 /** Returns true when flush #3 took over (the appliance then waits for `finish`). */
@@ -77,12 +71,12 @@ export function toiletOnHold(scene: Phaser.Scene, api: { dialog: any }, spot: To
     { wait: 600 },
     { say: 'JOE?!' },
     { flag: 'joe.flushed' },
-    { run: () => startSepticFight(scene, api.dialog) },
+    { run: () => startSepticFight(scene) },
     { wait: 100 },
   ];
   const host = makeSceneHost(scene, api.dialog);
   runCutscene(host, steps).done.catch(e => console.error('[toiletGag]', e)).finally(() => {
-    // dialog 'TODO fight' is still open: wait for it, then release the appliance lock
+    // wait for any open dialog, then release the appliance lock
     const ev = scene.time.addEvent({ delay: 100, loop: true, callback: () => { if (!api.dialog.isOpen) { ev.remove(); cleanup(); finish(); } } });
   });
   return true;
