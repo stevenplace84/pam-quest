@@ -4,6 +4,7 @@ import { InputState } from '../input';
 import { Player, Facing } from '../Player';
 import { TILE, SCREEN_COLS, SCREEN_ROWS, SCREEN_WIDTH, SCREEN_HEIGHT, FONT } from '../config';
 import { makeFlameArt } from '../art/flamethrower';
+import { quest } from '../story/quest';
 
 // Hidden bonus weapon: Joe's flamethrower backpack, Pam's B item.
 //
@@ -80,7 +81,7 @@ export class Flamethrower {
     this.hud = scene.add.container(HUD_SPOT.x, HUD_SPOT.y, [box, b, icon, label, frame, this.fuelFill])
       .setScrollFactor(0).setDepth(100).setVisible(false);
 
-    if (new URLSearchParams(location.search).has('flamer')) this.give(); // test shortcut: ?flamer
+    if (new URLSearchParams(location.search).has('flamer') || quest.has('hasFlamethrower')) this.give(); // test shortcut: ?flamer
 
     // Draw the backpack after Pam has moved each frame, so it never lags a frame behind her.
     scene.events.on(Phaser.Scenes.Events.POST_UPDATE, this.lateUpdate, this);
@@ -148,7 +149,7 @@ export class Flamethrower {
   }
 
   give() {
-    this.owned = true;
+    this.owned = true; quest.set('hasFlamethrower', true);
     this.fuel = FUEL_MAX;
     this.hud.setVisible(true);
   }
