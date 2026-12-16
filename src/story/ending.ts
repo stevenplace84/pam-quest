@@ -168,12 +168,43 @@ export function setupEnding(scene: Phaser.Scene, api: Api) {
   };
   api.interactables.add({ center: () => TABLE, reach: 46, priority: 20, enabled: () => carrying(), onInteract: serve });
 
-  const walk = (a: Actor, x: number, y: number, speed = 70) => new Promise<void>(res => {
-    const dx = x - a.x, dy = y - a.y;
-    a.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
-    a.mode = 'walk';
-    scene.tweens.add({ targets: a, x, y, duration: Math.hypot(dx, dy) / speed * 1000, onComplete: () => res() });
-  });
+  // Tile BFS over walkable tiles (InteriorScene.solid), so actors never cross the island or counters.
+  const TL = 16;
+  const free = (tx: number, ty: number) => tx >= 0 && ty >= 0 && !sc.solid?.(tx * TL + 2, ty * TL + 2, TL - 4, TL - 4);
+  const findPath = (x0: number, y0: number, x1: number, y1: number): Array<{ x: number; y: number }> => {
+    const key = (tx: number, ty: number) => tx * 1000 + ty;
+    const sx = Math.floor(x0 / TL), sy = Math.floor((y0 - 1) / TL), gx = Math.floor(x1 / TL), gy = Math.floor((y1 - 1) / TL);
+    const prev = new Map<number, number>([[key(sx, sy), -1]]);
+    const q: Array<[number, number]> = [[sx, sy]];
+    let end: [number, number] | undefined, best = Infinity;
+    for (let i = 0; i < q.length && i < 4000; i++) {
+      const [cx, cy] = q[i];
+      const d = Math.abs(cx - gx) + Math.abs(cy - gy);
+      if (d < best) { best = d; end = [cx, cy]; }
+      if (d === 0) break;
+      for (const [dx, dy] of [[0, -1], [-1, 0], [1, 0], [0, 1]]) {
+        const nx = cx + dx, ny = cy + dy;
+        if (prev.has(key(nx, ny)) || !free(nx, ny) || nx > 64 || ny > 64) continue;
+        prev.set(key(nx, ny), key(cx, cy)); q.push([nx, ny]);
+      }
+    }
+    const out: Array<{ x: number; y: number }> = [];
+    let k = end ? key(end[0], end[1]) : -1;
+    while (k >= 0) { const tx = Math.floor(k / 1000), ty = k % 1000; out.unshift({ x: tx * TL + 8, y: ty * TL + 15 }); k = prev.get(k) ?? -1; }
+    out.shift();
+    if (end && end[0] === gx && end[1] === gy) out.push({ x: x1, y: y1 });
+    return out;
+  };
+  const walk = async (a: Actor, x: number, y: number, speed = 70) => {
+    const pts = findPath(a.x, a.y, x, y);
+    for (const pt of pts) {
+      const dx = pt.x - a.x, dy = pt.y - a.y;
+      if (!dx && !dy) continue;
+      a.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
+      a.mode = 'walk';
+      await new Promise<void>(res => scene.tweens.add({ targets: a, x: pt.x, y: pt.y, duration: Math.hypot(dx, dy) / speed * 1000, onComplete: () => res() }));
+    }
+  };
   const hearts = (n = 12) => {
     for (let i = 0; i < n; i++) scene.time.delayedCall(i * 150, () => {
       const h = scene.add.image(TABLE.x + Phaser.Math.Between(-60, 60), TABLE.y + 10, 'heart').setDepth(60);
