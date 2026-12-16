@@ -25,6 +25,8 @@ import { DialogBox } from '../ui/DialogBox';
 import { cutsceneState, resetCutsceneState } from '../story/cutscene';
 import { registerOutdoorEntity } from '../story/sceneHost';
 import { fireTriggers } from '../story/triggers';
+import { setOverworldCtx } from '../story/overworldCtx';
+import '../story/squirrelChase';
 import { Flamethrower } from '../items/Flamethrower';
 import { playYardMusic } from '../audio/music';
 import { Celebrate } from '../props/Celebrate';
@@ -127,7 +129,6 @@ export class OverworldScene extends Phaser.Scene {
     });
 
     this.watering = new Watering(this, pam);
-    this.celebrate = new Celebrate(this, pam, this.dialog);
     if (new URLSearchParams(location.search).has('celebrate')) this.time.delayedCall(600, () => { pam.y += 48; pam.draw(); this.celebrate.start('nuts', { text: 'You got the nuts!' }); }); // debug
     for (const [px, py] of yardProps.planters) addPlant(this, this.interactables, this.watering, px + 8, py + 8, false);
 
@@ -140,6 +141,7 @@ export class OverworldScene extends Phaser.Scene {
 
     this.makeHud();
     this.dialog = new DialogBox(this);
+    this.celebrate = new Celebrate(this, pam, this.dialog);
     this.pauseMenu = new PauseMenu(this);
     this.flamer = new Flamethrower(this, pam);
     this.mower = new Mower(this, pam, this.interactables, t => this.dialog.open(t), () => this.screen);
@@ -149,6 +151,7 @@ export class OverworldScene extends Phaser.Scene {
     this.updateMinimap();
     this.enemies.enterScreen(this.screen.x, this.screen.y, pam);
     quest.applyUrl(location.search); // debug: ?quest=flag,other=2
+    setOverworldCtx({ scene: this, pam, murray: this.murray, celebrate: this.celebrate, dialog: this.dialog });
     if (new URLSearchParams(location.search).has('openworld')) setOpenWorld(true);
     fireTriggers(this, this.dialog, 'overworld'); // story: enter triggers
 
