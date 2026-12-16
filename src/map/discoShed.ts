@@ -47,7 +47,7 @@ export function setupDiscoShed(scene: Phaser.Scene, api: { interactables: { add(
     scene.time.delayedCall(500, () => api.dialog.open("Wow, Joe's really renovated this shed. He must not have sent a lot of pictures."));
   }
 
-  addDiscoJoe(scene);
+  addDiscoJoe(scene, api);
   const back = scene.add.graphics().setDepth(1);      // static room dressing
   const floor = scene.add.graphics().setDepth(2);     // color-changing dance floor + jukebox glow
   const beams = scene.add.graphics().setDepth(3).setBlendMode(Phaser.BlendModes.ADD);
