@@ -4,7 +4,7 @@ import { Controls } from '../input';
 import { Interactables } from '../interact';
 import { Watering, addPlant } from '../props/Plant';
 import { Player, Facing } from '../Player';
-import { isOpenWorld, setOpenWorld } from '../story/quest';
+import { quest, isOpenWorld, setOpenWorld } from '../story/quest';
 import { TILE, SCREEN_COLS, SCREEN_ROWS, SCREEN_WIDTH, SCREEN_HEIGHT, HUD_WIDTH, PLAY_X, PLAY_Y, FONT } from '../config';
 import { rows, legend, tileChars, WIDTH, HEIGHT, START, SCREENS_ACROSS, SCREENS_DOWN, nearestOpenTile, rectHitsWall } from '../map/overworld';
 import { makeYardTextures, yardProps } from '../art/yard';
