@@ -27,10 +27,21 @@ export const GARAGE_BLOCKS: Block[] = [
   // right screen
   b(17, 1, 1, 2, '#e8c040'),  // Mobilgas pump
   b(19, 3, 1, 1, '#d02820'),  // Texaco barrel
-  b(21, 1, 8, 2, '#c07a30'),  // wood bar
-  b(22, 3, 1, 1, '#222'), b(24, 3, 1, 1, '#222'), b(26, 3, 1, 1, '#222'), // stools
+  b(21, 2, 8, 2, '#c07a30'),  // wood bar (row 1 behind it is walkable, entered from x20)
+  b(27, 1, 1, 1, '#d8d8d8'), // mini fridge behind the bar
+  b(22, 4, 1, 1, '#222'), b(24, 4, 1, 1, '#222'), b(26, 4, 1, 1, '#222'), // stools
   b(29, 1, 2, 2, '#b82020'),  // red Craftsman chest
 ];
+
+export const MINI_W = 16, MINI_H = 22, MINI_FRAMES = 3;
+/** Mini fridge: frame 0 closed, 1 door ajar, 2 open with a Coors can. Draws on a canvas ctx, or (ctx null) on a Graphics at x,y for the closed painted art. */
+export function drawMiniFridge(c: CanvasRenderingContext2D | null, i: number, g?: Phaser.GameObjects.Graphics, ox = 0, oy = 0) {
+  const R = (x: number, y: number, w: number, h: number, col: string) => { if (c) { c.fillStyle = col; c.fillRect(x, y, w, h); } else g!.fillStyle(hex(col)).fillRect(ox + x, oy + y, w, h); };
+  R(0, 0, 16, 22, '#3a3c40'); // body outline
+  if (i === 0) { R(1, 1, 14, 20, '#d8dadc'); R(1, 1, 14, 1, '#f4f4f4'); R(1, 10, 14, 1, '#9a9ca0'); R(12, 3, 2, 5, '#6a6c70'); R(12, 13, 2, 6, '#6a6c70'); R(3, 4, 5, 3, '#c8201e'); R(3, 5, 5, 1, '#f4f4f4'); }
+  else { R(1, 1, 14, 20, i === 2 ? '#e8f4ff' : '#9fb4c4'); R(2, 6, 12, 1, '#b0b4b8'); R(2, 13, 12, 1, '#b0b4b8'); if (i === 1) R(1, 1, 5, 20, '#d8dadc');
+    else { R(0, 0, 3, 22, '#c0c2c6'); R(6, 8, 4, 5, '#8ec8f0'); R(6, 8, 4, 1, '#c0c4c8'); R(7, 10, 2, 2, '#fff'); } }
+}
 
 export function paintGarage(scene: Phaser.Scene) {
   const g = scene.add.graphics().setDepth(1);
@@ -134,10 +145,11 @@ export function paintGarage(scene: Phaser.Scene) {
   // Red Texaco barrel with star.
   g.fillStyle(hex('#b81818')).fillEllipse(gx(19) + 8, gx(3) + 9, 14, 14); r(gx(19) + 2, gx(3) + 4, 12, 10, '#d02820'); r(gx(19) + 2, gx(3) + 3, 12, 2, '#f0f0ec'); r(gx(19) + 7, gx(3) + 7, 3, 3, '#f4f0e0');
   // Wood bar: orange-brown top, dark front with mountain/elk logo, black bar shelf + neon + framed B&W photos above.
-  r(gx(21), T + 4, 8 * T, 10, WOOD); r(gx(21), T + 4, 8 * T, 2, '#e2b070'); r(gx(21), T + 14, 8 * T, 18, '#7a4a26'); r(gx(21), T + 14, 8 * T, 2, '#5a3418');
-  r(gx(24) + 2, T + 17, 28, 11, '#e8b040'); r(gx(24) + 4, T + 19, 24, 7, '#3a6a8a'); r(gx(24) + 10, T + 21, 10, 5, '#f0e4c0');
+  r(gx(21), 2 * T + 4, 8 * T, 10, WOOD); r(gx(21), 2 * T + 4, 8 * T, 2, '#e2b070'); r(gx(21), 2 * T + 14, 8 * T, 18, '#7a4a26'); r(gx(21), 2 * T + 14, 8 * T, 2, '#5a3418');
+  r(gx(24) + 2, 2 * T + 17, 28, 11, '#e8b040'); r(gx(24) + 4, 2 * T + 19, 24, 7, '#3a6a8a'); r(gx(24) + 10, 2 * T + 21, 10, 5, '#f0e4c0');
+  drawMiniFridge(null, 0, g, gx(27), 14);
   // Black-framed stools with wide wood seats.
-  for (const x of [22, 24, 26]) { r(gx(x), gx(3) + 2, 16, 5, WOOD); r(gx(x), gx(3) + 2, 16, 1, '#e2b070'); r(gx(x) + 1, gx(3) + 7, 2, 9, IRON); r(gx(x) + 13, gx(3) + 7, 2, 9, IRON); r(gx(x) + 1, gx(3) + 11, 14, 1, IRON); }
+  for (const x of [22, 24, 26]) { r(gx(x), gx(4) + 2, 16, 5, WOOD); r(gx(x), gx(4) + 2, 16, 1, '#e2b070'); r(gx(x) + 1, gx(4) + 7, 2, 9, IRON); r(gx(x) + 13, gx(4) + 7, 2, 9, IRON); r(gx(x) + 1, gx(4) + 11, 14, 1, IRON); }
   // Wall: neon sign, framed photos, round vintage signs (Pennzoil yellow, Corvette), traffic light.
   r(gx(21) + 4, 3, 22, 8, '#101012'); r(gx(21) + 6, 5, 18, 4, '#ff4a3a');
   for (let k = 0; k < 4; k++) photo(gx(24) + 18 + k * 14, 2, 12, 12, k);
