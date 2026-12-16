@@ -75,12 +75,14 @@ export class SepticFightScene extends Phaser.Scene {
     this.add.text(4, 18, 'JOE', { fontFamily: FONT, fontSize: '8px', color: '#fcfcfc' }).setDepth(101);
     this.add.rectangle(W - 104, 6, 100, 8, 0x000000).setOrigin(0).setStrokeStyle(1, 0xfcfcfc).setDepth(100);
     this.bar = this.add.rectangle(W - 103, 7, 98, 6, 0x6b8a2a).setOrigin(0).setDepth(101);
-    this.add.text(W - 104, 16, 'SEPTIC TANK', { fontFamily: FONT, fontSize: '8px', color: '#b6d36a' }).setDepth(101);
+    // Boss name: Suraimu Kaiju Goku = "slime monster, extreme". The setting is the septic tank.
+    this.add.text(W - 4, 16, 'SURAIMU KAIJU GOKU', { fontFamily: FONT, fontSize: '8px', color: '#b6d36a' }).setOrigin(1, 0).setDepth(101);
+    this.add.text(4, H - 11, 'STAGE: SEPTIC TANK', { fontFamily: FONT, fontSize: '8px', color: '#5f7a6f' }).setDepth(101);
     this.dialog = new DialogBox(this);
     this.controls = new Controls(this);
     setAreaSong(AREA, 'disco2');
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.dialog.close());
-    this.say(['Joe: This ends NOW,\nseptic tank!', 'Septic Tank: BLORP!\nYou flushed your last!'], () => { this.phase = 'fight'; });
+    this.say(['Joe: This ends NOW!\nYour septic tank\nreign is over!', 'Suraimu Kaiju Goku:\nBLORP! Nobody flushes\nme and lives!'], () => { this.phase = 'fight'; });
   }
 
   /** Show lines one by one; any of A/B/E/Up advances. */
