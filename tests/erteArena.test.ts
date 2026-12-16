@@ -15,3 +15,14 @@ describe('erte arena', () => {
   });
   it('winning restores the room', () => { quest.set('erte.awake'); winErteFight(); expect(arenaOn()).toBe(false); });
 });
+
+import { findTrigger } from '../src/story/triggers';
+import '../src/story/ending';
+describe('ending', () => {
+  beforeEach(() => quest.reset());
+  it('fires the win line in the house once the statue is beaten', () => {
+    expect(findTrigger('house', 5, 5)?.id).not.toBe('ending.win');
+    quest.set('erte.defeated');
+    expect(findTrigger('house', 5, 5)?.id).toBe('ending.win');
+  });
+});
