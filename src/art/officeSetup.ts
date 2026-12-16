@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { applianceState } from '../props/Appliance';
 import { playSfx } from '../audio/sfx';
+import { setupNes } from './nesSetup';
 
 type Api = { interactables: { add(i: any): any }; dialog: any };
 const T = 16;
@@ -62,6 +63,7 @@ export function setupOffice(scene: Phaser.Scene, api: Api) {
       });
     },
   });
+  setupNes(scene, api);
   const idx = [0, 0, 0];
   MON_X.forEach((mx, i) => api.interactables.add({
     center: () => ({ x: mx * T + 12, y: MON_Y * T + 8 }), reach: 28,

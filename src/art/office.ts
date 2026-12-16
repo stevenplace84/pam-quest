@@ -14,6 +14,7 @@ export const OFFICE_BLOCKS: Block[] = [
   { x: 37, y: 24, w: 1, h: 1, color: '#e07a1f', painted: true },    // orange chair
   { x: 40, y: 24, w: 1, h: 1, color: '#1c1c1e', painted: true },    // black chair
   { x: 46, y: 24, w: 1, h: 2, color: '#8a5a34', painted: true },    // oak drop-front secretary desk
+  { x: 33, y: 24, w: 1, h: 1, color: '#5a3a24', painted: true },    // NES side table
   { x: 45, y: 29, w: 2, h: 2, color: '#c8a878', painted: true },    // tufted glider rocker
 ];
 

@@ -153,6 +153,12 @@ export const EFFECTS: Record<string, SfxFn> = {
   'ps5Chime': (c, d, t, r) => { // rising startup shimmer
     [523, 659, 784, 1047].forEach((f, i) => tone(c, d, t + i * 0.09, { type: 'sine', from: f * r, dur: 0.35, gain: 0.12 }));
   },
+  'zeldaJingle': (c, d, t, r) => { // secret-found chime, first notes
+    [784, 740, 622, 220, 415, 659, 831, 1047].forEach((f, i) => {
+      tone(c, d, t + i * 0.1, { type: 'square', from: f * r, dur: 0.14, gain: 0.08 });
+      tone(c, d, t + i * 0.1, { type: 'triangle', from: f * r / 2, dur: 0.14, gain: 0.1 });
+    });
+  },
   'fridgeOpen': (c, d, t, r) => { // door seal pop + suction
     noiseBurst(c, d, t, { type: 'bandpass', freq: 900 * r, q: 1.2, dur: 0.12, gain: 0.3, attack: 0.004 });
     tone(c, d, t, { type: 'sine', from: 220 * r, to: 120 * r, dur: 0.1, gain: 0.2 });
