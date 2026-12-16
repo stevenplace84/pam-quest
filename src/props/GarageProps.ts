@@ -1,6 +1,8 @@
 import Phaser from 'phaser';
 import { playSfx } from '../audio/sfx';
 import '../audio/garageSfx';
+import { addAppliance } from './Appliance';
+import { drawMiniFridge, MINI_W, MINI_H, MINI_FRAMES } from '../art/garage';
 
 // E-interactions for the garage (map/interiors.ts 'garage' setup hook; furniture positions are in art/garage.ts GARAGE_BLOCKS).
 // Gas pumps ding, machine tools whir with sparks, drawers slide, stools squeak, the bar clinks. Lines are <=28 chars x 3.
@@ -64,10 +66,18 @@ export function setupGarageProps(scene: Phaser.Scene, api: Api) {
     say(fan());
   });
 
+  // mini fridge behind the bar (tile 27,1): face it from the west (x26,y1)
+  addAppliance(scene, api, {
+    x: 27 * T, y: 14, w: MINI_W, h: MINI_H, key: 'garage-minifridge', frames: MINI_FRAMES, draw: (c, i) => drawMiniFridge(c, i),
+    center: { x: 27.5 * T, y: 1.6 * T }, reach: 26, frameMs: 110,
+    lines: ['A single Coors Light.\nIce cold.', 'Pam: "It\'s 5 o\'clock\nsomewhere."', 'Another Coors Light!\nJoe restocks fast.', 'Pam: "Just one."\nPam: "Okay, two."', 'Empty! Joe restocks at\nnoon. Probably.'],
+    sfxOpen: () => playSfx('fridgeOpen'), sfxHold: () => playSfx('canPop'), sfxClose: () => playSfx('fridgeClose'),
+  });
+
   // right screen: barrel, bar, stools
   const barrel = rot(['A Texaco barrel. Knock\nknock. Nobody home.', 'Empty! Pam checks twice.']);
   spot(19, 3, 1, 1, 26, () => { playSfx('barrel'); say(barrel()); });
   const bar = rot(['The wood bar! Joe pours\nPam a tall root beer.', 'Cheers! Clink! The sign\nsays "Joe\'s Place".', 'No tab, no tips, no\nproblems. Best bar ever.']);
-  spot(21, 1, 8, 2, 36, () => { playSfx('clink'); glow(25 * T, 2.2 * T, 0xffe0a0); say(bar()); });
-  [22, 24, 26].forEach(x => spot(x, 3, 1, 1, 24, () => { playSfx('squeak'); say('The barstool spins!\nWeeeee!'); }));
+  spot(21, 2, 8, 2, 36, () => { playSfx('clink'); glow(25 * T, 3.2 * T, 0xffe0a0); say(bar()); });
+  [22, 24, 26].forEach(x => spot(x, 4, 1, 1, 24, () => { playSfx('squeak'); say('The barstool spins!\nWeeeee!'); }));
 }
