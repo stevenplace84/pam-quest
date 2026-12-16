@@ -41,6 +41,8 @@ export class EnemyManager {
   private shots: Shot[] = [];
   private pickups: Pickup[] = [];
   private bounds: Rect = { x: 0, y: 0, w: 0, h: 0 };
+  /** Story cutscenes set this to keep the yard empty (nothing spawns, current enemies vanish). */
+  suppressed = false;
 
   constructor(private scene: Phaser.Scene) {
     for (const [key, art] of Object.entries(CRITTER_ART)) makeTexture(scene, key, art);
@@ -50,6 +52,7 @@ export class EnemyManager {
   /** Fill a screen with its enemies, puffing in at random open tiles away from Pam. */
   enterScreen(sx: number, sy: number, pam: Player) {
     this.clear();
+    if (this.suppressed) return;
     const x0 = sx * SCREEN_COLS, y0 = sy * SCREEN_ROWS;
     this.bounds = { x: x0 * TILE, y: y0 * TILE, w: SCREEN_COLS * TILE, h: SCREEN_ROWS * TILE };
     const kinds = SPAWNS[`${sx},${sy}`] ?? [];
