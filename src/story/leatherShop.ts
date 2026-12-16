@@ -9,6 +9,7 @@ import { makeSceneHost } from './sceneHost';
 import { CarpenterBee } from '../enemies/CarpenterBee';
 import { makeItemIcon } from '../art/itemIcons';
 import { playSfx } from '../audio/sfx';
+import { startBeeFightMusic, setArea } from '../audio/music';
 import { TILE, FONT } from '../config';
 
 const WHIP_SPOT = { x: 56, y: 164 };
@@ -66,6 +67,7 @@ export function setupLeatherShop(scene: Phaser.Scene, api: Api) {
     fighting = true;
     pips.forEach(p => p.setFillStyle(0xf0cc3a));
     hud.setVisible(true);
+    startBeeFightMusic();
     bee = new CarpenterBee(scene, pam, {
       bounds: BOUNDS,
       solidAt: api.solidAt ?? (() => false),
@@ -77,7 +79,7 @@ export function setupLeatherShop(scene: Phaser.Scene, api: Api) {
         playSfx('hiss', { volume: 0.3 });
         scene.tweens.add({ targets: floorKeys, x: KEYS_FLOOR.x, y: KEYS_FLOOR.y, duration: 450, ease: 'Bounce.easeOut' });
       },
-      onDefeated: () => { bee = undefined; fighting = false; hud.setVisible(false); playSfx('poof'); },
+      onDefeated: () => { bee = undefined; fighting = false; hud.setVisible(false); setArea('shed'); playSfx('poof'); },
     });
   };
 
@@ -86,7 +88,7 @@ export function setupLeatherShop(scene: Phaser.Scene, api: Api) {
     const cam = scene.cameras.main;
     cam.fadeOut(300, 0, 0, 0);
     cam.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
-      bee?.destroy(); bee = undefined; fighting = false; hud.setVisible(false);
+      bee?.destroy(); bee = undefined; fighting = false; hud.setVisible(false); setArea('shed');
       floorKeys?.destroy(); floorKeys = undefined;
       keysImg.setVisible(!quest.has('hasKeys') && storyOn());
       pam.respawn(8, 8);

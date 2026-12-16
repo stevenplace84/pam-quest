@@ -7,6 +7,7 @@ import { GARAGE_SONG } from './garageSong';
 import { DISCO_SONG, DISCO_SONG_B } from './discoSong';
 import { SQUIRREL_CHASE_SONG } from './squirrelChaseSong';
 import { ANIME_FIGHT_SONG } from './animeFightSong';
+import { BEE_FIGHT_SONG } from './beeFightSong';
 
 export const SONGS: Record<string, Song> = {
   yard: YARD_SONG,
@@ -16,6 +17,7 @@ export const SONGS: Record<string, Song> = {
   disco2: DISCO_SONG,   // Boogie Shed Fever (jukebox)
   squirrelChase: SQUIRREL_CHASE_SONG, // cartoon chase cutscene
   animeFight: ANIME_FIGHT_SONG, // Joe vs septic tank side-view fight
+  beeFight: BEE_FIGHT_SONG, // carpenter bee boss, workshop shed
 };
 
 export const AREA_SONG: Record<string, string> = {
@@ -26,6 +28,7 @@ export const AREA_SONG: Record<string, string> = {
   disco: 'disco',
   squirrelChase: 'squirrelChase',
   animeFight: 'animeFight',
+  beeFight: 'beeFight',
 };
 
 /** Area id for an interior: its own `music` field, else guessed from its id. */
