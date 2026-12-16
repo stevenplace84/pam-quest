@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { addAppliance } from '../props/Appliance';
 import { drawPantry, PANTRY_W, PANTRY_H, PANTRY_FRAMES } from './pantry';
 import { playSfx } from '../audio/sfx';
+import { pantryStory } from '../story/intro';
 
 const LINES = [
   'Forty cans of beans.\nJoe swears he needs\nevery one.',
@@ -15,6 +16,7 @@ export function setupPantry(scene: Phaser.Scene, api: { interactables: { add(i: 
   addAppliance(scene, api, {
     x: px, y: py, w: PANTRY_W, h: PANTRY_H, key: 'pantry-anim', frames: PANTRY_FRAMES, draw: drawPantry,
     center: { x: px + 16, y: py - 8 }, reach: 22, lines: LINES, frameMs: 90,
+    onHold: finish => pantryStory(scene, api.dialog, px, py, finish),
     sfxOpen: () => playSfx('pantryCreak'), sfxClose: () => playSfx('pantryShut'),
   });
 }
