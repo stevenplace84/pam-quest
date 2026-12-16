@@ -4,6 +4,7 @@ import { OverworldScene } from './scenes/OverworldScene';
 import { InteriorScene } from './scenes/InteriorScene';
 import { SepticFightScene } from './scenes/SepticFightScene';
 import './story/intro';
+import './story/erteArena';
 import { installTouchControls } from './ui/TouchControls';
 import { SCREEN_WIDTH, SCREEN_HEIGHT } from './config';
 

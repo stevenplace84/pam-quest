@@ -16,8 +16,12 @@ export const LIVING_TOP_BLOCKS: Block[] = [
 ];
 
 import { paintLivingCarpet } from './livingCarpet';
-export function paintLivingTop(scene: Phaser.Scene) {
-  const tex = scene.textures.createCanvas('living-top', 256, 176)!;
+import { bindLivingArena, arenaOn } from '../story/erteArena';
+/** Loose furniture: becomes walkable (and its art hidden) while the Erté arena is active. */
+export const LIVING_TOP_FURNITURE: Block[] = [LIVING_TOP_BLOCKS[2], LIVING_TOP_BLOCKS[4], LIVING_TOP_BLOCKS[5], LIVING_TOP_BLOCKS[6]];
+/** arena=true: boss-arena variant (story/erteArena.ts): same room with all loose furniture removed (fireplace, record player, TV, windows stay). */
+export function paintLivingTop(scene: Phaser.Scene, arena = false) {
+  const tex = scene.textures.createCanvas(arena ? 'living-top-arena' : 'living-top', 256, 176)!;
   const c = tex.getContext();
   const R = (col: string, x: number, y: number, w: number, h: number) => { c.fillStyle = col; c.fillRect(x, y, w, h); };
   paintLivingCarpet(c, 256, 176);
@@ -60,6 +64,7 @@ export function paintLivingTop(scene: Phaser.Scene) {
   }
   // colorful framed painting between the windows
   R('#161210', 241, 70, 14, 22); R('#d8c8a0', 243, 72, 10, 18); R('#3a6ab0', 243, 72, 10, 6); R('#c8402a', 245, 80, 5, 5); R('#4a8a3a', 243, 85, 10, 5);
+  if (!arena) {
   // record stacks on the floor (tile 14, rows 1-2), albums leaning on the wall
   const rec = ['#2e6ab0', '#e8a02a', '#c8402a', '#3a8a4a', '#8a3a9a', '#e8e0c8', '#d86a2a', '#2a8a8a'];
   R('#e8e0c8', 226, 8, 5, 8); R('#c8402a', 227, 9, 3, 3); R('#2e6ab0', 232, 7, 6, 9); R('#e8a02a', 233, 8, 4, 4);
@@ -76,13 +81,17 @@ export function paintLivingTop(scene: Phaser.Scene) {
   R('#9a9aa2', 56, 61, 3, 2); R('#9a9aa2', 69, 61, 3, 2);
   // poinsettia on the floor (tile 14, row 3)
   R('#6a3a22', 228, 60, 8, 5); R('#2f6a3a', 226, 52, 12, 8); R('#c8242c', 227, 50, 4, 4); R('#c8242c', 233, 51, 4, 4); R('#e04048', 230, 53, 4, 4); R('#e8c23a', 231, 54, 2, 2);
+  }
   tex.refresh();
 }
 
 /** Interior.setup hook: draws the art over the flat tiles and registers the E-interactions. */
 export function setupLivingTop(scene: Phaser.Scene, api: { interactables: { add(i: any): any }; dialog: { open(t: string, top?: boolean): void } }) {
   if (!scene.textures.exists('living-top')) paintLivingTop(scene);
-  scene.add.image(OX * TILE, OY * TILE, 'living-top').setOrigin(0).setDepth(0.5);
+  if (!scene.textures.exists('living-top-arena')) paintLivingTop(scene, true);
+  const normal = scene.add.image(OX * TILE, OY * TILE, 'living-top').setOrigin(0).setDepth(0.5);
+  const arenaImg = scene.add.image(OX * TILE, OY * TILE, 'living-top-arena').setOrigin(0).setDepth(0.5);
+  bindLivingArena(scene, normal, arenaImg, LIVING_TOP_FURNITURE);
   const spot = (tx: number, ty: number, w = 1, h = 1) => ({ x: (OX + tx + w / 2) * TILE, y: (OY + ty + h / 2) * TILE });
   let n = 0;
   const clock = ['The clock says it is tea time. It always says that.', 'Tick, tock. Pam wonders who winds it. (Joe.)', 'Tick. Tock. Is that a squirrel in the chimney?'];
@@ -90,9 +99,9 @@ export function setupLivingTop(scene: Phaser.Scene, api: { interactables: { add(
   const oldies = ['Pam: some oldies... Joe, is this the Eagles?', 'The red record player hums. Nobody dares touch the needle.'];
   let m = 0;
   api.interactables.add({ center: () => spot(11, 1, 3, 1), reach: 28, onInteract: () => api.dialog.open(oldies[m++ % oldies.length], false) });
-  api.interactables.add({ center: () => spot(14, 1, 1, 2), reach: 26, onInteract: () => api.dialog.open("A tall stack of records. Mostly Joe's. Mostly polka.", false) });
-  api.interactables.add({ center: () => spot(3, 2, 2, 2), reach: 28, onInteract: () => api.dialog.open("A dark Eames lounge chair, black leather. Joe's throne.", false) });
-  api.interactables.add({ center: () => spot(12, 3, 2, 2), reach: 30, onInteract: () => api.dialog.open('A tufted leather chair. Very fancy. Nobody dares sit.', false) });
+  api.interactables.add({ center: () => spot(14, 1, 1, 2), reach: 26, enabled: () => !arenaOn(), onInteract: () => api.dialog.open("A tall stack of records. Mostly Joe's. Mostly polka.", false) });
+  api.interactables.add({ center: () => spot(3, 2, 2, 2), reach: 28, enabled: () => !arenaOn(), onInteract: () => api.dialog.open("A dark Eames lounge chair, black leather. Joe's throne.", false) });
+  api.interactables.add({ center: () => spot(12, 3, 2, 2), reach: 30, enabled: () => !arenaOn(), onInteract: () => api.dialog.open('A tufted leather chair. Very fancy. Nobody dares sit.', false) });
 }
 
 

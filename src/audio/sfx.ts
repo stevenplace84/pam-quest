@@ -276,6 +276,11 @@ export const EFFECTS: Record<string, SfxFn> = {
     for (let i = 0; i < 4; i++) tone(c, d, t + 0.9 + i * 0.1, { type: 'sine', from: (240 + i * 40) * r, to: 120 * r, dur: 0.12, gain: 0.15 });
     noiseBurst(c, d, t + 1.3, { type: 'highpass', freq: 3500 * r, dur: 0.6, gain: 0.12, attack: 0.15 });
   },
+  'toiletSuck': (c, d, t, r) => { // glug-glug swirl: falling gurgle + rising slurp
+    for (let i = 0; i < 9; i++) tone(c, d, t + i * 0.15, { type: 'sine', from: (420 - i * 25) * r, to: (180 - i * 8) * r, dur: 0.13, gain: 0.2 });
+    noiseBurst(c, d, t, { type: 'bandpass', freq: 1500 * r, q: 1.2, dur: 1.4, gain: 0.25, attack: 0.1 });
+    tone(c, d, t + 1.2, { type: 'sine', from: 160 * r, to: 600 * r, dur: 0.25, gain: 0.25 });
+  },
   'shower': (c, d, t, r) => { // steady spray with a drip
     noiseBurst(c, d, t, { type: 'highpass', freq: 3000 * r, dur: 1.2, gain: 0.3, attack: 0.1 });
     noiseBurst(c, d, t, { type: 'bandpass', freq: 5500 * r, q: 0.7, dur: 1.2, gain: 0.2, attack: 0.1 });

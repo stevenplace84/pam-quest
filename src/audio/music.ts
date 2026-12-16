@@ -161,6 +161,9 @@ export function setAreaSong(area: string, songId: string) {
 /** Cut to the squirrel chase song (a cutscene calls this; it crossfades from whatever plays). */
 export function startSquirrelChaseMusic() { setArea('squirrelChase'); }
 
+/** Cut to Joe's anime fight song (the septic fight scene calls this; leave with setArea('outdoors') or stopMusic()). */
+export function startAnimeFightMusic() { setArea('animeFight'); }
+
 /** Music off (e.g. cutscene silence). Call setArea('outdoors') or startSquirrelChaseMusic() to bring music back. */
 export function stopMusic() { player?.stop(); }
 

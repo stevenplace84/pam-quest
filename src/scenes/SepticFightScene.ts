@@ -7,7 +7,7 @@ import { makeSepticStageTextures } from '../art/septicStage';
 import { Hearts } from '../ui/Hearts';
 import { DialogBox } from '../ui/DialogBox';
 import { playSfx } from '../audio/sfx';
-import { setAreaSong } from '../audio/music';
+import { startAnimeFightMusic } from '../audio/music';
 
 // Joe-only side-view brawler vs the septic tank boss (Mega Man / Streets of Rage style).
 // Separate from the Zelda scenes. Launched by startSepticFight (story/septicFight.ts) or ?septic.
@@ -80,7 +80,7 @@ export class SepticFightScene extends Phaser.Scene {
     this.add.text(4, H - 11, 'STAGE: SEPTIC TANK', { fontFamily: FONT, fontSize: '8px', color: '#5f7a6f' }).setDepth(101);
     this.dialog = new DialogBox(this);
     this.controls = new Controls(this);
-    setAreaSong(AREA, 'disco2');
+    startAnimeFightMusic();
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.dialog.close());
     this.say(['Joe: This ends NOW!\nYour septic tank\nreign is over!', 'Suraimu Kaiju Goku:\nBLORP! Nobody flushes\nme and lives!'], () => { this.phase = 'fight'; });
   }
