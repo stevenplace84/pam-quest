@@ -4,6 +4,8 @@ import { TILE } from './config';
 import { rectHitsWall } from './map/overworld';
 import { playSfx } from './audio/sfx';
 import { overworldSurface, type Surface } from './audio/surfaces';
+import { quest } from './story/quest';
+import { makePamWhipTextures, whipOrigin, WHIP_L, WHIP_FRAMES } from './art/pamWhip';
 import { WALK_FRAMES, SWING_TEX, spoonArt, swooshPixels, makePixelTexture } from './art/pam';
 
 export type Facing = 'up' | 'down' | 'left' | 'right';
@@ -33,6 +35,9 @@ export class Player {
   private spoon: Phaser.GameObjects.Image;
   private walkTime = 0;
   private swingMs = 0;
+  private whipSwing = false;
+  private whipCracked = false;
+  private whip?: Phaser.GameObjects.Image;
   /** Frame to show instead of walking or swinging (e.g. 'fire-side-0' while an item is in use). */
   pose: string | null = null;
   /** Mute footsteps (e.g. while riding the mower). */
@@ -121,9 +126,17 @@ export class Player {
       return;
     }
     // One swing per press, like Zelda (holding the button doesn't auto-repeat).
-    if (input.attack && !this.attackHeld && this.swingMs <= 0) { this.swingMs = SWING.total; playSfx('swipe', { volume: 0.8, pitchVar: 0.15 }); }
+    if (input.attack && !this.attackHeld && this.swingMs <= 0) {
+      this.whipSwing = hasWhip(); this.whipCracked = false;
+      this.swingMs = this.whipSwing ? WHIP.total : SWING.total;
+      if (!this.whipSwing) playSfx('swipe', { volume: 0.8, pitchVar: 0.15 });
+    }
     this.attackHeld = input.attack;
-    if (this.swingMs > 0) { this.swingMs -= dtMs; this.draw(); return; } // Zelda: no walking mid-swing
+    if (this.swingMs > 0) {
+      this.swingMs -= dtMs;
+      if (this.whipSwing && !this.whipCracked && WHIP.total - this.swingMs >= WHIP.crackAt) { this.whipCracked = true; playSfx('whipCrack', { volume: 0.9, pitchVar: 0.08 }); }
+      this.draw(); return;
+    } // Zelda: no walking mid-swing
 
     // One axis at a time, no diagonals.
     let dir: Facing | null = null;
@@ -192,6 +205,19 @@ export class Player {
     if (this.hurtMs > 0 && Math.floor(this.hurtMs / 120) % 2 === 0) this.sprite.setTint(0xff9090);
     else this.sprite.clearTint();
 
+    if (swinging && this.whipSwing) {
+      this.spoon.setVisible(false); this.trail?.setVisible(false);
+      makePamWhipTextures(scene);
+      if (!this.whip) this.whip = scene.add.image(0, 0, 'pam-whip-right-0').setDepth(11);
+      const t = WHIP.total - this.swingMs;
+      const f = Math.min(WHIP_FRAMES - 1, Math.floor((t / WHIP.total) * WHIP_FRAMES * 1.0));
+      const [ox, oy] = whipOrigin(this.facing);
+      const [hx, hy] = HAND[this.facing];
+      this.whip.setTexture(`pam-whip-${this.facing}-${f}`).setOrigin(ox, oy).setDepth(this.facing === 'up' ? 9 : 11)
+        .setPosition(px + hx, py + hy).setVisible(this.sprite.visible);
+      return;
+    }
+    this.whip?.setVisible(false);
     const show = swinging && this.sprite.visible;
     this.spoon.setVisible(show);
     this.trail?.setVisible(show);
@@ -212,6 +238,17 @@ export class Player {
    * spoon is sweeping, else null. Enemies and bosses test overlap against this.
    */
   get swingHitBox(): { x: number; y: number; w: number; h: number } | null {
+    if (this.swingMs > 0 && this.whipSwing) {
+      const wt = WHIP.total - this.swingMs;
+      if (wt < WHIP.hitStart || wt > WHIP.hitEnd) return null;
+      const [wx, wy] = HAND[this.facing], px = this.x + wx, py = this.y + wy, r = WHIP_L, th = 3; // thin long line
+      switch (this.facing) {
+        case 'right': return { x: px, y: py - th, w: r, h: th * 2 };
+        case 'left': return { x: px - r, y: py - th, w: r, h: th * 2 };
+        case 'down': return { x: px - th, y: py, w: th * 2, h: r };
+        case 'up': return { x: px - th, y: py - r, w: th * 2, h: r };
+      }
+    }
     const t = SWING.total - this.swingMs;
     if (this.swingMs <= 0 || t < SWING.windup || t > SWING.hitEnd) return null;
     const [hx, hy] = HAND[this.facing];
@@ -232,6 +269,10 @@ export class Player {
 const WALK_FRAME_MS = 120;
 /** Swing timeline in ms: wind up, sweep the arc, then hold while the swoosh fades. */
 const SWING = { total: 280, windup: 50, sweepEnd: 160, hitEnd: 210 };
+/** Whip timeline in ms: slower than the spoon (280). The lash is live between hitStart and hitEnd. */
+const WHIP = { total: 380, crackAt: 130, hitStart: 120, hitEnd: 230 };
+/** The leather whip replaces the spoon once the quest flag is set (always on in open-world mode). */
+const hasWhip = () => quest.has('hasWhip') || quest.has('openWorld');
 const ARC = 200;  // degrees swept
 const REACH = 15; // px from the hand to the far edge of the swoosh
 // Where her spoon hand is in each attack pose (body pixels, from the sprite's x, y).

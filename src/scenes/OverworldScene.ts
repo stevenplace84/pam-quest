@@ -4,6 +4,7 @@ import { Controls } from '../input';
 import { Interactables } from '../interact';
 import { Watering, addPlant } from '../props/Plant';
 import { Player, Facing } from '../Player';
+import { quest, isOpenWorld, setOpenWorld } from '../story/quest';
 import { TILE, SCREEN_COLS, SCREEN_ROWS, SCREEN_WIDTH, SCREEN_HEIGHT, HUD_WIDTH, PLAY_X, PLAY_Y, FONT } from '../config';
 import { rows, legend, tileChars, WIDTH, HEIGHT, START, SCREENS_ACROSS, SCREENS_DOWN, nearestOpenTile, rectHitsWall } from '../map/overworld';
 import { makeYardTextures, yardProps } from '../art/yard';
@@ -21,7 +22,6 @@ import { HotTub } from '../props/HotTub';
 import { Mower } from '../props/Mower';
 import { setupYardProps } from '../props/YardProps';
 import { DialogBox } from '../ui/DialogBox';
-import { quest } from '../story/quest';
 import { cutsceneState, resetCutsceneState } from '../story/cutscene';
 import { registerOutdoorEntity } from '../story/sceneHost';
 import { fireTriggers } from '../story/triggers';
@@ -32,6 +32,7 @@ import { playYardMusic } from '../audio/music';
 import { Celebrate } from '../props/Celebrate';
 import { PauseMenu } from '../ui/PauseMenu';
 import { DOORS, doorAt, Door } from '../map/doors';
+import { doorBlocked, LOCKED_LINE } from '../story/locks';
 
 const SCREEN_W = SCREEN_COLS * TILE; // 256
 const SCREEN_H = SCREEN_ROWS * TILE; // 176
@@ -151,6 +152,7 @@ export class OverworldScene extends Phaser.Scene {
     this.enemies.enterScreen(this.screen.x, this.screen.y, pam);
     quest.applyUrl(location.search); // debug: ?quest=flag,other=2
     setOverworldCtx({ scene: this, pam, murray: this.murray, celebrate: this.celebrate, dialog: this.dialog });
+    if (new URLSearchParams(location.search).has('openworld')) setOpenWorld(true);
     fireTriggers(this, this.dialog, 'overworld'); // story: enter triggers
 
     // Doors (map/doors.ts): dark marker, entering sleeps this scene and starts the interior.
@@ -160,6 +162,14 @@ export class OverworldScene extends Phaser.Scene {
     if (gdoor) this.time.delayedCall(50, () => this.enterDoor(gdoor));
     if (room) this.time.delayedCall(50, () => this.enterDoor({ id: 'house-laundry-south', to: 'house' } as Door, room));
     this.events.on(Phaser.Scenes.Events.WAKE, (_s: unknown, data: { doorId: string; hp: number }) => this.exitDoor(data));
+  }
+
+  /** Story lockout: bounce Pam back out of a locked house door and say why. */
+  private lockedDoor(d: Door) {
+    const pam = this.players[0];
+    pam.x = d.exit.x * TILE; pam.y = d.exit.y * TILE;
+    playSfx('doorLocked');
+    this.dialog.open(LOCKED_LINE, pam.y % (SCREEN_ROWS * TILE) > (SCREEN_ROWS * TILE) / 2);
   }
 
   private enterDoor(d: Door, spawn?: { x: number; y: number }) {
@@ -216,6 +226,8 @@ export class OverworldScene extends Phaser.Scene {
     hud(this.add.rectangle(0, PLAY_Y + SCREEN_H, SCREEN_WIDTH, SCREEN_HEIGHT - PLAY_Y - SCREEN_H, 0x000000).setOrigin(0));
     const text = (x: number, y: number, s: string, color = '#fcfcfc') =>
       hud(this.add.text(x, y, s, { fontFamily: FONT, fontSize: '8px', color })) as Phaser.GameObjects.Text;
+
+    if (isOpenWorld()) text(2, SCREEN_HEIGHT - 28, 'OPEN WRLD', '#80e0a0');
 
     // Minimap near the top of the HUD column, like Zelda 1's top-left map.
     const mx = MINI_X, my = MINI_Y;
@@ -288,7 +300,10 @@ export class OverworldScene extends Phaser.Scene {
     this.enemies.update(dt, pam);
     this.hearts.update(pam.hp);
     const door = doorAt(Math.floor(f.x / TILE), Math.floor(f.y / TILE));
-    if (door && !this.mower.active) { this.enterDoor(door); return; }
+    if (door && !this.mower.active) {
+      if (doorBlocked(door.id)) { this.lockedDoor(door); }
+      else { this.enterDoor(door); return; }
+    }
     if (pam.hp <= 0) { this.faint(); return; }
     this.updateMinimap();
 

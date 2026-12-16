@@ -51,3 +51,11 @@ export function meets(req: Requires | undefined): boolean {
   if (!req) return true;
   return Object.entries(req).every(([k, v]) => typeof v === 'number' && typeof v !== 'boolean' ? quest.num(k) === v : quest.has(k) === !!v);
 }
+
+/** Playtest mode (title menu "O" or `?openworld`): triggers/cutscenes skipped, doors unlocked, all items available. */
+export const isOpenWorld = () => quest.has('openWorld');
+export function setOpenWorld(on: boolean) { if (on) quest.set('openWorld', true); else quest.clear('openWorld'); }
+/** Story triggers/cutscenes run only when this is true. */
+export const triggersEnabled = () => !isOpenWorld();
+/** Pass a story door lock's state; open world ignores it. */
+export const doorsLocked = (lockedByStory: boolean) => lockedByStory && !isOpenWorld();

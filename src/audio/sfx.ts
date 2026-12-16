@@ -72,6 +72,11 @@ export const EFFECTS: Record<string, SfxFn> = {
     const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.55, t + 0.06); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
     src.connect(f); f.connect(g); g.connect(d); src.start(t); src.stop(t + 0.25);
   },
+  'whipCrack': (c, d, t, r) => { // sharp snap: bright noise crack + short high tone drop
+    noiseBurst(c, d, t, { type: 'highpass', freq: 2500 * r, dur: 0.07, gain: 0.9, attack: 0.001 });
+    tone(c, d, t, { type: 'sawtooth', from: 1800 * r, to: 300 * r, dur: 0.06, gain: 0.25 });
+    noiseBurst(c, d, t + 0.05, { type: 'bandpass', freq: 1200, dur: 0.12, gain: 0.25 });
+  },
   'thwack': (c, d, t, r) => {
     tone(c, d, t, { type: 'triangle', from: 260 * r, to: 80 * r, dur: 0.12, gain: 0.9 });
     noiseBurst(c, d, t, { type: 'lowpass', freq: 1500, dur: 0.06, gain: 0.6, attack: 0.001 });
@@ -89,6 +94,12 @@ export const EFFECTS: Record<string, SfxFn> = {
     noiseBurst(c, d, t, { type: 'highpass', freq: 2500, dur: 0.025, gain: 0.5, attack: 0.001 });
     tone(c, d, t + 0.03, { type: 'sawtooth', from: 120 * r, to: 190 * r, dur: 0.22, gain: 0.07 });
     noiseBurst(c, d, t + 0.05, { type: 'bandpass', freq: 600 * r, q: 4, dur: 0.2, gain: 0.12, attack: 0.05 });
+  },
+  'doorLocked': (c, d, t, r) => { // handle rattle: two metallic clacks
+    for (let k = 0; k < 3; k++) {
+      noiseBurst(c, d, t + k * 0.08, { type: 'highpass', freq: 3000, dur: 0.03, gain: 0.35, attack: 0.001 });
+      tone(c, d, t + k * 0.08, { type: 'square', from: 260 * r, to: 180 * r, dur: 0.04, gain: 0.08 });
+    }
   },
   'fire': (c, d, t, r) => { // short roar slice, retriggered while firing
     noiseBurst(c, d, t, { type: 'lowpass', freq: 900 * r, q: 0.5, dur: 0.2, gain: 0.55, attack: 0.03 });
@@ -217,6 +228,24 @@ export const EFFECTS: Record<string, SfxFn> = {
     syl(t, 430, 400, 0.3);
     syl(t + 0.46, 400, 250, 0.62);
     noiseBurst(c, d, t + 0.02, { type: 'bandpass', freq: 3200 * r, q: 2, dur: 0.06, gain: 0.05, attack: 0.004 }); // tiny mechanical click
+  },
+  // Cookie mini-game (story/cookies.ts)
+  'eggCrack': (c, d, t, r) => {
+    noiseBurst(c, d, t, { type: 'bandpass', freq: 2400 * r, q: 2, dur: 0.05, gain: 0.35, attack: 0.001 });
+    noiseBurst(c, d, t + 0.07, { type: 'lowpass', freq: 900 * r, q: 1, dur: 0.12, gain: 0.25, attack: 0.004 });
+  },
+  'flourPoof': (c, d, t, r) => {
+    noiseBurst(c, d, t, { type: 'highpass', freq: 1800 * r, q: 0.5, dur: 0.35, gain: 0.22, attack: 0.03 });
+    noiseBurst(c, d, t, { type: 'lowpass', freq: 600 * r, q: 0.5, dur: 0.2, gain: 0.15, attack: 0.01 });
+  },
+  'whisk': (c, d, t, r) => {
+    noiseBurst(c, d, t, { type: 'bandpass', freq: 3200 * r, q: 4, dur: 0.07, gain: 0.2, attack: 0.002 });
+    tone(c, d, t, { type: 'triangle', from: 520 * r, to: 380 * r, dur: 0.07, gain: 0.05 });
+  },
+  'ovenDing': (c, d, t, r) => {
+    tone(c, d, t, { type: 'sine', from: 1568 * r, dur: 0.9, gain: 0.22 });
+    tone(c, d, t, { type: 'sine', from: 3136 * r, dur: 0.5, gain: 0.06 });
+    tone(c, d, t + 0.01, { type: 'square', from: 220 * r, to: 160 * r, dur: 0.15, gain: 0.05 });
   },
   'pantryCreak': (c, d, t, r) => { // door creak: rising/wobbling squeak + latch click
     tone(c, d, t, { type: 'sawtooth', from: 280 * r, to: 520 * r, dur: 0.4, gain: 0.07 });

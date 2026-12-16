@@ -2,7 +2,7 @@ import type Phaser from 'phaser';
 import type { DialogBox } from '../ui/DialogBox';
 import { runCutscene, cutsceneState, Step, CutsceneHandle } from './cutscene';
 import { makeSceneHost } from './sceneHost';
-import { quest, Requires, meets } from './quest';
+import { quest, Requires, meets, triggersEnabled } from './quest';
 
 export interface Trigger {
   id: string;
@@ -22,7 +22,7 @@ export function addTrigger(t: Trigger) { triggers.push(t); }
 export function clearTriggers() { triggers.length = 0; }
 
 export function triggerReady(t: Trigger, where: string, tx?: number, ty?: number): boolean {
-  if (t.where !== where) return false;
+  if (!triggersEnabled() || t.where !== where) return false;
   if ((t.once ?? true) && quest.has(`done.${t.id}`)) return false;
   if (!meets(t.requires)) return false;
   if (t.rect) {
