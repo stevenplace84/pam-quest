@@ -30,7 +30,7 @@ type Rect = { x: number; y: number; w: number; h: number };
 const overlap = (a: Rect, b: Rect) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 interface Flame { img: Phaser.GameObjects.Image; x: number; y: number; vx: number; vy: number }
 interface Mask { img: Phaser.GameObjects.Image; side: -1 | 1; x: number; y: number; hp: number; state: 'docked' | 'loose' | 'dead'; hurtMs: number; kx: number; ky: number; t: number }
-interface Dancer { img: Phaser.GameObjects.Image; x: number; y: number; hp: number; hop: number; hopMs: number; rest: number; fx: number; fy: number; tx: number; ty: number; frame: number }
+interface Dancer { img: Phaser.GameObjects.Image; x: number; y: number; hp: number; hop: number; hopMs: number; rest: number; fx: number; fy: number; tx: number; ty: number; frame: number; ang: number }
 
 const SPARK = ['..W..', '.W.W.', 'W...W', '.W.W.', '..W..'];
 const PUFF = ['.WW.W', 'W..WW', 'W.W..', '.W..W', 'WW.W.'];
@@ -48,6 +48,7 @@ interface Api { dialog: any; pam?: any; celebrate?: any }
 export function startErteFight(scene: Phaser.Scene, api: Api, onWin: () => void) {
   if (fightState.active) return;
   fightState.active = true;
+  { const j = (scene as any).joe; if (j) { j.paused = true; j.x = j.y = -999; j.sprite.setVisible(false).setPosition(-999, -999); } } // no NPCs in the arena
   const sc = scene as any;
   const pam = sc.pam, dialog = api.dialog, celebrate = api.celebrate ?? sc.celebrate;
   for (const k of ['erte-full-0', 'erte-full-1', 'erte-nomasks-0', 'erte-nomasks-1', 'erte-nodancers-0', 'erte-nodancers-1', 'erte-bare-0', 'erte-bare-1',
@@ -93,7 +94,7 @@ export function startErteFight(scene: Phaser.Scene, api: Api, onWin: () => void)
   const cel = () => new Promise<void>(r => { const ev = scene.time.addEvent({ delay: 60, loop: true, callback: () => { if (!celebrate.busy) { ev.remove(); r(); } } }); });
 
   // ---- attacks ----
-  const shoot = (angle: number, speed = 72) => {
+  const shoot = (angle: number, speed = 50) => {
     const h = head();
     flames.push({ img: scene.add.image(h.x, h.y, 'flame').setOrigin(0).setDepth(16), x: h.x, y: h.y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed });
   };
@@ -102,7 +103,7 @@ export function startErteFight(scene: Phaser.Scene, api: Api, onWin: () => void)
     for (const a of phase2() ? [-0.45, -0.22, 0, 0.22, 0.45] : [-0.3, 0, 0.3]) shoot(aim + a);
     playSfx('fire', { volume: 0.5 });
   };
-  const flameRing = () => { for (let i = 0; i < 8; i++) shoot((i / 8) * Math.PI * 2 + Math.PI / 8, 64); };
+  const flameRing = () => { for (let i = 0; i < 8; i++) shoot((i / 8) * Math.PI * 2 + Math.PI / 8, 45); };
   const launchMasks = () => {
     for (const m of masks) { const p = panel(m.side); Object.assign(m, { state: 'loose', hp: MASK_HP, x: p.x, y: p.y, hurtMs: 0, kx: 0, ky: 0, t: Math.random() * 6 }); m.img.setVisible(true).clearTint(); }
   };
@@ -110,7 +111,7 @@ export function startErteFight(scene: Phaser.Scene, api: Api, onWin: () => void)
   const releaseDancers = () => {
     for (const side of [-1, 1] as const) {
       const p = { x: bx + (side < 0 ? 10 : 28), y: by + 42 };
-      dancers.push({ img: scene.add.image(p.x, p.y, 'dancer-0').setOrigin(0).setDepth(14), x: p.x, y: p.y, hp: 1, hop: 0, hopMs: 0, rest: 200 + Math.random() * 300, fx: p.x, fy: p.y, tx: p.x, ty: p.y, frame: 0 });
+      dancers.push({ img: scene.add.image(p.x, p.y, 'dancer-0').setOrigin(0).setDepth(14), x: p.x, y: p.y, hp: 1, hop: 0, hopMs: 0, rest: 200 + Math.random() * 300, fx: p.x, fy: p.y, tx: p.x, ty: p.y, frame: 0, ang: side < 0 ? Math.PI * 0.75 : Math.PI * 0.25 });
     }
   };
   const hitMask = (m: Mask) => {
@@ -261,7 +262,7 @@ export function startErteFight(scene: Phaser.Scene, api: Api, onWin: () => void)
     drawBoss();
     if (over && busy && !boss.visible) return;
     const sc2 = scene as any;
-    if (cutsceneState.locked || dialog.isOpen || celebrate?.busy || applianceState.busy || sc2.scrolling || sc2.leaving) return;
+    if (cutsceneState.locked || dialog.isOpen || celebrate?.busy || applianceState.busy || sc2.scrolling || sc2.leaving || sc2.pauseMenu?.isOpen) return;
     const dt = Math.min(delta, 50);
     // Pam can't be beaten in the final phase: Joe arrives first.
     if (giant && !over && handoff === 'no' && !busy && (pam.hp <= 2 || giantMs >= GIANT_MAX_MS)) { startHandoff(); return; }
@@ -324,20 +325,12 @@ export function startErteFight(scene: Phaser.Scene, api: Api, onWin: () => void)
       m.img.setPosition(Math.round(m.x), Math.round(m.y));
     }
     // dancers
+    // dancers: slowly orbit the outer edge of the arena (faces chase Pam; these don't)
     for (const d of dancers) {
-      if (d.rest > 0) {
-        d.rest -= dt;
-        if (d.rest <= 0) {
-          d.fx = d.x; d.fy = d.y;
-          d.tx = Phaser.Math.Clamp(pam.x + Phaser.Math.Between(-40, 40), FLOOR.x0, FLOOR.x1 - 14);
-          d.ty = Phaser.Math.Clamp(pam.y + Phaser.Math.Between(-30, 30), by + BOSS_H + 2, FLOOR.y1 - 14);
-          d.hopMs = 550; d.hop = 0; d.frame ^= 1;
-        }
-      } else {
-        d.hop += dt; const e = Math.min(1, d.hop / d.hopMs);
-        d.x = Phaser.Math.Linear(d.fx, d.tx, e); d.y = Phaser.Math.Linear(d.fy, d.ty, e) - Math.sin(Math.PI * e) * 14;
-        if (e >= 1) d.rest = 250 + Math.random() * 450;
-      }
+      d.ang += 0.45 * dt / 1000; d.frame = Math.floor(animMs / 300) % 2;
+      const cx = (FLOOR.x0 + FLOOR.x1) / 2, cy = (FLOOR.y0 + FLOOR.y1) / 2;
+      d.x = cx + Math.cos(d.ang) * ((FLOOR.x1 - FLOOR.x0) / 2 - 10) - 7;
+      d.y = Math.max(by + BOSS_H + 2, cy + Math.sin(d.ang) * ((FLOOR.y1 - FLOOR.y0) / 2 - 10) - 7);
       d.img.setTexture(`dancer-${d.frame}`).setPosition(Math.round(d.x), Math.round(d.y));
     }
 
