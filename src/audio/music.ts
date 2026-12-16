@@ -158,6 +158,12 @@ export function setAreaSong(area: string, songId: string) {
   if (area === currentArea) setArea(area);
 }
 
+/** Cut to the squirrel chase song (a cutscene calls this; it crossfades from whatever plays). */
+export function startSquirrelChaseMusic() { setArea('squirrelChase'); }
+
+/** Music off (e.g. cutscene silence). Call setArea('outdoors') or startSquirrelChaseMusic() to bring music back. */
+export function stopMusic() { player?.stop(); }
+
 /** Title screen fanfare (its own song), looping until the scene ends. */
 export function playTitleMusic(scene: Phaser.Scene) {
   player ??= new MusicPlayer();

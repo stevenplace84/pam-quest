@@ -10,6 +10,8 @@ import { areaForInterior } from '../audio/songs';
 import { Joe } from '../npc/Joe';
 import { Ashley } from '../npc/Ashley';
 import { ErteStatue } from '../props/ErteStatue';
+import { cutsceneState } from '../story/cutscene';
+import { fireTriggers } from '../story/triggers';
 import { ERTE_SPOT } from '../map/house';
 import { DialogBox } from '../ui/DialogBox';
 import { PauseMenu } from '../ui/PauseMenu';
@@ -109,6 +111,7 @@ export class InteriorScene extends Phaser.Scene {
     this.watering = new Watering(this, this.pam);
     for (const p of d.plants ?? []) addPlant(this, this.interactables, this.watering, p.x * TILE + 8, p.y * TILE + 8, true);
     this.cameras.main.fadeIn(200);
+    fireTriggers(this, this.dialog, d.id); // story: enter triggers
   }
 
   /** Joe wanders every room (collision incl. exit tiles); starts on a random open tile on Pam's screen, away from her. */
@@ -161,6 +164,7 @@ export class InteriorScene extends Phaser.Scene {
       if (pressed || spoonPressed) { this.dialog.close(); if (this.joe) this.joe.paused = false; }
       return;
     }
+    if (cutsceneState.locked) return; // a cutscene owns Pam (story/cutscene.ts)
     if (applianceState.busy) return; // animation running; placed after the dialog block so E/spoon can still close its dialog
     if (pressed) {
       const target = this.interactables.find(this.pam.feet, this.pam.facing);
@@ -173,6 +177,7 @@ export class InteriorScene extends Phaser.Scene {
     this.hearts.update(this.pam.hp);
     const f = this.pam.feet;
     const tx = Math.floor(f.x / TILE), ty = Math.floor(f.y / TILE);
+    fireTriggers(this, this.dialog, this.def.id, tx, ty); // story: tile triggers
     const nm = this.def.nameAt?.(tx, ty);
     if (nm && this.label.text !== nm) this.label.setText(nm);
     if (this.def.rows[ty]?.[tx] === 'E') { this.leave(this.def.exitAt?.(tx, ty)); return; }
