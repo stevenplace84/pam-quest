@@ -12,7 +12,7 @@ export interface InputState {
 export class Controls {
   private keys: Record<string, Phaser.Input.Keyboard.Key>;
   constructor(private scene: Phaser.Scene) {
-    this.keys = scene.input.keyboard!.addKeys('UP,DOWN,LEFT,RIGHT,W,A,S,D,SPACE,J,X,K,E') as Record<string, Phaser.Input.Keyboard.Key>;
+    this.keys = scene.input.keyboard!.addKeys('UP,DOWN,LEFT,RIGHT,W,A,S,D,SPACE,J,X,K,E,B') as Record<string, Phaser.Input.Keyboard.Key>;
   }
 
   get pad(): Phaser.Input.Gamepad.Gamepad | undefined {
@@ -30,7 +30,7 @@ export class Controls {
       right: k.RIGHT.isDown || k.D.isDown || !!p?.right || ax > 0.5,
       attack: k.SPACE.isDown || k.J.isDown || !!p?.A,
       interact: k.E.isDown || !!p?.Y,
-      item: k.X.isDown || k.K.isDown || !!p?.B || !!p?.X,
+      item: k.X.isDown || k.K.isDown || k.B.isDown || !!p?.B || !!p?.X,
     };
   }
 }
