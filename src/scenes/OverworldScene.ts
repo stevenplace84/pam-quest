@@ -23,6 +23,7 @@ import { setupYardProps } from '../props/YardProps';
 import { DialogBox } from '../ui/DialogBox';
 import { Flamethrower } from '../items/Flamethrower';
 import { playYardMusic } from '../audio/music';
+import { Celebrate } from '../props/Celebrate';
 import { PauseMenu } from '../ui/PauseMenu';
 import { DOORS, doorAt, Door } from '../map/doors';
 
@@ -58,6 +59,7 @@ export class OverworldScene extends Phaser.Scene {
   private interactables = new Interactables();
   private interactWasDown = false;
   private watering!: Watering;
+  private celebrate!: Celebrate;
   private hotTub!: HotTub;
   private mower!: Mower;
   private dialog!: DialogBox;
@@ -117,6 +119,8 @@ export class OverworldScene extends Phaser.Scene {
     });
 
     this.watering = new Watering(this, pam);
+    this.celebrate = new Celebrate(this, pam, this.dialog);
+    if (new URLSearchParams(location.search).has('celebrate')) this.time.delayedCall(600, () => { pam.y += 48; pam.draw(); this.celebrate.start('nuts', { text: 'You got the nuts!' }); }); // debug
     for (const [px, py] of yardProps.planters) addPlant(this, this.interactables, this.watering, px + 8, py + 8, false);
 
     this.enemies = new EnemyManager(this);
@@ -236,6 +240,7 @@ export class OverworldScene extends Phaser.Scene {
     this.status.setText(pam.controls.pad ? 'PAD' : 'KEYS');
     if (this.scrolling || this.fainting) return;
 
+    if (this.celebrate.busy) { const i = pam.controls.read(); const p = (!!i.interact && !this.interactWasDown) || (i.attack && !this.attackWasDown); this.interactWasDown = !!i.interact; this.attackWasDown = i.attack; this.celebrate.update(dt, p); return; }
     if (this.watering.busy) { this.watering.update(dt); this.interactWasDown = !!pam.controls.read().interact; return; }
     // Interact key (E): edge-triggered. Spoon never talks. Dialog closes with interact or attack.
     const input = pam.controls.read();
