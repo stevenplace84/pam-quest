@@ -1,7 +1,7 @@
 import { interiorSurface } from '../audio/surfaces';
 import { playSfx } from '../audio/sfx';
 import Phaser from 'phaser';
-import { Controls } from '../input';
+import { Controls, InputState } from '../input';
 import { Player, Facing } from '../Player';
 import { Hearts } from '../ui/Hearts';
 import { TILE, SCREEN_COLS, SCREEN_ROWS, SCREEN_WIDTH, SCREEN_HEIGHT, HUD_WIDTH, PLAY_X, PLAY_Y, FONT } from '../config';
@@ -53,6 +53,8 @@ export class InteriorScene extends Phaser.Scene {
   private interactWasDown = false;
   private watering!: Watering;
   private attackWasDown = false;
+  /** Story hook (erteFight): lets an item (flamethrower) rewrite Pam's input each frame. */
+  inputFilter?: (dt: number, input: InputState) => InputState;
   private spawnOverride?: { x: number; y: number };
   private label!: Phaser.GameObjects.Text;
 
@@ -174,7 +176,7 @@ export class InteriorScene extends Phaser.Scene {
       const target = this.interactables.find(this.pam.feet, this.pam.facing);
       if (target) { target.onInteract(); return; }
     }
-    this.pam.update(dt);
+    this.pam.update(dt, this.inputFilter ? this.inputFilter(dt, this.pam.controls.read()) : undefined);
     const pf = this.pam.feet;
     this.joe?.update(dt, { x: pf.x - 5, y: pf.y - 4, w: 10, h: 8 });
     if (this.joe) this.joe.sprite.setDepth(this.joe.y > this.pam.y ? 10.5 : 9.5);

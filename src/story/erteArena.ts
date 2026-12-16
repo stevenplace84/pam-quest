@@ -1,5 +1,5 @@
 /** Chapter 6 (first half): the kitchen Erté statue wakes when the cookies go in the oven, a burn timer starts,
- *  and the NORTH living room turns into the boss arena. The fight itself is a stub (startErteFight).
+ *  and the NORTH living room turns into the boss arena. The fight itself lives in story/erteFight.ts (startErteFight).
  *  Flags: erte.awake, erte.fightStarted, erte.defeated (set by winErteFight), cookiesBurnt; quest num 'erte.timeLeft' (ms).
  *  Timer only runs while Pam is in the house scene (it pauses in cutscenes, dialogs and appliance animations). */
 import type Phaser from 'phaser';
@@ -11,6 +11,7 @@ import { makeSceneHost } from './sceneHost';
 import { applianceState } from '../props/Appliance';
 import { playSfx } from '../audio/sfx';
 import { FONT } from '../config';
+import { startErteFight as runErteFight, fightState } from './erteFight';
 
 export const COOKIE_SECONDS = 150;
 export const WARN_SECONDS = 30;
@@ -38,12 +39,6 @@ export function resetBaking() {
 
 /** Call when the boss fight is won: restores the normal living room (and stops the timer). */
 export function winErteFight() { quest.set('erte.defeated', true); }
-
-/** STUB: the real fight comes later. */
-export function startErteFight(scene: Phaser.Scene, dialog?: { open(t: string, top?: boolean): void }) {
-  console.log('startErteFight (stub) at', ERTE_BOSS_SPOT);
-  dialog?.open('TODO boss');
-}
 
 // --- kitchen statue ---
 let kitchenStatue: Phaser.GameObjects.Image | undefined;
@@ -85,7 +80,7 @@ addTrigger({
 });
 
 /** House Interior.setup hook: statue visibility, cookie timer HUD, burn failure, arena entry. */
-export function setupErteArena(scene: Phaser.Scene, api: { dialog: any }) {
+export function setupErteArena(scene: Phaser.Scene, api: { dialog: any; pam?: any; celebrate?: any }) {
   const hud = scene.add.text(4, 122, '', { fontFamily: FONT, fontSize: '8px', color: '#f8d878' }).setScrollFactor(0).setDepth(200).setVisible(false);
   const statueSync = () => { kitchenStatue?.setVisible(!erteAwake()); if (!erteAwake()) kitchenStatue?.clearTint(); };
   const refresh = () => {
@@ -104,9 +99,9 @@ export function setupErteArena(scene: Phaser.Scene, api: { dialog: any }) {
     if (!paused) {
       quest.set('erte.timeLeft', Math.max(0, quest.num('erte.timeLeft') - Math.min(dt, 50)));
       const f = sc.pam?.feet;
-      if (f && !quest.has('erte.fightStarted')) {
+      if (f && !fightState.active) {
         const tx = Math.floor(f.x / T), ty = Math.floor(f.y / T);
-        if (tx >= 33 && tx <= 46 && ty >= 2 && ty <= 9) { quest.set('erte.fightStarted', true); startErteFight(scene, api.dialog); return; }
+        if (tx >= 33 && tx <= 46 && ty >= 2 && ty <= 9) { quest.set('erte.fightStarted', true); runErteFight(scene, api, winErteFight); return; }
       }
     }
     const left = quest.num('erte.timeLeft');
