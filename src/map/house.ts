@@ -12,6 +12,7 @@ import { setupKitchenGags } from '../art/kitchenGags';
 import { setupSink } from '../art/sinkSetup';
 import { setupStove } from '../art/stoveSetup';
 import { setupCookies } from '../story/cookies';
+import { setupErteArena } from '../story/erteArena';
 import { LIVING_TOP_BLOCKS, setupLivingTop } from '../art/livingTop';
 import { LIVING_BOTTOM_BLOCKS, decorateLivingBottom } from '../art/livingBottom';
 import { paintWallClock, type ClockStyle } from '../art/wallClocks';
@@ -145,6 +146,7 @@ export const HOUSE: Interior = {
     setupGuestDoll(scene, api);
     setupRoomProps(scene, api);
     setupLivingTop(scene, api);
+    setupErteArena(scene, api);
     decorateLivingBottom(scene, api.interactables as any, (t) => api.dialog.open(t));
     for (const c of WALL_CLOCKS) {
       paintWallClock(scene, c.tx, c.ty, c.style);
