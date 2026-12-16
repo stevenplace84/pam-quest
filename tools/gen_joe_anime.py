@@ -7,7 +7,7 @@ from pixlib import hexc, new, outline, emit, sheet
 
 W, H = 32, 40
 C = {k: hexc(v) for k, v in dict(
-    skin='#f0c2a0', skinD='#cf9776', hair='#e8c25a', hairL='#fff0a0', hairD='#b58a2e',
+    skin='#f0c2a0', skinD='#cf9776', hair='#b4b4ba', hairL='#e8e8ee', hairD='#76767e',
     coat='#7a5f4c', coatL='#9e8068', coatD='#4f3d31', tee='#7d93a3', teeD='#566b78',
     jeans='#4a6aa6', jeansL='#6c8ccc', jeansD='#2f4770', shoe='#f2eee4', shoeD='#8d8a82',
     eye='#6fb8d8', eyeW='#ffffff', pupil='#0c2a44', brow='#6b4a1a', mouth='#8a3a3a',
@@ -60,6 +60,9 @@ def joe(hip=(13, 27), chest=(15, 17), head=(16, 10), back_arm=None, front_arm=No
     spikes = [((px - 5, py - 2), (px - 9 - s, py - 3 + s), (px - 4, py - 5)), ((px - 4, py - 5), (px - 8 - s, py - 8), (px - 1, py - 7)),
               ((px - 2, py - 6), (px - 3 - s, py - 11), (px + 2, py - 7)), ((px + 1, py - 6), (px + 4 + s * .5, py - 11), (px + 5, py - 5))]
     d.pieslice([px - 6, py - 7, px + 6, py + 4], 180, 360, fill=C['hair'])
+    # hair covering the back of the head down to the nape
+    d.ellipse([px - 6, py - 5, px, py + 5], fill=C['hair']); d.rectangle([px - 5, py + 2, px - 1, py + 5], fill=C['hair'])
+    d.line([(px - 5, py), (px - 5, py + 4)], fill=C['hairD']); d.line([(px - 3, py - 2), (px - 2, py + 3)], fill=C['hairL'])
     for sp in spikes: poly(d, sp, C['hair'])
     for sp in spikes: d.line([sp[0], sp[1]], fill=C['hairD']); d.point((round((sp[1][0] + sp[2][0]) / 2), round((sp[1][1] + sp[2][1]) / 2) + 1), fill=C['hairL'])
     d.line([(px - 1, py - 8), (px, py - 10)], fill=C['hairL'])
