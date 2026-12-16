@@ -100,16 +100,16 @@ export function startErteFight(scene: Phaser.Scene, api: Api, onWin: () => void)
   const cel = () => new Promise<void>(r => { const ev = scene.time.addEvent({ delay: 60, loop: true, callback: () => { if (!celebrate.busy) { ev.remove(); r(); } } }); });
 
   // ---- attacks ----
-  const shoot = (angle: number, speed = 50) => {
+  const shoot = (angle: number, speed = 40) => {
     const h = head();
     flames.push({ img: scene.add.image(h.x, h.y, 'flame').setOrigin(0).setDepth(16), x: h.x, y: h.y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed });
   };
   const flameFan = () => {
     const h = head(), aim = Math.atan2(pam.y + 8 - h.y, pam.x + 8 - h.x);
-    for (const a of phase2() ? [-0.45, -0.22, 0, 0.22, 0.45] : [-0.3, 0, 0.3]) shoot(aim + a);
+    for (const a of phase2() ? [-0.95, -0.6, -0.28, 0.28, 0.6, 0.95] : [-0.75, -0.28, 0.28, 0.75]) shoot(aim + a);
     playSfx('erteFlame', { volume: 0.6 });
   };
-  const flameRing = () => { for (let i = 0; i < 8; i++) shoot((i / 8) * Math.PI * 2 + Math.PI / 8, 45); };
+  const flameRing = () => { for (let i = 0; i < 8; i++) shoot((i / 8) * Math.PI * 2 + Math.PI / 8, 36); };
   const launchMasks = () => {
     for (const m of masks) { const p = panel(m.side); Object.assign(m, { state: 'loose', hp: MASK_HP, x: p.x, y: p.y, hurtMs: 0, kx: 0, ky: 0, t: Math.random() * 6 }); m.img.setVisible(true).clearTint(); }
   };
