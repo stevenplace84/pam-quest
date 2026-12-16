@@ -6,6 +6,8 @@ export interface Interactable {
   center(): { x: number; y: number };
   /** Max distance from Pam's feet, default 22. */
   reach?: number;
+  /** When it returns false the spot is skipped (lets a story step override a normal appliance). */
+  enabled?(): boolean;
   /** Called when Pam presses interact while facing it. */
   onInteract(): void;
 }
@@ -21,6 +23,7 @@ export class Interactables {
     let best: Interactable | undefined, bd = Infinity;
     for (const i of this.list) {
       const c = i.center(), dx = c.x - feet.x, dy = c.y - feet.y, d = Math.hypot(dx, dy);
+      if (i.enabled && !i.enabled()) continue;
       if (d > (i.reach ?? 22) || fx * dx + fy * dy <= 0) continue;
       if (d < bd) { bd = d; best = i; }
     }

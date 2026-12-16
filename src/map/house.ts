@@ -11,6 +11,7 @@ import { setupPantry } from '../art/pantrySetup';
 import { setupKitchenGags } from '../art/kitchenGags';
 import { setupSink } from '../art/sinkSetup';
 import { setupStove } from '../art/stoveSetup';
+import { setupCookies } from '../story/cookies';
 import { LIVING_TOP_BLOCKS, setupLivingTop } from '../art/livingTop';
 import { LIVING_BOTTOM_BLOCKS, decorateLivingBottom } from '../art/livingBottom';
 import { paintWallClock, type ClockStyle } from '../art/wallClocks';
@@ -127,6 +128,7 @@ export const HOUSE: Interior = {
     paintLaundry(scene, grid.map(r => r.join('')));
     setupLaundry(api);
     paintKitchen(scene, grid.map(r => r.join('')), KX, KY);
+    setupCookies(scene, api, KX, KY); // before the appliances so story steps win ties
     setupFridge(scene, api, (KX + 13) * 16, KY * 16);
     setupPantry(scene, api, (KX + 9) * 16, (KY + 9) * 16);
     setupKitchenGags(scene, api, KX, KY);

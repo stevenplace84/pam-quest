@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { TitleScene } from './scenes/TitleScene';
 import { OverworldScene } from './scenes/OverworldScene';
 import { InteriorScene } from './scenes/InteriorScene';
+import './story/intro';
 import { installTouchControls } from './ui/TouchControls';
 import { SCREEN_WIDTH, SCREEN_HEIGHT } from './config';
 

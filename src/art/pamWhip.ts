@@ -3,7 +3,7 @@ import Phaser from 'phaser';
 /** Leather whip overlay frames, drawn procedurally. Keys: pam-whip-{down,up,left,right}-0..3.
  *  0 = coiled wind-up, 1 = lashing out, 2 = fully extended + snap, 3 = recoil.
  *  Down/up textures are WHIP_W x WHIP_L; left/right are WHIP_L x WHIP_W. Origins: see whipOrigin(). */
-export const WHIP_L = 52; // reach in px (a little over 3 tiles)
+export const WHIP_L = 32; // reach in px (2 tiles)
 export const WHIP_W = 16;
 export const WHIP_FRAMES = 4;
 export type WhipDir = 'down' | 'up' | 'left' | 'right';
@@ -13,7 +13,7 @@ const LEATHER = '#8a4b1f', DARK = '#3b1d0b', HIGHLIGHT = '#c98a4a', SNAP = '#fff
 /** Centerline of each frame in (u along the whip, v sideways) local coordinates. */
 function path(frame: number): { u: number; v: number }[] {
   const pts: { u: number; v: number }[] = [];
-  const len = [14, 32, WHIP_L - 4, 40][frame];
+  const len = [9, 21, WHIP_L - 3, 26][frame];
   const bend = [-6, -3, 0, 4][frame];
   for (let u = 0; u <= len; u++) {
     const k = u / len;
