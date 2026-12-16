@@ -57,6 +57,13 @@ export class CarpenterBee {
 
   private pickEmerge(first = false) {
     const f = this.pam.feet, b = this.o.bounds;
+    if (first) { // first emerge: right side of the shed
+      for (let i = 0; i < 40; i++) {
+        const px = b.x + b.w - 24 - Math.random() * 24, py = b.y + b.h * (0.3 + Math.random() * 0.5);
+        if (Math.hypot(px - f.x, py - f.y) < 36 || this.o.solidAt(px - 9, py - 9, 18, 18)) continue;
+        this.x = px; this.y = py; return;
+      }
+    }
     for (let i = 0; i < 24; i++) {
       const a = Math.random() * Math.PI * 2, d = first ? 60 : 44 + Math.random() * 30;
       const px = Phaser.Math.Clamp(f.x + Math.cos(a) * d, b.x + 12, b.x + b.w - 12);

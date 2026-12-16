@@ -77,7 +77,14 @@ class MusicPlayer {
   }
 
   private unlock() {
-    if (!this.ctx) this.ctx = new AudioContext();
+    if (!this.ctx) {
+      this.ctx = new AudioContext();
+      // Laptops suspend/interrupt audio (sleep, headphone or device switch): recover when it changes.
+      this.ctx.addEventListener('statechange', () => {
+        if (this.ctx && this.ctx.state !== 'running' && !document.hidden) this.ctx.resume().catch(() => {});
+        else if (this.ctx?.state === 'running' && this.playing) { this.resync(); if (this.timer === undefined) this.startClock(); }
+      });
+    }
     if (this.ctx.state !== 'running') this.ctx.resume().then(() => { if (this.playing) this.startClock(); });
     else if (this.playing && this.timer === undefined) this.startClock();
   }
@@ -109,7 +116,8 @@ class MusicPlayer {
   private tick() {
     this.pollSelect();
     const ctx = this.ctx;
-    if (!ctx || !this.band || ctx.state !== 'running') return;
+    if (!ctx || !this.band) return;
+    if (ctx.state !== 'running') { if (this.playing && !document.hidden) ctx.resume().catch(() => {}); return; }
     this.resync();
     while (this.nextBarTime < ctx.currentTime + LOOKAHEAD + this.band.barLen) {
       this.band.scheduleBar(this.bar, this.nextBarTime);
