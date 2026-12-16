@@ -307,7 +307,7 @@ export class BossTestScene extends Phaser.Scene {
 
   private headdress() { return { x: this.bx + BOSS_W / 2 - 4, y: this.by + 2 }; }
 
-  private shootFlame(angle: number, speed = 72) {
+  private shootFlame(angle: number, speed = 58) {
     const h = this.headdress();
     const img = this.add.image(h.x, h.y, 'flame').setOrigin(0).setDepth(16);
     this.flames.push({ img, x: h.x, y: h.y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed });
@@ -323,7 +323,7 @@ export class BossTestScene extends Phaser.Scene {
 
   /** Curtain call ends with a ring of eight flames. */
   private flameRing() {
-    for (let i = 0; i < 8; i++) this.shootFlame((i / 8) * Math.PI * 2 + Math.PI / 8, 64);
+    for (let i = 0; i < 8; i++) this.shootFlame((i / 8) * Math.PI * 2 + Math.PI / 8, 51);
   }
 
   private updateFlames(dt: number) {
