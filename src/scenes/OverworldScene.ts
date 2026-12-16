@@ -1,3 +1,4 @@
+import { consumeTestErte } from '../story/testErte';
 import Phaser from 'phaser';
 import { playSfx } from '../audio/sfx';
 import { Controls } from '../input';
@@ -160,6 +161,8 @@ export class OverworldScene extends Phaser.Scene {
     const room = HOUSE_SPAWNS[new URLSearchParams(location.search).get('room') ?? '']; // debug: ?room=house-kitchen
     const gdoor = DOORS.find(d => d.id === new URLSearchParams(location.search).get('room')); // debug: ?room=<door id>, e.g. garage-left, shed-gray
     if (gdoor) this.time.delayedCall(50, () => this.enterDoor(gdoor));
+    const testErte = consumeTestErte(); // TEMP: title-screen B
+    if (testErte) this.time.delayedCall(50, () => this.enterDoor({ id: 'house-laundry-south', to: 'house' } as Door, testErte));
     if (room) this.time.delayedCall(50, () => this.enterDoor({ id: 'house-laundry-south', to: 'house' } as Door, room));
     this.events.on(Phaser.Scenes.Events.WAKE, (_s: unknown, data: { doorId: string; hp: number }) => this.exitDoor(data));
   }

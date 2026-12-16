@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { SCREEN_WIDTH as W, SCREEN_HEIGHT as H, FONT } from '../config';
 import { playTitleMusic } from '../audio/music';
 import { setOpenWorld } from '../story/quest';
+import { setTestErte } from '../story/testErte';
 import { PAM_FRAMES, makePixelTexture } from '../art/pam';
 
 // 5x7 block letters for the big title, drawn 4 game pixels per cell.
@@ -70,7 +71,7 @@ export class TitleScene extends Phaser.Scene {
     this.tweens.add({ targets: title, y: 26, duration: 900, ease: 'Bounce.easeOut' });
     this.tweens.add({ targets: [spoon, sub], alpha: 1, delay: 900, duration: 400 });
 
-    const press = this.add.text(W / 2, 156, 'ENTER: START   O: OPEN WORLD', {
+    const press = this.add.text(W / 2, 156, 'ENTER: START  O: OPEN WORLD  B: TEST ERTE', {
       fontFamily: FONT, fontSize: '8px', color: '#fcfcfc', stroke: '#000000', strokeThickness: 3,
     }).setOrigin(0.5, 0).setShadow(1, 1, '#000000', 0, false, true);
     this.time.addEvent({ delay: 500, loop: true, callback: () => press.setVisible(!press.visible) });
@@ -85,8 +86,9 @@ export class TitleScene extends Phaser.Scene {
     const kb = this.input.keyboard!;
     kb.on('keydown-ENTER', () => this.start());
     kb.on('keydown-O', () => this.start(true));
+    kb.on('keydown-B', () => this.start(false, true)); // TEMP test: Erté fight
     kb.on('keydown-SPACE', () => this.start());
-    kb.on('keydown', (e: KeyboardEvent) => { if (e.key !== 'Enter' && e.key !== ' ' && e.key.toLowerCase() !== 'o') this.poke(); });
+    kb.on('keydown', (e: KeyboardEvent) => { if (e.key !== 'Enter' && e.key !== ' ' && e.key.toLowerCase() !== 'o' && e.key.toLowerCase() !== 'b') this.poke(); });
     kb.on('keydown-J', () => this.kickSwing());
     kb.on('keydown-X', () => this.kickSwing());
     kb.on('keydown-K', () => this.kickSwing());
@@ -111,10 +113,11 @@ export class TitleScene extends Phaser.Scene {
     this.idleTimer = this.time.delayedCall(IDLE_BEFORE_STORY_MS, () => this.showStory());
   }
 
-  private start(openWorld = false) {
+  private start(openWorld = false, testErte = false) {
     if (this.started) return;
     if (this.story) { this.hideStory(); this.resetIdle(); return; } // first press skips the story
     this.started = true;
+    setTestErte(testErte);
     setOpenWorld(openWorld || new URLSearchParams(location.search).has('openworld'));
     this.idleTimer?.remove();
     if (!this.sound.locked) this.beep();
