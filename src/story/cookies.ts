@@ -97,11 +97,11 @@ export function setupCookies(scene: Phaser.Scene, api: Api, kx: number, ky: numb
   // Spots: [step id, world-px center, reach]. Added before the appliances' own spots in house.ts so ties go to the story step.
   const T = 16;
   const spots: Array<[string, number, number, number]> = [
-    ['eggs', (kx + 13) * T + 16, ky * T + 34, 22],
-    ['flour', (kx + 9) * T + 16, (ky + 9) * T - 8, 22],
-    ['bowl', (kx + 8) * T + 8, (ky + 9) * T - 6, 24],
+    ['eggs', (kx + 13) * T + 16, ky * T + 24, 24],
+    ['flour', (kx + 9) * T + 16, (ky + 9) * T + 8, 24],
+    ['bowl', (kx + 8) * T + 8, (ky + 9) * T + 8, 24],
     ['mix', (kx + 10) * T, (ky + 2) * T - 6, 30],
-    ['oven', (kx + 5) * T + 24, (ky + 9) * T - 8, 26],
+    ['oven', (kx + 5) * T + 24, (ky + 9) * T + 8, 26],
   ];
   spots.forEach(([id, x, y, reach]) => {
     const i = STEPS.findIndex(s => s.id === id);
