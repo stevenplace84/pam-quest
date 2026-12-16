@@ -9,6 +9,7 @@ import { setArea } from '../audio/music';
 import { areaForInterior } from '../audio/songs';
 import { Joe } from '../npc/Joe';
 import { Ashley } from '../npc/Ashley';
+import { arenaOn } from '../story/erteArena';
 import { ErteStatue } from '../props/ErteStatue';
 import { cutsceneState } from '../story/cutscene';
 import { fireTriggers } from '../story/triggers';
@@ -122,7 +123,7 @@ export class InteriorScene extends Phaser.Scene {
   /** Joe wanders every room (collision incl. exit tiles); starts on a random open tile on Pam's screen, away from her. */
   private spawnJoe() {
     const d = this.def, s = this.screen, pf = this.pam.feet;
-    if (d.id === 'shed-gray') { this.joe = undefined; return; } // the disco shed has its own dancing Joe
+    if (d.id === 'shed-gray' || (d.id === 'house' && arenaOn())) { this.joe = undefined; return; } // the disco shed has its own dancing Joe
     // about 1 in 4 entries Ashley is here instead of Joe
     const ashley = Math.random() < 0.25;
     // garage and sheds: Joe shows up on about 1 in 5 entries
