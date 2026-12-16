@@ -8,6 +8,7 @@ import { TILE, SCREEN_COLS, SCREEN_ROWS, SCREEN_WIDTH, SCREEN_HEIGHT, HUD_WIDTH,
 import { setArea } from '../audio/music';
 import { areaForInterior } from '../audio/songs';
 import { Joe } from '../npc/Joe';
+import { Ashley } from '../npc/Ashley';
 import { ErteStatue } from '../props/ErteStatue';
 import { ERTE_SPOT } from '../map/house';
 import { DialogBox } from '../ui/DialogBox';
@@ -114,8 +115,10 @@ export class InteriorScene extends Phaser.Scene {
   private spawnJoe() {
     const d = this.def, s = this.screen, pf = this.pam.feet;
     if (d.id === 'shed-gray') { this.joe = undefined; return; } // the disco shed has its own dancing Joe
+    // about 1 in 4 entries Ashley is here instead of Joe
+    const ashley = Math.random() < 0.25;
     // garage and sheds: Joe shows up on about 1 in 5 entries
-    if ((d.id === 'garage' || d.id.startsWith('shed')) && Math.random() >= 0.2) { this.joe = undefined; return; }
+    if (!ashley && ((d.id === 'garage' || d.id.startsWith('shed')) && Math.random() >= 0.2)) { this.joe = undefined; return; }
     const open: { x: number; y: number }[] = [];
     for (let ty = s.y * SCREEN_ROWS + 1; ty < (s.y + 1) * SCREEN_ROWS - 1; ty++)
       for (let tx = s.x * SCREEN_COLS + 1; tx < (s.x + 1) * SCREEN_COLS - 1; tx++)
@@ -123,7 +126,7 @@ export class InteriorScene extends Phaser.Scene {
     const t = Phaser.Utils.Array.GetRandom(open) ?? { x: Math.round(pf.x / TILE) + 3, y: Math.round(pf.y / TILE) };
     const hitsWall = (x: number, y: number, w: number, h: number) =>
       this.solid(x, y, w, h) || d.rows[Math.floor((y + h / 2) / TILE)]?.[Math.floor((x + w / 2) / TILE)] === 'E';
-    this.joe = new Joe(this, { hitsWall, tx: t.x, ty: t.y });
+    this.joe = new (ashley ? Ashley : Joe)(this, { hitsWall, tx: t.x, ty: t.y });
     this.interactables.add({
       center: () => this.joe!.center,
       onInteract: () => {

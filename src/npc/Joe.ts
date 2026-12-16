@@ -41,6 +41,9 @@ export interface JoeOpts {
   bounds?: { x0: number; y0: number; x1: number; y1: number };
   /** Start tile (top-left of sprite). */
   tx: number; ty: number;
+  /** Texture prefix + maker for other look-alike NPCs (Ashley). Default Joe. */
+  prefix?: string;
+  make?: (scene: Phaser.Scene) => void;
 }
 
 /**
@@ -58,12 +61,14 @@ export class Joe {
   private idleMs = 1000;
   private lineIdx = Phaser.Math.Between(0, LINES.length - 1);
   private lastLine = -1;
+  private pre: string;
 
   constructor(scene: Phaser.Scene, private o: JoeOpts) {
-    makeJoeTextures(scene);
+    (o.make ?? makeJoeTextures)(scene);
+    this.pre = o.prefix ?? 'joe';
     this.x = o.tx * TILE;
     this.y = o.ty * TILE;
-    this.sprite = scene.add.image(0, 0, 'joe-idle-0').setOrigin(0).setDepth(10);
+    this.sprite = scene.add.image(0, 0, `${this.pre}-idle-0`).setOrigin(0).setDepth(10);
     this.draw();
   }
 
@@ -120,9 +125,9 @@ export class Joe {
   private draw() {
     const moving = this.walkMs > 0;
     const side = this.facing === 'left' || this.facing === 'right';
-    const key = moving ? `joe-${side ? 'side' : this.facing}-${Math.floor(this.walkTime / 140) % 4}`
-      : this.facing === 'down' ? `joe-idle-${Math.floor(this.sprite.scene.time.now / 900) % 2}`
-      : `joe-${side ? 'side' : this.facing}-0`;
+    const key = moving ? `${this.pre}-${side ? 'side' : this.facing}-${Math.floor(this.walkTime / 140) % 4}`
+      : this.facing === 'down' ? `${this.pre}-idle-${Math.floor(this.sprite.scene.time.now / 900) % 2}`
+      : `${this.pre}-${side ? 'side' : this.facing}-0`;
     this.sprite.setTexture(key).setFlipX(this.facing === 'left').setPosition(Math.round(this.x), Math.round(this.y));
   }
 }

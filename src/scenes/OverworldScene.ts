@@ -13,6 +13,7 @@ import { EnemyManager } from '../enemies/EnemyManager';
 import { Hearts } from '../ui/Hearts';
 import { Murray } from '../npc/Murray';
 import { Joe, JOE_KEEP_AWAY } from '../npc/Joe';
+import { Ashley } from '../npc/Ashley';
 import { Enemy } from '../enemies/Enemy';
 import { TireSwing } from '../props/TireSwing';
 import { Mailbox } from '../props/Mailbox';
@@ -93,7 +94,9 @@ export class OverworldScene extends Phaser.Scene {
     });
 
     const jt = nearestOpenTile(22, 26);
-    this.joe = new Joe(this, { hitsWall: rectHitsWall, bounds: { x0: 2, y0: 20, x1: 29, y1: 31 }, tx: jt.x, ty: jt.y });
+    // about 1 in 4 visits Ashley wanders the yard instead of Joe
+    const Who = Math.random() < 0.25 ? Ashley : Joe;
+    this.joe = new Who(this, { hitsWall: rectHitsWall, bounds: { x0: 2, y0: 20, x1: 29, y1: 31 }, tx: jt.x, ty: jt.y });
     this.interactables.add({
       center: () => this.joe.center,
       onInteract: () => {
