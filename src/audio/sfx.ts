@@ -94,6 +94,17 @@ export const EFFECTS: Record<string, SfxFn> = {
     noiseBurst(c, d, t, { type: 'lowpass', freq: 900 * r, q: 0.5, dur: 0.2, gain: 0.55, attack: 0.03 });
     noiseBurst(c, d, t, { type: 'highpass', freq: 3500, dur: 0.15, gain: 0.12, attack: 0.03 });
   },
+  // Item-get fanfare (~2s, original): rising arpeggio, triumphant held chord, sparkle tail.
+  'itemGet': (c, d, t, r) => {
+    const n = (f: number, at: number, dur: number, g = 0.16) => {
+      tone(c, d, t + at, { type: 'square', from: f * r, dur, gain: g });
+      tone(c, d, t + at, { type: 'triangle', from: f * r / 2, dur: dur * 1.1, gain: g * 1.3 });
+    };
+    n(392, 0.00, 0.12); n(494, 0.12, 0.12); n(587, 0.24, 0.12); n(784, 0.36, 0.22);
+    n(587, 0.62, 0.10); n(784, 0.72, 0.10); n(988, 0.82, 0.28);
+    for (const f of [659, 784, 988, 1319]) tone(c, d, t + 1.15, { type: 'sawtooth', from: f * r, dur: 0.85, gain: 0.07 });
+    for (let i = 0; i < 6; i++) tone(c, d, t + 1.3 + i * 0.08, { type: 'sine', from: (1568 + i * 220) * r, dur: 0.25, gain: 0.07 });
+  },
   'blip': (c, d, t, r) => tone(c, d, t, { type: 'square', from: 660 * r, to: 880 * r, dur: 0.06, gain: 0.22 }),
   // Hallway antique clocks: very quiet dry click; tick is a touch higher than tock.
   'clockTick': (c, d, t, r) => { noiseBurst(c, d, t, { type: 'bandpass', freq: 2600 * r, q: 3, dur: 0.025, gain: 0.07 }); tone(c, d, t, { type: 'triangle', from: 1500 * r, to: 900 * r, dur: 0.035, gain: 0.03 }); },
