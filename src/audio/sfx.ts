@@ -72,6 +72,11 @@ export const EFFECTS: Record<string, SfxFn> = {
     const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.55, t + 0.06); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
     src.connect(f); f.connect(g); g.connect(d); src.start(t); src.stop(t + 0.25);
   },
+  'whipCrack': (c, d, t, r) => { // sharp snap: bright noise crack + short high tone drop
+    noiseBurst(c, d, t, { type: 'highpass', freq: 2500 * r, dur: 0.07, gain: 0.9, attack: 0.001 });
+    tone(c, d, t, { type: 'sawtooth', from: 1800 * r, to: 300 * r, dur: 0.06, gain: 0.25 });
+    noiseBurst(c, d, t + 0.05, { type: 'bandpass', freq: 1200, dur: 0.12, gain: 0.25 });
+  },
   'thwack': (c, d, t, r) => {
     tone(c, d, t, { type: 'triangle', from: 260 * r, to: 80 * r, dur: 0.12, gain: 0.9 });
     noiseBurst(c, d, t, { type: 'lowpass', freq: 1500, dur: 0.06, gain: 0.6, attack: 0.001 });
