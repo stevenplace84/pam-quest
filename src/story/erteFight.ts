@@ -41,6 +41,7 @@ function px(scene: Phaser.Scene, key: string, art: string[], col: string) {
   t.refresh();
 }
 
+const LASER_WARN_MS = 1900, LASER_LOCK_MS = 750;
 export const fightState = { active: false };
 
 interface Api { dialog: any; pam?: any; celebrate?: any }
@@ -48,7 +49,8 @@ interface Api { dialog: any; pam?: any; celebrate?: any }
 export function startErteFight(scene: Phaser.Scene, api: Api, onWin: () => void) {
   if (fightState.active) return;
   fightState.active = true;
-  { const j = (scene as any).joe; if (j) { j.paused = true; j.x = j.y = -999; j.sprite.setVisible(false).setPosition(-999, -999); } } // no NPCs in the arena
+  const purgeNpcs = () => { const j = (scene as any).joe; if (j) { j.paused = true; j.x = j.y = -999; j.sprite.setVisible(false).setPosition(-999, -999); } };
+  purgeNpcs(); // no NPCs in the arena
   const sc = scene as any;
   const pam = sc.pam, dialog = api.dialog, celebrate = api.celebrate ?? sc.celebrate;
   for (const k of ['erte-full-0', 'erte-full-1', 'erte-nomasks-0', 'erte-nomasks-1', 'erte-nodancers-0', 'erte-nodancers-1', 'erte-bare-0', 'erte-bare-1',
@@ -135,13 +137,20 @@ export function startErteFight(scene: Phaser.Scene, api: Api, onWin: () => void)
   };
   const updateLasers = (dt: number) => {
     beams.clear();
-    if (laserPhase === 'idle') { laserCool -= dt; if (laserCool <= 0) { laserPhase = 'warn'; laserMs = 800; } return; }
+    if (laserPhase === 'idle') { laserCool -= dt; if (laserCool <= 0) { laserPhase = 'warn'; laserMs = LASER_WARN_MS; laserAim = null; } return; }
     laserMs -= dt;
     const es = eyes();
     if (laserPhase === 'warn') {
-      const k = 1 - laserMs / 800;
-      for (const e of es) { beams.fillStyle(0xff3030, 1).fillCircle(e.x, e.y, 1 + k * 3); beams.fillStyle(0xffffff, 1).fillCircle(e.x, e.y, 1 + k); }
-      if (laserMs <= 0) { laserAim = { x: pam.x + 8, y: pam.y + 8 }; laserPhase = 'fire'; laserMs = 450; playSfx('fire', { volume: 0.9 }); scene.cameras.main.shake(120, 0.006); }
+      const k = 1 - laserMs / LASER_WARN_MS;
+      // Telegraph: aim line tracks Pam, then locks (blinking) for LASER_LOCK_MS so she can step out of the line.
+      const locked = laserMs <= LASER_LOCK_MS;
+      if (!locked || !laserAim) laserAim = { x: pam.x + 8, y: pam.y + 8 };
+      for (const e of es) {
+        beams.fillStyle(0xff3030, 1).fillCircle(e.x, e.y, 1 + k * 3); beams.fillStyle(0xffffff, 1).fillCircle(e.x, e.y, 1 + k);
+        const dx = laserAim.x - e.x, dy = laserAim.y - e.y, len = Math.hypot(dx, dy) || 1;
+        if (!locked || Math.floor(laserMs / 90) % 2 === 0) beams.lineStyle(1, locked ? 0xff2020 : 0xff9090, locked ? 0.9 : 0.4).lineBetween(e.x, e.y, e.x + dx / len * 400, e.y + dy / len * 400);
+      }
+      if (laserMs <= 0) { laserPhase = 'fire'; laserMs = 450; playSfx('fire', { volume: 0.9 }); scene.cameras.main.shake(120, 0.006); }
     } else if (laserAim) {
       for (const e of es) {
         const dx = laserAim.x - e.x, dy = laserAim.y - e.y, len = Math.hypot(dx, dy) || 1, end = { x: e.x + dx / len * 400, y: e.y + dy / len * 400 };
@@ -149,7 +158,7 @@ export function startErteFight(scene: Phaser.Scene, api: Api, onWin: () => void)
         beams.lineStyle(2, 0xffffff, 1).lineBetween(e.x, e.y, end.x, end.y);
         if (laserHits(e, laserAim)) pam.hurt(1, e.x, e.y);
       }
-      if (laserMs <= 0) { laserPhase = 'idle'; laserAim = null; laserCool = handoff === 'done' ? 2600 : 1700; beams.clear(); }
+      if (laserMs <= 0) { laserPhase = 'idle'; laserAim = null; laserCool = handoff === 'done' ? 3600 : 2800; beams.clear(); }
     }
   };
 
@@ -259,6 +268,12 @@ export function startErteFight(scene: Phaser.Scene, api: Api, onWin: () => void)
     if (giant) boss.setTint(0xe0b8ff); else if (hurtMs > 0 && Math.floor(hurtMs / 60) % 2 === 0) boss.setTintFill(0xfcfcfc); else boss.clearTint();
   };
   const update = (_t: number, delta: number) => {
+    purgeNpcs(); // keep any wandering NPC out of the arena every frame
+    { // locked in: nobody leaves the arena screen (dining room, south room, doors) until the fight is over
+      const f = pam.feet;
+      if (f.x < AX + 4) pam.x += AX + 4 - f.x; else if (f.x > AX + 252) pam.x -= f.x - (AX + 252);
+      if (f.y < 4) pam.y += 4 - f.y; else if (f.y > 172) pam.y -= f.y - 172;
+    }
     drawBoss();
     if (over && busy && !boss.visible) return;
     const sc2 = scene as any;
