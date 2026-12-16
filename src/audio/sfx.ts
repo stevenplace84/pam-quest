@@ -319,6 +319,47 @@ export const EFFECTS: Record<string, SfxFn> = {
   'microBeep': (c, d, t, r) => {
     for (let k = 0; k < 3; k++) tone(c, d, t + k * 0.18, { type: 'square', from: 1700 * r, dur: 0.1, gain: 0.1 });
   },
+  // ---- Erté boss ----
+  'erteFlame': (c, d, t, r) => { // fire whoosh: roaring noise sweep + crackle
+    noiseBurst(c, d, t, { type: 'bandpass', freq: 500 * r, q: 0.8, dur: 0.55, gain: 0.7, attack: 0.05 });
+    noiseBurst(c, d, t + 0.05, { type: 'highpass', freq: 3000, dur: 0.4, gain: 0.25, attack: 0.02 });
+    tone(c, d, t, { type: 'sawtooth', from: 220 * r, to: 70 * r, dur: 0.5, gain: 0.18 });
+    for (let k = 0; k < 5; k++) noiseBurst(c, d, t + 0.1 + k * 0.07, { type: 'bandpass', freq: 4000 + k * 300, q: 2, dur: 0.02, gain: 0.3, attack: 0.001 });
+  },
+  'erteLaserCharge': (c, d, t, r) => { // rising whine, ~1s
+    tone(c, d, t, { type: 'sawtooth', from: 180 * r, to: 1800 * r, dur: 1.0, gain: 0.12 });
+    tone(c, d, t, { type: 'square', from: 90 * r, to: 900 * r, dur: 1.0, gain: 0.06 });
+    noiseBurst(c, d, t, { type: 'highpass', freq: 5000, dur: 1.0, gain: 0.08, attack: 0.9 });
+  },
+  'erteLaserLock': (c, d, t, r) => { // two sharp lock-on beeps
+    for (let k = 0; k < 2; k++) tone(c, d, t + k * 0.09, { type: 'square', from: 2200 * r, dur: 0.06, gain: 0.14 });
+  },
+  'erteLaserFire': (c, d, t, r) => { // pew-zap
+    tone(c, d, t, { type: 'sawtooth', from: 2600 * r, to: 140 * r, dur: 0.4, gain: 0.35 });
+    tone(c, d, t, { type: 'square', from: 1300 * r, to: 70 * r, dur: 0.45, gain: 0.2 });
+    noiseBurst(c, d, t, { type: 'bandpass', freq: 3500, q: 1, dur: 0.4, gain: 0.4, attack: 0.002 });
+    tone(c, d, t + 0.05, { type: 'sine', from: 90 * r, to: 40 * r, dur: 0.4, gain: 0.4 });
+  },
+  'erteCurtain': (c, d, t, r) => { // cloth swish + sparkle glissando
+    noiseBurst(c, d, t, { type: 'bandpass', freq: 1200 * r, q: 0.5, dur: 0.7, gain: 0.45, attack: 0.25 });
+    noiseBurst(c, d, t + 0.2, { type: 'highpass', freq: 4000, dur: 0.4, gain: 0.15, attack: 0.1 });
+    [1568, 1976, 2349, 2637, 3136, 3951].forEach((f, k) => tone(c, d, t + 0.3 + k * 0.07, { type: 'sine', from: f * r, dur: 0.35, gain: 0.12 }));
+  },
+  'erteCurtainClose': (c, d, t, r) => {
+    noiseBurst(c, d, t, { type: 'bandpass', freq: 900 * r, q: 0.5, dur: 0.5, gain: 0.45, attack: 0.15 });
+    tone(c, d, t + 0.4, { type: 'sine', from: 110 * r, to: 60 * r, dur: 0.25, gain: 0.4 });
+  },
+  'erteVulnerable': (c, d, t, r) => { // bright rising bell arpeggio
+    [784, 988, 1175, 1568].forEach((f, k) => {
+      tone(c, d, t + k * 0.09, { type: 'sine', from: f * r, dur: 0.9, gain: 0.3 });
+      tone(c, d, t + k * 0.09, { type: 'sine', from: f * 2.76 * r, dur: 0.4, gain: 0.08 });
+    });
+  },
+  'erteWake': (c, d, t, r) => { // stone rumble + low groan
+    noiseBurst(c, d, t, { type: 'lowpass', freq: 220 * r, q: 1, dur: 1.6, gain: 0.8, attack: 0.3 });
+    tone(c, d, t, { type: 'sawtooth', from: 55 * r, to: 38 * r, dur: 1.6, gain: 0.3 });
+    for (let k = 0; k < 6; k++) noiseBurst(c, d, t + 0.2 + k * 0.22, { type: 'bandpass', freq: 1500 + Math.random() * 1500, q: 2, dur: 0.04, gain: 0.25, attack: 0.001 });
+  },
 };
 
 const MUTE_KEY = 'pamelot.muted';
