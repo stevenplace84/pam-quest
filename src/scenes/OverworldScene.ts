@@ -21,6 +21,10 @@ import { HotTub } from '../props/HotTub';
 import { Mower } from '../props/Mower';
 import { setupYardProps } from '../props/YardProps';
 import { DialogBox } from '../ui/DialogBox';
+import { quest } from '../story/quest';
+import { cutsceneState, resetCutsceneState } from '../story/cutscene';
+import { registerOutdoorEntity } from '../story/sceneHost';
+import { fireTriggers } from '../story/triggers';
 import { Flamethrower } from '../items/Flamethrower';
 import { playYardMusic } from '../audio/music';
 import { PauseMenu } from '../ui/PauseMenu';
@@ -61,6 +65,7 @@ export class OverworldScene extends Phaser.Scene {
   private hotTub!: HotTub;
   private mower!: Mower;
   private dialog!: DialogBox;
+  private outdoorCleared = false; // story cutscene: yard emptied of enemies/Murray/Joe/Ashley
   private pauseMenu!: PauseMenu;
   private attackWasDown = false;
   private flamer!: Flamethrower; // hidden bonus B item
@@ -85,6 +90,7 @@ export class OverworldScene extends Phaser.Scene {
     this.interactables.add({
       center: () => this.murray.center,
       onInteract: () => {
+        if (this.outdoorCleared) return;
         const pf = this.players[0].feet;
         this.murray.lookAt(pf.x, pf.y);
         this.murray.paused = true;
@@ -100,6 +106,7 @@ export class OverworldScene extends Phaser.Scene {
     this.interactables.add({
       center: () => this.joe.center,
       onInteract: () => {
+        if (this.outdoorCleared) return;
         const pf = this.players[0].feet;
         this.joe.lookAt(pf.x, pf.y);
         this.joe.paused = true;
@@ -120,6 +127,11 @@ export class OverworldScene extends Phaser.Scene {
     for (const [px, py] of yardProps.planters) addPlant(this, this.interactables, this.watering, px + 8, py + 8, false);
 
     this.enemies = new EnemyManager(this);
+    resetCutsceneState(); this.outdoorCleared = false;
+    registerOutdoorEntity({
+      hide: () => { this.outdoorCleared = true; this.enemies.suppressed = true; this.enemies.clear(); this.murray.setIndoors(true); this.joe.paused = true; this.joe.sprite.setVisible(false); },
+      show: () => { this.outdoorCleared = false; this.enemies.suppressed = false; this.murray.setIndoors(false); this.joe.paused = false; this.joe.sprite.setVisible(true); this.enemies.enterScreen(this.screen.x, this.screen.y, this.players[0]); },
+    });
 
     this.makeHud();
     this.dialog = new DialogBox(this);
@@ -131,6 +143,8 @@ export class OverworldScene extends Phaser.Scene {
     this.cameras.main.setScroll(...this.cameraScrollFor(this.screen.x, this.screen.y));
     this.updateMinimap();
     this.enemies.enterScreen(this.screen.x, this.screen.y, pam);
+    quest.applyUrl(location.search); // debug: ?quest=flag,other=2
+    fireTriggers(this, this.dialog, 'overworld'); // story: enter triggers
 
     // Doors (map/doors.ts): dark marker, entering sleeps this scene and starts the interior.
     for (const d of DOORS) this.add.rectangle(d.x * TILE, d.y * TILE, d.w * TILE, d.h * TILE, 0x1c120a, 0.8).setOrigin(0).setDepth(1);
@@ -244,9 +258,10 @@ export class OverworldScene extends Phaser.Scene {
     this.interactWasDown = !!input.interact;
     this.attackWasDown = input.attack;
     if (this.dialog.isOpen) {
-      if (pressed || spoonPressed) { this.dialog.close(); this.murray.paused = false; this.joe.paused = false; }
+      if (pressed || spoonPressed) { this.dialog.close(); if (!this.outdoorCleared) { this.murray.paused = false; this.joe.paused = false; } }
       return;
     }
+    if (cutsceneState.locked) return; // a cutscene owns Pam (story/cutscene.ts)
     if (pressed && !this.mower.active) {
       const target = this.interactables.find(pam.feet, pam.facing);
       if (target) { target.onInteract(); return; }
@@ -255,6 +270,7 @@ export class OverworldScene extends Phaser.Scene {
     if (this.mower.update(dt, input, pressed)) { /* riding the mower */ }
     else if (!this.hotTub.busy) pam.update(dt, this.flamer.update(dt, input));
     const f = pam.feet;
+    fireTriggers(this, this.dialog, 'overworld', Math.floor(f.x / TILE), Math.floor(f.y / TILE)); // story: tile triggers
     this.murray.update(dt, { x: f.x - 5, y: f.y - 4, w: 10, h: 8 }, { x: f.x, y: f.y });
     this.murray.sprite.setDepth(this.murray.y > pam.y ? 10.5 : 9.5); // whoever is lower draws in front
     this.joe.update(dt, { x: f.x - 5, y: f.y - 4, w: 10, h: 8 });
