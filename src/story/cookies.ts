@@ -13,11 +13,11 @@ interface Api { interactables: { add(i: any): any }; dialog: any }
 interface Step { id: string; label: string; icon: string; sfx: string; line: string }
 
 const STEPS: Step[] = [
-  { id: 'eggs', label: 'Eggs fridge', icon: 'egg', sfx: 'eggCrack', line: 'Got the eggs!\nNow flour from\nthe pantry.' },
-  { id: 'flour', label: 'Flour pantry', icon: 'flour', sfx: 'flourPoof', line: 'Flour! Pam is\nalready dusty.\nNow a mixing bowl.' },
-  { id: 'bowl', label: 'Bowl cabinet', icon: 'bowl', sfx: 'blip', line: 'A big mixing bowl.\nTo the island to\nmix it up!' },
-  { id: 'mix', label: 'Mix island', icon: 'dough', sfx: 'whisk', line: 'Perfect dough!\nPut the tray in\nthe oven.' },
-  { id: 'oven', label: 'Tray oven', icon: 'tray', sfx: 'ovenDing', line: 'Now we wait.' },
+  { id: 'eggs', label: 'Eggs fridge', icon: 'egg', sfx: 'eggCrack', line: 'Got the eggs! Not one\ncracked. Now flour,\nfrom the pantry!' },
+  { id: 'flour', label: 'Flour pantry', icon: 'flour', sfx: 'flourPoof', line: 'Flour! Pam is already\ndusty. Now a bowl: cabinet\nright of the stove.' },
+  { id: 'bowl', label: 'Bowl by stove', icon: 'bowl', sfx: 'blip', line: 'Found the big bowl!\nNow to the island.\nPress A to mix it up!' },
+  { id: 'mix', label: 'Mix island', icon: 'dough', sfx: 'whisk', line: 'Perfect dough! Now\nput the tray in the\noven, by the stove.' },
+  { id: 'oven', label: 'Tray oven', icon: 'tray', sfx: 'ovenDing', line: "In the oven! Now\nwe wait. Don't let\nthem burn!" },
 ];
 
 const flag = (id: string) => `cookie.${id}`;
@@ -49,7 +49,7 @@ export function setupCookies(scene: Phaser.Scene, api: Api, kx: number, ky: numb
   // One-time intro line the first time Pam is in the kitchen with the keys.
   if (cookiesActive() && !isOpenWorld() && !quest.has('cookie.intro')) {
     quest.set('cookie.intro', true);
-    scene.time.delayedCall(500, () => api.dialog.open('Finally, I can go and\nmake my cookies in\nthe kitchen.'));
+    scene.time.delayedCall(500, () => api.dialog.open('Cookie time! Eggs from\nthe fridge, flour from\nthe pantry, bowl from\nthe cabinet by stove.'));
   }
 
   const finish = (i: number) => {
@@ -97,11 +97,11 @@ export function setupCookies(scene: Phaser.Scene, api: Api, kx: number, ky: numb
   // Spots: [step id, world-px center, reach]. Added before the appliances' own spots in house.ts so ties go to the story step.
   const T = 16;
   const spots: Array<[string, number, number, number]> = [
-    ['eggs', (kx + 13) * T + 16, ky * T + 34, 22],
-    ['flour', (kx + 9) * T + 16, (ky + 9) * T - 8, 22],
-    ['bowl', (kx + 2) * T + 8, (ky + 9) * T - 6, 24],
+    ['eggs', (kx + 13) * T + 16, ky * T + 24, 24],
+    ['flour', (kx + 9) * T + 16, (ky + 9) * T + 8, 24],
+    ['bowl', (kx + 8) * T + 8, (ky + 9) * T + 8, 24],
     ['mix', (kx + 10) * T, (ky + 2) * T - 6, 30],
-    ['oven', (kx + 5) * T + 24, (ky + 9) * T - 8, 26],
+    ['oven', (kx + 5) * T + 24, (ky + 9) * T + 8, 26],
   ];
   spots.forEach(([id, x, y, reach]) => {
     const i = STEPS.findIndex(s => s.id === id);
