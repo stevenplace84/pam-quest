@@ -197,7 +197,7 @@ export class OverworldScene extends Phaser.Scene {
     const text = (x: number, y: number, s: string, color = '#fcfcfc') =>
       hud(this.add.text(x, y, s, { fontFamily: FONT, fontSize: '8px', color })) as Phaser.GameObjects.Text;
 
-    if (isOpenWorld()) text(2, SCREEN_HEIGHT - 28, 'OPEN WORLD', '#80e0a0');
+    if (isOpenWorld()) text(2, SCREEN_HEIGHT - 28, 'OPEN WRLD', '#80e0a0');
 
     // Minimap near the top of the HUD column, like Zelda 1's top-left map.
     const mx = MINI_X, my = MINI_Y;
