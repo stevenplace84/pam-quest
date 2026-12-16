@@ -19,6 +19,8 @@ export interface ApplianceOpts {
   lines: string[];
   /** Sfx at open start, at fully open, and at close end. */
   sfxOpen?: () => void; sfxHold?: () => void; sfxClose?: () => void;
+  /** Story hook at fully open: return true to run a custom scene instead of the dialog line; call finish() when done to close. */
+  onHold?: (finish: () => void) => boolean;
   depth?: number;
 }
 
@@ -52,6 +54,8 @@ export function addAppliance(scene: Phaser.Scene, api: { interactables: { add(i:
     applianceState.busy = true; sprite.setVisible(true); o.sfxOpen?.();
     step(0, 1, () => {
       o.sfxHold?.();
+      const closeUp = () => step(keys.length - 1, -1, () => { sprite.setVisible(false); o.sfxClose?.(); applianceState.busy = false; });
+      if (o.onHold?.(closeUp)) return;
       api.dialog.open(o.lines[n++ % o.lines.length]);
       const t0 = scene.time.now;
       const wait = scene.time.addEvent({ delay: 100, loop: true, callback: () => {
