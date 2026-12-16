@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { addAppliance } from '../props/Appliance';
 import { playSfx } from '../audio/sfx';
+import { toiletOnHold, resetToiletGag, ToiletGagSpot } from '../story/toiletGag';
 
 type Api = { interactables: { add(i: any): any }; dialog: any };
 const T = 16;
@@ -58,17 +59,20 @@ function item(api: Api, tx: number, ty: number, reach: number, lines: string[]) 
 export function setupBaths(scene: Phaser.Scene, api: Api) {
   const sfxToilet = () => playSfx('flush');
   const sfxShower = () => playSfx('shower');
+  resetToiletGag(); // a new room entry breaks the flush streak
+  const masterSpot: ToiletGagSpot = { id: 'master', bowl: { x: 6 * T - 2, y: 27.5 * T + 2 }, stand: { x: 5 * T, y: 28 * T }, door: { x: 3 * T, y: 33 * T }, via: { x: 3 * T, y: 28 * T } };
+  const guestSpot: ToiletGagSpot = { id: 'guest', bowl: { x: 10 * T + 2, y: 26 * T + 2 }, stand: { x: 11.5 * T, y: 26.5 * T + 8 }, door: { x: 16 * T, y: 26.5 * T + 8 } };
   // Master bath: toilet (x6,y27, tank east), shower (x4-6,y23-24).
   addAppliance(scene, api, { x: 6 * T + 1, y: 27 * T + 3, w: 10, h: 10, key: 'bath-toilet-m', frames: 4, frameMs: 220,
     draw: (c, i) => drawToilet(c, i, 10, 10, true), center: { x: 6.5 * T, y: 27.5 * T }, reach: 18,
-    lines: TOILET_LINES, sfxHold: sfxToilet });
+    lines: TOILET_LINES, sfxHold: sfxToilet, onHold: f => toiletOnHold(scene, api, masterSpot, f) });
   addAppliance(scene, api, { x: 4 * T, y: 23 * T + 3, w: 3 * T, h: 2 * T - 4, key: 'bath-shower-m', frames: 4, frameMs: 200,
     draw: (c, i) => drawShower(c, i, 3 * T, 2 * T - 4, 2 * T - 14), center: { x: 5.5 * T, y: 24 * T }, reach: 26,
     lines: SHOWER_LINES, sfxOpen: sfxShower });
   // Guest bath: toilet (x9,y25-26, tank west), tub curtain (x10-14,y30-31).
   addAppliance(scene, api, { x: 9 * T + 5, y: 25 * T + 3, w: 10, h: 10, key: 'bath-toilet-g', frames: 4, frameMs: 220,
     draw: (c, i) => drawToilet(c, i, 10, 10, false), center: { x: 9.5 * T, y: 26 * T }, reach: 18,
-    lines: TOILET_LINES, sfxHold: sfxToilet });
+    lines: TOILET_LINES, sfxHold: sfxToilet, onHold: f => toiletOnHold(scene, api, guestSpot, f) });
   addAppliance(scene, api, { x: 10 * T, y: 30 * T - 4, w: 5 * T, h: 2 * T + 2, key: 'bath-shower-g', frames: 4, frameMs: 200,
     draw: (c, i) => drawShower(c, i, 5 * T, 2 * T + 2, 2 * T - 6), center: { x: 12.5 * T, y: 30.5 * T }, reach: 36,
     lines: SHOWER_LINES, sfxOpen: sfxShower, depth: 7 });
