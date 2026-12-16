@@ -1,0 +1,133 @@
+#!/usr/bin/env python3
+"""Pam's partner-dance frames (24x22, matches Joe's disco rig). Writes src/art/pamDance.ts and an optional
+preview sheet PNG (argv[1]). Reuses Joe's figure rig from gen_joe_disco.py, then restyles it as Pam:
+auburn hair, rust dress with black trim and a flared skirt, bare legs, brown shoes, no shades."""
+import sys, json, os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import gen_joe_disco as J
+from PIL import Image
+
+W, H = J.W, J.H
+PAL = {'o': '#1b1714', 'S': '#efc4a6', 's': '#cf9a7c', 'H': '#a8482a', 'h': '#7a3320',
+       'E': '#2b2220', 'T': '#f7f1e6', 'M': '#b04a3c', 'W': '#b8553a', 'w': '#8f3f2b',
+       'K': '#1c1c24', 'G': '#e0b84c', 'B': '#5a3a26'}
+
+def pamify(f):
+    c = [list(r) for r in f]
+    rows = [y for y in range(H) if 'W' in c[y] or 'w' in c[y]]
+    # hip row = first row below torso where legs begin: find row of the belt-line (last row of >=7 dress px)
+    wide = [y for y in rows if sum(ch in 'Ww' for ch in c[y]) >= 7]
+    hip = max(wide) if wide else 15
+    out = [r[:] for r in c]
+    for y in range(H):
+        for x in range(W):
+            ch = c[y][x]
+            if ch == 'g': out[y][x] = 'E'
+            elif ch == 'E': out[y][x] = 'S'
+            elif ch == 'T': out[y][x] = 'M'
+            elif ch == 'G': out[y][x] = 'G'
+            elif ch == 'K' and y > hip: out[y][x] = 'B'
+            elif ch in 'Ww' and y > hip + 1: out[y][x] = 'S' if ch == 'W' else 's'
+    # black trim collar (the V neck) stays 'K' above the hip; flare the skirt two rows
+    for k, grow in ((0, 1), (1, 2)):
+        y = hip + k
+        xs = [x for x in range(W) if c[y][x] in 'Ww']
+        if xs:
+            for x in range(min(xs) - grow, max(xs) + grow + 1):
+                if 0 <= x < W and out[y][x] in '.o': out[y][x] = 'W' if k == 0 else 'w'
+    for x in range(W):
+        if c[hip][x] in 'Ww': out[hip][x] = 'K'   # black trim at the waist
+    # hair: fuller bob that falls past the ears
+    for y in range(H):
+        for x in range(W):
+            if c[y][x] == 'h' and out[y][x] == 'h': out[y][x] = 'H'
+    # rebuild outline
+    for y in range(H):
+        for x in range(W):
+            if out[y][x] == 'o': out[y][x] = '.'
+    res = [r[:] for r in out]
+    for y in range(H):
+        for x in range(W):
+            if out[y][x] == '.':
+                for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                    nx, ny = x + dx, y + dy
+                    if 0 <= nx < W and 0 <= ny < H and out[ny][nx] != '.': res[y][x] = 'o'; break
+    return [''.join(r) for r in res]
+
+F = J.figure
+flip = J.flip
+RAW = {
+ # arms swing out and Pam spins on the spot, holding Joe's hand overhead
+ 'twirl': [
+   F(la=[(-4, 1), (-6, 0)], ra=[(3, -2), (4, -6)]),
+   F(view='side', ra=[(2, -2), (3, -5)], ll=(-1, 6), rl=(2, 6)),
+   F(view='back', la=[(-4, 1), (-6, 0)], ra=[(3, -2), (4, -6)]),
+   flip(F(view='side', ra=[(2, -2), (3, -5)], ll=(-1, 6), rl=(2, 6)))],
+ # hands come together in front: clap clap
+ 'clap': [
+   F(la=[(-3, 2), (-4, 0)], ra=[(3, 2), (4, 0)], look=0),
+   F(la=[(-1, 3), (1, 1)], ra=[(1, 3), (-1, 1)], oy=1, ll=(-3, 5), rl=(3, 5)),
+   F(la=[(-3, 2), (-4, 0)], ra=[(3, 2), (4, 0)]),
+   F(la=[(-1, 3), (1, 1)], ra=[(1, 3), (-1, 1)], oy=1, ll=(-3, 5), rl=(3, 5))],
+ 'shimmy': [
+   F(sh=(-1, 1), la=[(-2, 1), (1, 0)], ra=[(2, 1), (-1, 0)], lean=1),
+   F(sh=(0, 0), la=[(-2, 1), (1, 0)], ra=[(2, 1), (-1, 0)]),
+   F(sh=(1, -1), la=[(-2, 1), (1, 0)], ra=[(2, 1), (-1, 0)], lean=-1),
+   F(sh=(0, 0), la=[(-2, 1), (1, 0)], ra=[(2, 1), (-1, 0)], oy=1, ll=(-3, 5), rl=(3, 5))],
+ # Saturday Night Fever answer: left arm points up, hand on hip
+ 'pointup': [
+   F(la=[(-3, -2), (-5, -6)], ra=[(3, 2), (1, 4)], lean=1, look=-1),
+   F(la=[(-3, -1), (-4, -4)], ra=[(3, 2), (1, 4)], oy=1, ll=(-3, 5), rl=(3, 5)),
+   F(la=[(-4, -3), (-6, -7)], ra=[(3, 2), (1, 4)], lean=1, look=-1, ll=(-3, 6), rl=(3, 6)),
+   F(la=[(-3, -1), (-4, -4)], ra=[(3, 2), (1, 4)], oy=1, ll=(-3, 5), rl=(3, 5))],
+ 'hustle': [
+   F(ox=2, la=[(-3, 1), (-5, 2)], ra=[(3, -1), (5, -3)], ll=(0, 6), rl=(3, 6), look=1),
+   F(ox=1, la=[(-3, 0), (-4, -2)], ra=[(3, 0), (4, -2)], ll=(-2, 6), rl=(0, 6)),
+   F(ox=-2, la=[(-3, -1), (-5, -3)], ra=[(3, 1), (5, 2)], ll=(-3, 6), rl=(0, 6), look=-1),
+   F(ox=-1, la=[(-3, 0), (-4, -2)], ra=[(3, 0), (4, -2)], ll=(-2, 6), rl=(0, 6))],
+ # Joe dips Pam: she leans way back, arm flung out, one leg kicked
+ 'dip': [
+   F(la=[(-3, 1), (-5, 0)], ra=[(3, 1), (5, 0)], lean=-1),
+   F(la=[(-3, 0), (-6, -1)], ra=[(3, 1), (5, 2)], lean=-2, oy=1, ll=(-3, 5), rl=(3, 5), hx=-1),
+   F(la=[(-3, -1), (-7, -2)], ra=[(3, 2), (5, 4)], lean=-3, oy=2, ll=(-4, 4), rl=(4, 4), hx=-2, look=-1),
+   F(la=[(-3, 0), (-6, -1)], ra=[(3, 1), (5, 2)], lean=-2, oy=1, ll=(-3, 5), rl=(3, 5), hx=-1)],
+}
+MOVES = {n: [pamify(f) for f in fr] for n, fr in RAW.items()}
+if __name__ == '__main__':
+    names = list(MOVES)
+    out = ['// GENERATED by tools/gen_pam_dance.py (edit the script). Pam\'s partner-dance frames to pair with Joe\'s disco moves.',
+           '// 24x22 frames (same rig/size as joeDisco.ts so the two can stand side by side). Keys: pam-dance-<move>-<0..3>.',
+           "import Phaser from 'phaser';", '',
+           'export const PAM_DANCE_PALETTE: Record<string, string> = ' + json.dumps(PAL, indent=2) + ';\n',
+           'export const PAM_DANCE_MOVES = ' + json.dumps(names) + ' as const;',
+           'export type PamDanceMove = typeof PAM_DANCE_MOVES[number];',
+           'export const PAM_DANCE_FRAME_COUNT = 4;',
+           '/** Suggested playback rate (frames per second) per move. */',
+           'export const PAM_DANCE_FPS: Record<PamDanceMove, number> = ' + json.dumps({n: 6 for n in names}) + ';\n',
+           'export const PAM_DANCE_FRAMES: Record<string, string[]> = ' + json.dumps({f'{n}-{i}': f for n in names for i, f in enumerate(MOVES[n])}, indent=1) + ';\n',
+           '''/** Registers textures `pam-dance-<move>-<n>`. */
+export function makePamDanceTextures(scene: Phaser.Scene) {
+  for (const [name, art] of Object.entries(PAM_DANCE_FRAMES)) {
+    const key = `pam-dance-${name}`;
+    if (scene.textures.exists(key)) continue;
+    const tex = scene.textures.createCanvas(key, art[0].length, art.length)!;
+    const ctx = tex.getContext();
+    art.forEach((row, y) => [...row].forEach((ch, x) => {
+      const col = PAM_DANCE_PALETTE[ch];
+      if (col) { ctx.fillStyle = col; ctx.fillRect(x, y, 1, 1); }
+    }));
+    tex.refresh();
+  }
+}
+''']
+    open('src/art/pamDance.ts', 'w').write('\n'.join(out))
+    if len(sys.argv) > 1:
+        S = 6
+        img = Image.new('RGB', (4 * W * S, len(names) * H * S), '#3a2a52')
+        for r, n in enumerate(names):
+            for i, f in enumerate(MOVES[n]):
+                for y, row in enumerate(f):
+                    for x, ch in enumerate(row):
+                        if ch in PAL:
+                            img.paste(PAL[ch], ((i * W + x) * S, (r * H + y) * S, (i * W + x + 1) * S, (r * H + y + 1) * S))
+        img.save(sys.argv[1])
