@@ -12,6 +12,7 @@ import { applianceState } from '../props/Appliance';
 import { playSfx } from '../audio/sfx';
 import { FONT } from '../config';
 import { startErteFight as runErteFight, fightState } from './erteFight';
+import { setupEnding } from './ending';
 
 export const COOKIE_SECONDS = 240;
 export const WARN_SECONDS = 30;
@@ -80,7 +81,7 @@ addTrigger({
 });
 
 /** House Interior.setup hook: statue visibility, cookie timer HUD, burn failure, arena entry. */
-export function setupErteArena(scene: Phaser.Scene, api: { dialog: any; pam?: any; celebrate?: any }) {
+export function setupErteArena(scene: Phaser.Scene, api: { dialog: any; interactables: { add(i: any): any }; pam?: any; celebrate?: any }) {
   const hud = scene.add.text(4, 122, '', { fontFamily: FONT, fontSize: '8px', color: '#f8d878' }).setScrollFactor(0).setDepth(200).setVisible(false);
   const statueSync = () => { kitchenStatue?.setVisible(!erteAwake()); if (!erteAwake()) kitchenStatue?.clearTint(); };
   const refresh = () => {
@@ -91,6 +92,7 @@ export function setupErteArena(scene: Phaser.Scene, api: { dialog: any; pam?: an
   };
   const off = quest.onChange(refresh);
   refresh();
+  setupEnding(scene, api);
   let burning = false;
   const tick = (_t: number, dt: number) => {
     if (!arenaOn()) return;
