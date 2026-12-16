@@ -167,6 +167,11 @@ export function startAnimeFightMusic() { setArea('animeFight'); }
 /** Cut to the carpenter bee fight song (leatherShop calls this; restore with setArea('shed')). */
 export function startBeeFightMusic() { setArea('beeFight'); }
 
+/** Erté boss fight songs (erteFight.ts). End with endErteFightMusic(), which returns to the house song. */
+export function startErteFightMusic() { setArea('erteFight'); }
+export function startErteGiantMusic() { setArea('erteGiant'); }
+export function endErteFightMusic() { setArea('house'); }
+
 /** Music off (e.g. cutscene silence). Call setArea('outdoors') or startSquirrelChaseMusic() to bring music back. */
 export function stopMusic() { player?.stop(); }
 

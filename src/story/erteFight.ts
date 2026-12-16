@@ -14,6 +14,7 @@ import { makeErteTexture } from '../art/erte';
 import { makeJoeTextures } from '../art/joe';
 import { Flamethrower } from '../items/Flamethrower';
 import { playSfx } from '../audio/sfx';
+import { startErteFightMusic, startErteGiantMusic, endErteFightMusic } from '../audio/music';
 import { FONT } from '../config';
 
 const AX = 512; // arena (north living room screen) origin in world px
@@ -166,6 +167,7 @@ export function startErteFight(scene: Phaser.Scene, api: Api, onWin: () => void)
   const run = (steps: Step[]) => runCutscene(host(), steps).done.catch(e => console.error('erte fight cutscene', e));
 
   const goGiant = () => {
+    startErteGiantMusic();
     giant = true; busy = true; giantMs = 0; openMs = 0; curtainMs = 0; chargeMs = 0; laserPhase = 'idle'; laserCool = 2400;
     for (const f of flames) f.img.destroy(); flames = [];
     for (const d of dancers) d.img.destroy(); dancers = [];
@@ -383,6 +385,7 @@ export function startErteFight(scene: Phaser.Scene, api: Api, onWin: () => void)
     boss.destroy(); beams.destroy(); joeImg?.destroy();
     const i = def.blocks?.indexOf(block); if (i >= 0) def.blocks.splice(i, 1);
     fightState.active = false;
+    endErteFightMusic();
     if (won) onWin();
   }
 
@@ -393,6 +396,7 @@ export function startErteFight(scene: Phaser.Scene, api: Api, onWin: () => void)
   // ---- intro ----
   busy = true;
   pam.heal(99);
+  startErteFightMusic();
   run(quest.has('erte.intro') ? [{ run: () => { busy = false; } }] : [
     { sfx: 'hiss' },
     { say: ['...Who dares wake the\ngreat ERTE?', 'I am marble. I am gold.\nI am the CURTAIN CALL.', "No one leaves until I've\ntaken my bow!"] },
