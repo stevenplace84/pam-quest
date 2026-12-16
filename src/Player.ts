@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { hatState, makeHatTextures } from './art/hats';
 import { Controls, InputState } from './input';
 import { TILE } from './config';
 import { rectHitsWall } from './map/overworld';
@@ -38,6 +39,7 @@ export class Player {
   private whipSwing = false;
   private whipCracked = false;
   private whip?: Phaser.GameObjects.Image;
+  private hatImg?: Phaser.GameObjects.Image;
   /** Frame to show instead of walking or swinging (e.g. 'fire-side-0' while an item is in use). */
   pose: string | null = null;
   /** Mute footsteps (e.g. while riding the mower). */
@@ -189,6 +191,19 @@ export class Player {
     this.draw();
   }
 
+  /** Hat overlay (art/hats.ts): follows her head in every direction, bobbing 1px on the walk's step frames. */
+  private drawHat(scene: Phaser.Scene, px: number, py: number, side: boolean, frame: number) {
+    const worn = this.prefix === 'pam' ? hatState.worn : null;
+    if (worn === null) { this.hatImg?.setVisible(false); return; }
+    makeHatTextures(scene);
+    if (!this.hatImg) this.hatImg = scene.add.image(0, 0, `hat-${worn}`).setOrigin(0.5, 1);
+    const bob = this.moving && frame % 2 === 0 ? 1 : 0;
+    const dx = side ? (this.facing === 'left' ? -1 : 1) : 0;
+    this.hatImg.setTexture(`hat-${worn}`).setFlipX(this.facing === 'left')
+      .setPosition(px + 8 + dx, py + 3 - bob).setDepth(this.facing === 'up' ? 10.4 : 10.4)
+      .setVisible(this.sprite.visible);
+  }
+
   draw() {
     const scene = this.sprite.scene;
     const px = Math.round(this.x), py = Math.round(this.y);
@@ -204,6 +219,8 @@ export class Player {
       .setVisible(this.hurtMs <= 0 || Math.floor(this.hurtMs / 60) % 2 === 0); // flash after a hit
     if (this.hurtMs > 0 && Math.floor(this.hurtMs / 120) % 2 === 0) this.sprite.setTint(0xff9090);
     else this.sprite.clearTint();
+
+    this.drawHat(scene, px, py, side, frame);
 
     if (swinging && this.whipSwing) {
       this.spoon.setVisible(false); this.trail?.setVisible(false);
