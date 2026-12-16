@@ -62,7 +62,7 @@ export function startErteFight(scene: Phaser.Scene, api: Api, onWin: () => void)
   let bx = CX - BOSS_W / 2, by = 16, s = 1;
   let hp = BOSS_MAX_HP, hurtMs = 0, hitsSinceCurtain = 0, openMs = 0, launchMs = 900, curtainMs = 0, chargeMs = 0, cooldown = 2000, dancerCooldown = 0;
   let glideDir = 1, animMs = 0, giant = false, giantMs = 0, burnMs = 0, handoff: 'no' | 'running' | 'done' = 'no', busy = false, over = false, laserMs = 0;
-  let laserCool = 2200, laserAim: { x: number; y: number } | null = null, laserPhase: 'idle' | 'warn' | 'fire' = 'idle';
+  let laserLocked = false, laserCool = 2200, laserAim: { x: number; y: number } | null = null, laserPhase: 'idle' | 'warn' | 'fire' = 'idle';
   let flamer: Flamethrower | undefined, joeImg: Phaser.GameObjects.Image | undefined;
   let flames: Flame[] = [], dancers: Dancer[] = [];
   const masks: Mask[] = [];
@@ -103,13 +103,13 @@ export function startErteFight(scene: Phaser.Scene, api: Api, onWin: () => void)
   const flameFan = () => {
     const h = head(), aim = Math.atan2(pam.y + 8 - h.y, pam.x + 8 - h.x);
     for (const a of phase2() ? [-0.45, -0.22, 0, 0.22, 0.45] : [-0.3, 0, 0.3]) shoot(aim + a);
-    playSfx('fire', { volume: 0.5 });
+    playSfx('erteFlame', { volume: 0.6 });
   };
   const flameRing = () => { for (let i = 0; i < 8; i++) shoot((i / 8) * Math.PI * 2 + Math.PI / 8, 45); };
   const launchMasks = () => {
     for (const m of masks) { const p = panel(m.side); Object.assign(m, { state: 'loose', hp: MASK_HP, x: p.x, y: p.y, hurtMs: 0, kx: 0, ky: 0, t: Math.random() * 6 }); m.img.setVisible(true).clearTint(); }
   };
-  const curtainCall = () => { openMs = 0; curtainMs = 2200; chargeMs = 0; for (const m of masks) { m.state = 'docked'; m.img.setVisible(false); } };
+  const curtainCall = () => { playSfx('erteCurtainClose'); openMs = 0; curtainMs = 2200; chargeMs = 0; for (const m of masks) { m.state = 'docked'; m.img.setVisible(false); } };
   const releaseDancers = () => {
     for (const side of [-1, 1] as const) {
       const p = { x: bx + (side < 0 ? 10 : 28), y: by + 42 };
@@ -122,7 +122,7 @@ export function startErteFight(scene: Phaser.Scene, api: Api, onWin: () => void)
     m.kx = dx / d * 180; m.ky = dy / d * 180; m.hurtMs = 400; fx('ef-spark', m.x + 3, m.y + 3);
     if (m.hp > 0) return;
     m.state = 'dead'; m.img.setVisible(false); fx('ef-puff', m.x + 3, m.y + 3); playSfx('poof');
-    if (masks.every(k => k.state === 'dead')) { openMs = OPEN_MS; hitsSinceCurtain = 0; scene.cameras.main.flash(150, 255, 240, 160); }
+    if (masks.every(k => k.state === 'dead')) { openMs = OPEN_MS; hitsSinceCurtain = 0; playSfx('erteCurtain'); setTimeout(() => playSfx('erteVulnerable', { volume: 0.9 }), 450); scene.cameras.main.flash(150, 255, 240, 160); }
   };
 
   // ---- giant phase: lasers ----
@@ -137,20 +137,21 @@ export function startErteFight(scene: Phaser.Scene, api: Api, onWin: () => void)
   };
   const updateLasers = (dt: number) => {
     beams.clear();
-    if (laserPhase === 'idle') { laserCool -= dt; if (laserCool <= 0) { laserPhase = 'warn'; laserMs = LASER_WARN_MS; laserAim = null; } return; }
+    if (laserPhase === 'idle') { laserCool -= dt; if (laserCool <= 0) { laserPhase = 'warn'; laserMs = LASER_WARN_MS; laserAim = null; laserLocked = false; playSfx('erteLaserCharge', { volume: 0.7 }); } return; }
     laserMs -= dt;
     const es = eyes();
     if (laserPhase === 'warn') {
       const k = 1 - laserMs / LASER_WARN_MS;
       // Telegraph: aim line tracks Pam, then locks (blinking) for LASER_LOCK_MS so she can step out of the line.
       const locked = laserMs <= LASER_LOCK_MS;
+      if (locked && !laserLocked) { laserLocked = true; playSfx('erteLaserLock'); }
       if (!locked || !laserAim) laserAim = { x: pam.x + 8, y: pam.y + 8 };
       for (const e of es) {
         beams.fillStyle(0xff3030, 1).fillCircle(e.x, e.y, 1 + k * 3); beams.fillStyle(0xffffff, 1).fillCircle(e.x, e.y, 1 + k);
         const dx = laserAim.x - e.x, dy = laserAim.y - e.y, len = Math.hypot(dx, dy) || 1;
         if (!locked || Math.floor(laserMs / 90) % 2 === 0) beams.lineStyle(1, locked ? 0xff2020 : 0xff9090, locked ? 0.9 : 0.4).lineBetween(e.x, e.y, e.x + dx / len * 400, e.y + dy / len * 400);
       }
-      if (laserMs <= 0) { laserPhase = 'fire'; laserMs = 450; playSfx('fire', { volume: 0.9 }); scene.cameras.main.shake(120, 0.006); }
+      if (laserMs <= 0) { laserPhase = 'fire'; laserMs = 450; playSfx('erteLaserFire', { volume: 0.9 }); scene.cameras.main.shake(120, 0.006); }
     } else if (laserAim) {
       for (const e of es) {
         const dx = laserAim.x - e.x, dy = laserAim.y - e.y, len = Math.hypot(dx, dy) || 1, end = { x: e.x + dx / len * 400, y: e.y + dy / len * 400 };
@@ -394,7 +395,7 @@ export function startErteFight(scene: Phaser.Scene, api: Api, onWin: () => void)
   busy = true;
   pam.heal(99);
   run(quest.has('erte.intro') ? [{ run: () => { busy = false; } }] : [
-    { sfx: 'hiss' },
+    { run: () => playSfx('erteWake', { volume: 0.9 }) },
     { say: ['...Who dares wake the\ngreat ERTE?', 'I am marble. I am gold.\nI am the CURTAIN CALL.', "No one leaves until I've\ntaken my bow!"] },
     { flag: 'erte.intro' },
     { run: () => { busy = false; } },
