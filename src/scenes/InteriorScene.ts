@@ -18,6 +18,7 @@ import { DialogBox } from '../ui/DialogBox';
 import { Celebrate } from '../props/Celebrate';
 import { PauseMenu } from '../ui/PauseMenu';
 import { Interactables } from '../interact';
+import { quest } from '../story/quest';
 import { applianceState } from '../props/Appliance';
 import { rectHitsBlock } from '../map/blocks';
 import { Watering, addPlant } from '../props/Plant';
@@ -123,6 +124,8 @@ export class InteriorScene extends Phaser.Scene {
   /** Joe wanders every room (collision incl. exit tiles); starts on a random open tile on Pam's screen, away from her. */
   private spawnJoe() {
     const d = this.def, s = this.screen, pf = this.pam.feet;
+    // story: the green workshop shed stays Joe-free until the bee fight is won (keys obtained)
+    if (d.id === 'shed-dungeon' && (quest.has('nutsRecovered') || quest.has('houseLocked')) && !quest.has('hasKeys')) { this.joe = undefined; return; }
     if (d.id === 'shed-gray' || (d.id === 'house' && arenaOn())) { this.joe = undefined; return; } // the disco shed has its own dancing Joe
     // about 1 in 4 entries Ashley is here instead of Joe
     const ashley = Math.random() < 0.25;
