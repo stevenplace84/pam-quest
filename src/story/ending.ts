@@ -21,6 +21,7 @@ import { makeDanielTextures } from '../art/daniel';
 import { makeReeceTextures } from '../art/reece';
 import { makeMurrayTextures } from '../art/murray';
 import { makePamCelebrateTextures } from '../art/pamCelebrate';
+import { makePamCarryTextures } from '../art/pamCarry';
 
 interface Api { interactables: { add(i: any): any }; dialog: any; pam?: any; celebrate?: any }
 
@@ -36,6 +37,7 @@ export const carrying = () => quest.has('cookiesTaken') && !quest.has('cookiesSe
 // ---------- carry sprite (placeholder until art/pamCarry.ts lands) ----------
 /** Make pam-carry-<dir>-<n> (n 0..3) textures if missing: Pam's walk frames with a tray of cookies held at the chest. */
 export function ensureCarryTextures(scene: Phaser.Scene) {
+  makePamCarryTextures(scene); // real art (pam-carry-*, tray-cookies); placeholder loop below is then a no-op
   for (const d of ['down', 'up', 'side']) for (let n = 0; n < 4; n++) {
     const key = `pam-carry-${d}-${n}`;
     const src = `pam-${d}-${n}`;
