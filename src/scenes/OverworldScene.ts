@@ -30,6 +30,7 @@ import { playYardMusic } from '../audio/music';
 import { Celebrate } from '../props/Celebrate';
 import { PauseMenu } from '../ui/PauseMenu';
 import { DOORS, doorAt, Door } from '../map/doors';
+import { doorBlocked, LOCKED_LINE } from '../story/locks';
 
 const SCREEN_W = SCREEN_COLS * TILE; // 256
 const SCREEN_H = SCREEN_ROWS * TILE; // 176
@@ -159,6 +160,14 @@ export class OverworldScene extends Phaser.Scene {
     this.events.on(Phaser.Scenes.Events.WAKE, (_s: unknown, data: { doorId: string; hp: number }) => this.exitDoor(data));
   }
 
+  /** Story lockout: bounce Pam back out of a locked house door and say why. */
+  private lockedDoor(d: Door) {
+    const pam = this.players[0];
+    pam.x = d.exit.x * TILE; pam.y = d.exit.y * TILE;
+    playSfx('doorLocked');
+    this.dialog.open(LOCKED_LINE, pam.y % (SCREEN_ROWS * TILE) > (SCREEN_ROWS * TILE) / 2);
+  }
+
   private enterDoor(d: Door, spawn?: { x: number; y: number }) {
     this.scrolling = true; // freezes update until we wake
     this.murray.setIndoors(true);
@@ -285,7 +294,10 @@ export class OverworldScene extends Phaser.Scene {
     this.enemies.update(dt, pam);
     this.hearts.update(pam.hp);
     const door = doorAt(Math.floor(f.x / TILE), Math.floor(f.y / TILE));
-    if (door && !this.mower.active) { this.enterDoor(door); return; }
+    if (door && !this.mower.active) {
+      if (doorBlocked(door.id)) { this.lockedDoor(door); }
+      else { this.enterDoor(door); return; }
+    }
     if (pam.hp <= 0) { this.faint(); return; }
     this.updateMinimap();
 

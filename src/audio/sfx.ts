@@ -90,6 +90,12 @@ export const EFFECTS: Record<string, SfxFn> = {
     tone(c, d, t + 0.03, { type: 'sawtooth', from: 120 * r, to: 190 * r, dur: 0.22, gain: 0.07 });
     noiseBurst(c, d, t + 0.05, { type: 'bandpass', freq: 600 * r, q: 4, dur: 0.2, gain: 0.12, attack: 0.05 });
   },
+  'doorLocked': (c, d, t, r) => { // handle rattle: two metallic clacks
+    for (let k = 0; k < 3; k++) {
+      noiseBurst(c, d, t + k * 0.08, { type: 'highpass', freq: 3000, dur: 0.03, gain: 0.35, attack: 0.001 });
+      tone(c, d, t + k * 0.08, { type: 'square', from: 260 * r, to: 180 * r, dur: 0.04, gain: 0.08 });
+    }
+  },
   'fire': (c, d, t, r) => { // short roar slice, retriggered while firing
     noiseBurst(c, d, t, { type: 'lowpass', freq: 900 * r, q: 0.5, dur: 0.2, gain: 0.55, attack: 0.03 });
     noiseBurst(c, d, t, { type: 'highpass', freq: 3500, dur: 0.15, gain: 0.12, attack: 0.03 });
