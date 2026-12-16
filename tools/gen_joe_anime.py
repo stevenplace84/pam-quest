@@ -10,7 +10,7 @@ C = {k: hexc(v) for k, v in dict(
     skin='#f0c2a0', skinD='#cf9776', hair='#e8c25a', hairL='#fff0a0', hairD='#b58a2e',
     coat='#7a5f4c', coatL='#9e8068', coatD='#4f3d31', tee='#7d93a3', teeD='#566b78',
     jeans='#4a6aa6', jeansL='#6c8ccc', jeansD='#2f4770', shoe='#f2eee4', shoeD='#8d8a82',
-    eye='#37f2ff', eyeW='#ffffff', pupil='#0c2a44', brow='#6b4a1a', mouth='#8a3a3a',
+    eye='#6fb8d8', eyeW='#ffffff', pupil='#0c2a44', brow='#6b4a1a', mouth='#8a3a3a',
     pad='#c9b49a', glow='#ffe96b', glowW='#fffbe0', ki='#46d8ff', kiD='#1d7fe0', ol='#1b1714').items()}
 
 def line(d, pts, w, col):
@@ -56,23 +56,23 @@ def joe(hip=(13, 27), chest=(15, 17), head=(16, 10), back_arm=None, front_arm=No
     # head + spiky hair
     d.ellipse([px - 5, py - 5, px + 5, py + 5], fill=C['skin']); d.rectangle([px - 1, py + 4, px + 2, py + 7], fill=C['skinD'])
     s = math.sin(phase) * sway
-    spikes = [((px - 5, py - 1), (px - 13 - s, py - 4 + s), (px - 4, py - 5)), ((px - 5, py - 4), (px - 12 - s * 1.3, py - 11), (px - 2, py - 7)),
-              ((px - 3, py - 6), (px - 8 - s, py - 17), (px + 1, py - 7)), ((px, py - 6), (px + 1 + s * .5, py - 18), (px + 4, py - 6)),
-              ((px + 2, py - 6), (px + 9 + s * .5, py - 15), (px + 6, py - 3))]
+    s *= .5
+    spikes = [((px - 5, py - 2), (px - 9 - s, py - 3 + s), (px - 4, py - 5)), ((px - 4, py - 5), (px - 8 - s, py - 8), (px - 1, py - 7)),
+              ((px - 2, py - 6), (px - 3 - s, py - 11), (px + 2, py - 7)), ((px + 1, py - 6), (px + 4 + s * .5, py - 11), (px + 5, py - 5))]
     d.pieslice([px - 6, py - 7, px + 6, py + 4], 180, 360, fill=C['hair'])
     for sp in spikes: poly(d, sp, C['hair'])
     for sp in spikes: d.line([sp[0], sp[1]], fill=C['hairD']); d.point((round((sp[1][0] + sp[2][0]) / 2), round((sp[1][1] + sp[2][1]) / 2) + 1), fill=C['hairL'])
-    d.line([(px - 1, py - 8), (px + 1, py - 14)], fill=C['hairL'])
+    d.line([(px - 1, py - 8), (px, py - 10)], fill=C['hairL'])
     d.polygon([(px + 3, py - 5), (px + 6, py - 2), (px + 5, py - 5)], fill=C['hair'])  # fringe
     # big anime eye + angry brow
     ex, ey = px + 2, py
     if eyes == 'open':
-        d.rectangle([ex, ey - 2, ex + 3, ey + 2], fill=C['eyeW']); d.rectangle([ex + 1, ey - 2, ex + 3, ey + 2], fill=C['eye'])
-        d.line([(ex + 2, ey - 1), (ex + 2, ey + 1)], fill=C['pupil']); d.point((ex + 1, ey - 2), fill=C['eyeW'])
+        d.rectangle([ex + 1, ey - 1, ex + 3, ey + 1], fill=C['eyeW']); d.rectangle([ex + 2, ey - 1, ex + 3, ey + 1], fill=C['eye'])
+        d.point((ex + 3, ey), fill=C['pupil'])
     elif eyes == 'closed': d.line([(ex, ey), (ex + 3, ey - 1)], fill=C['pupil'])
     elif eyes == 'hurt':
         d.line([(ex, ey - 1), (ex + 3, ey + 2)], fill=C['pupil']); d.line([(ex, ey + 2), (ex + 3, ey - 1)], fill=C['pupil'])
-    d.line([(ex - 1, ey - 4), (ex + 4, ey - 3 + (1 if eyes == 'open' else 0))], fill=C['brow'], width=1)
+    d.line([(ex, ey - 3), (ex + 4, ey - 3 + (1 if eyes == 'open' else 0))], fill=C['brow'], width=1)
     my = py + 3
     if mouth == 'grin': d.line([(ex + 1, my), (ex + 4, my)], fill=C['mouth']); d.point((ex + 3, my - 1), fill=C['eyeW'])
     elif mouth == 'shout': d.rectangle([ex + 1, my - 1, ex + 4, my + 2], fill=C['mouth']); d.line([(ex + 1, my - 1), (ex + 4, my - 1)], fill=C['eyeW'])
