@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { TitleScene } from './scenes/TitleScene';
 import { OverworldScene } from './scenes/OverworldScene';
 import { InteriorScene } from './scenes/InteriorScene';
+import { SepticFightScene } from './scenes/SepticFightScene';
 import './story/intro';
 import { installTouchControls } from './ui/TouchControls';
 import { SCREEN_WIDTH, SCREEN_HEIGHT } from './config';
@@ -19,7 +20,8 @@ function start() {
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
     input: { gamepad: true },
     // ?room=house-kitchen (see map/house.ts) skips the title and starts inside the house.
-    scene: new URLSearchParams(location.search).has('room') ? [OverworldScene, InteriorScene, TitleScene] : [TitleScene, OverworldScene, InteriorScene],
+    // ?septic opens Joe's side-view septic tank fight directly.
+    scene: new URLSearchParams(location.search).has('septic') ? [SepticFightScene, TitleScene, OverworldScene, InteriorScene] : new URLSearchParams(location.search).has('room') ? [OverworldScene, InteriorScene, TitleScene, SepticFightScene] : [TitleScene, OverworldScene, InteriorScene, SepticFightScene],
   });
 }
 
