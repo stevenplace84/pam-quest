@@ -4,6 +4,7 @@ import { Controls } from '../input';
 import { Interactables } from '../interact';
 import { Watering, addPlant } from '../props/Plant';
 import { Player, Facing } from '../Player';
+import { quest, isOpenWorld, setOpenWorld } from '../story/quest';
 import { TILE, SCREEN_COLS, SCREEN_ROWS, SCREEN_WIDTH, SCREEN_HEIGHT, HUD_WIDTH, PLAY_X, PLAY_Y, FONT } from '../config';
 import { rows, legend, tileChars, WIDTH, HEIGHT, START, SCREENS_ACROSS, SCREENS_DOWN, nearestOpenTile, rectHitsWall } from '../map/overworld';
 import { makeYardTextures, yardProps } from '../art/yard';
@@ -21,7 +22,6 @@ import { HotTub } from '../props/HotTub';
 import { Mower } from '../props/Mower';
 import { setupYardProps } from '../props/YardProps';
 import { DialogBox } from '../ui/DialogBox';
-import { quest } from '../story/quest';
 import { cutsceneState, resetCutsceneState } from '../story/cutscene';
 import { registerOutdoorEntity } from '../story/sceneHost';
 import { fireTriggers } from '../story/triggers';
@@ -149,6 +149,7 @@ export class OverworldScene extends Phaser.Scene {
     this.updateMinimap();
     this.enemies.enterScreen(this.screen.x, this.screen.y, pam);
     quest.applyUrl(location.search); // debug: ?quest=flag,other=2
+    if (new URLSearchParams(location.search).has('openworld')) setOpenWorld(true);
     fireTriggers(this, this.dialog, 'overworld'); // story: enter triggers
 
     // Doors (map/doors.ts): dark marker, entering sleeps this scene and starts the interior.
@@ -222,6 +223,8 @@ export class OverworldScene extends Phaser.Scene {
     hud(this.add.rectangle(0, PLAY_Y + SCREEN_H, SCREEN_WIDTH, SCREEN_HEIGHT - PLAY_Y - SCREEN_H, 0x000000).setOrigin(0));
     const text = (x: number, y: number, s: string, color = '#fcfcfc') =>
       hud(this.add.text(x, y, s, { fontFamily: FONT, fontSize: '8px', color })) as Phaser.GameObjects.Text;
+
+    if (isOpenWorld()) text(2, SCREEN_HEIGHT - 28, 'OPEN WRLD', '#80e0a0');
 
     // Minimap near the top of the HUD column, like Zelda 1's top-left map.
     const mx = MINI_X, my = MINI_Y;

@@ -1,12 +1,11 @@
 // Door lockout (story chapter 3). Pure flag logic, no Phaser.
 // locked = (nutsRecovered || houseLocked) && !hasKeys, bypassed by the openWorld flag.
-// TODO: once PR 123 lands, swap quest.has('openWorld') for its isOpenWorld()/doorsLocked().
-import { quest } from './quest';
+import { quest, isOpenWorld } from './quest';
 
 export const LOCKED_LINE = 'Oh, Joe must have locked the doors. Let me go check the green shed.';
 
 export function houseLocked(): boolean {
-  if (quest.has('openWorld') || quest.has('hasKeys')) return false;
+  if (isOpenWorld() || quest.has('hasKeys')) return false;
   return quest.has('nutsRecovered') || quest.has('houseLocked');
 }
 

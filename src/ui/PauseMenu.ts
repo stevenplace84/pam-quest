@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { SCREEN_WIDTH, SCREEN_HEIGHT, FONT } from '../config';
+import { isOpenWorld } from '../story/quest';
 import { toggleMute, isMuted } from '../audio/music';
 
 /** Pause overlay: Esc / pad Start opens it; Esc or Start again resumes. Up/Down + Space/Enter/A pick. Call update() every frame. */
@@ -21,6 +22,7 @@ export class PauseMenu {
       this.items.push(scene.add.text(cx, cy - 4 + i * 16, '', { fontFamily: FONT, fontSize: '8px', color: '#fcfcfc' }).setOrigin(0.5));
     }
     this.objs = [dim, box, title, ...this.items];
+    if (isOpenWorld()) this.objs.push(scene.add.text(cx, cy + 28, 'OPEN WORLD', { fontFamily: FONT, fontSize: '8px', color: '#80e0a0' }).setOrigin(0.5));
     this.objs.forEach(o => o.setScrollFactor(0).setDepth(300).setVisible(false));
   }
 
