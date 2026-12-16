@@ -6,6 +6,8 @@ export interface Interactable {
   center(): { x: number; y: number };
   /** Max distance from Pam's feet, default 22. */
   reach?: number;
+  /** Higher wins over nearer (story steps beat the normal appliance at the same spot). Default 0. */
+  priority?: number;
   /** When it returns false the spot is skipped (lets a story step override a normal appliance). */
   enabled?(): boolean;
   /** Called when Pam presses interact while facing it. */
@@ -20,12 +22,13 @@ export class Interactables {
   add(i: Interactable) { this.list.push(i); return i; }
   find(feet: { x: number; y: number }, facing: Facing): Interactable | undefined {
     const [fx, fy] = DIRS[facing];
-    let best: Interactable | undefined, bd = Infinity;
+    let best: Interactable | undefined, bd = Infinity, bp = -Infinity;
     for (const i of this.list) {
       const c = i.center(), dx = c.x - feet.x, dy = c.y - feet.y, d = Math.hypot(dx, dy);
       if (i.enabled && !i.enabled()) continue;
       if (d > (i.reach ?? 22) || fx * dx + fy * dy <= 0) continue;
-      if (d < bd) { bd = d; best = i; }
+      const p = i.priority ?? 0;
+      if (p > bp || (p === bp && d < bd)) { bp = p; bd = d; best = i; }
     }
     return best;
   }

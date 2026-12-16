@@ -11,7 +11,7 @@ import { SCREEN_WIDTH, SCREEN_HEIGHT } from './config';
 // Pixel-art screen (size set in config.ts), scaled up with crisp pixels.
 function start() {
   installTouchControls();
-  new Phaser.Game({
+  const game = new Phaser.Game({
     type: Phaser.AUTO,
     parent: 'game',
     width: SCREEN_WIDTH,
@@ -24,6 +24,7 @@ function start() {
     // ?septic opens Joe's side-view septic tank fight directly.
     scene: new URLSearchParams(location.search).has('septic') ? [SepticFightScene, TitleScene, OverworldScene, InteriorScene] : new URLSearchParams(location.search).has('room') ? [OverworldScene, InteriorScene, TitleScene, SepticFightScene] : [TitleScene, OverworldScene, InteriorScene, SepticFightScene],
   });
+  if (new URLSearchParams(location.search).has('debug')) (window as any).__game = game; // headless playtests
 }
 
 // Wait (briefly) for the pixel font so HUD text doesn't render in a fallback font.

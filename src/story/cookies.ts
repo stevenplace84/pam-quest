@@ -13,11 +13,11 @@ interface Api { interactables: { add(i: any): any }; dialog: any }
 interface Step { id: string; label: string; icon: string; sfx: string; line: string }
 
 const STEPS: Step[] = [
-  { id: 'eggs', label: 'Eggs fridge', icon: 'egg', sfx: 'eggCrack', line: 'Got the eggs! Not one\ncracked. Now flour,\nfrom the pantry!' },
-  { id: 'flour', label: 'Flour pantry', icon: 'flour', sfx: 'flourPoof', line: 'Flour! Pam is already\ndusty. Now a bowl: cabinet\nright of the stove.' },
-  { id: 'bowl', label: 'Bowl by stove', icon: 'bowl', sfx: 'blip', line: 'Found the big bowl!\nNow to the island.\nPress A to mix it up!' },
-  { id: 'mix', label: 'Mix island', icon: 'dough', sfx: 'whisk', line: 'Perfect dough! Now\nput the tray in the\noven, by the stove.' },
-  { id: 'oven', label: 'Tray oven', icon: 'tray', sfx: 'ovenDing', line: "In the oven! Now\nwe wait. Don't let\nthem burn!" },
+  { id: 'eggs', label: 'Eggs fridge', icon: 'egg', sfx: 'eggCrack', line: 'Got the eggs! Now let\'s\nget the flour out of\nthe pantry.' },
+  { id: 'flour', label: 'Flour pantry', icon: 'flour', sfx: 'flourPoof', line: 'Flour! Now I need a\nbowl. Cabinet right\nof the stove.' },
+  { id: 'bowl', label: 'Bowl by stove', icon: 'bowl', sfx: 'blip', line: 'Got a bowl! Over to\nthe island to mix.\nMash A!' },
+  { id: 'mix', label: 'Mix island', icon: 'dough', sfx: 'whisk', line: 'Perfect dough! Put the\ntray in the oven,\nright by the stove.' },
+  { id: 'oven', label: 'Tray oven', icon: 'tray', sfx: 'ovenDing', line: 'In the oven! Now I\nwait... wait, what\nwas that noise?' },
 ];
 
 const flag = (id: string) => `cookie.${id}`;
@@ -49,7 +49,7 @@ export function setupCookies(scene: Phaser.Scene, api: Api, kx: number, ky: numb
   // One-time intro line the first time Pam is in the kitchen with the keys.
   if (cookiesActive() && !isOpenWorld() && !quest.has('cookie.intro')) {
     quest.set('cookie.intro', true);
-    scene.time.delayedCall(500, () => api.dialog.open('Cookie time! Eggs from\nthe fridge, flour from\nthe pantry, bowl from\nthe cabinet by stove.'));
+    scene.time.delayedCall(500, () => api.dialog.open('Okay, eggs from the\nfridge first. Hopefully\nno squirrels, ha ha!'));
   }
 
   const finish = (i: number) => {
@@ -106,7 +106,7 @@ export function setupCookies(scene: Phaser.Scene, api: Api, kx: number, ky: numb
   spots.forEach(([id, x, y, reach]) => {
     const i = STEPS.findIndex(s => s.id === id);
     api.interactables.add({
-      center: () => ({ x, y }), reach,
+      center: () => ({ x, y }), reach, priority: 10,
       enabled: () => cookiesActive() && currentStep() === i && !mixing,
       onInteract: () => {
         if (applianceState.busy) return;
