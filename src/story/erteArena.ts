@@ -13,7 +13,7 @@ import { playSfx } from '../audio/sfx';
 import { FONT } from '../config';
 import { startErteFight as runErteFight, fightState } from './erteFight';
 
-export const COOKIE_SECONDS = 150;
+export const COOKIE_SECONDS = 240;
 export const WARN_SECONDS = 30;
 const T = 16;
 /** North living room screen origin (house tiles) and the boss spawn spot (pixel centre, north-centre of the room). */
@@ -95,7 +95,7 @@ export function setupErteArena(scene: Phaser.Scene, api: { dialog: any; pam?: an
   const tick = (_t: number, dt: number) => {
     if (!arenaOn()) return;
     const sc = scene as any;
-    const paused = cutsceneState.locked || api.dialog.isOpen || applianceState.busy || sc.scrolling || sc.leaving || burning;
+    const paused = cutsceneState.locked || api.dialog.isOpen || applianceState.busy || sc.scrolling || sc.leaving || burning || !!sc.pauseMenu?.isOpen;
     if (!paused) {
       quest.set('erte.timeLeft', Math.max(0, quest.num('erte.timeLeft') - Math.min(dt, 50)));
       const f = sc.pam?.feet;

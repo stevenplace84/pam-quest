@@ -15,7 +15,7 @@ interface Step { id: string; label: string; icon: string; sfx: string; line: str
 const STEPS: Step[] = [
   { id: 'eggs', label: 'Eggs fridge', icon: 'egg', sfx: 'eggCrack', line: 'Got the eggs! Now let\'s\nget the flour out of\nthe pantry.' },
   { id: 'flour', label: 'Flour pantry', icon: 'flour', sfx: 'flourPoof', line: 'Flour! Now I need a\nbowl. Cabinet right\nof the stove.' },
-  { id: 'bowl', label: 'Bowl by stove', icon: 'bowl', sfx: 'blip', line: 'Got a bowl! Over to\nthe island to mix.\nMash A!' },
+  { id: 'bowl', label: 'Bowl by stove', icon: 'bowl', sfx: 'blip', line: 'Got a bowl! Over to\nthe island to mix.\nMash E!' },
   { id: 'mix', label: 'Mix island', icon: 'dough', sfx: 'whisk', line: 'Perfect dough! Put the\ntray in the oven,\nright by the stove.' },
   { id: 'oven', label: 'Tray oven', icon: 'tray', sfx: 'ovenDing', line: 'In the oven! Now I\nwait... wait, what\nwas that noise?' },
 ];
@@ -72,18 +72,18 @@ export function setupCookies(scene: Phaser.Scene, api: Api, kx: number, ky: numb
   const startMix = (i: number) => {
     mixing = true; applianceState.busy = true;
     const bar = scene.add.graphics().setScrollFactor(0).setDepth(210);
-    const txt = scene.add.text(160, 150, 'MASH A!', { fontFamily: FONT, fontSize: '8px', color: '#fff' }).setOrigin(0.5).setScrollFactor(0).setDepth(211);
+    const txt = scene.add.text(160, 150, 'MASH E!', { fontFamily: FONT, fontSize: '8px', color: '#fff' }).setOrigin(0.5).setScrollFactor(0).setDepth(211);
     objs.push(bar, txt);
     let v = 0, was = false, spin = 0;
     const tick = (_t: number, dt: number) => {
       const s = pam.controls.read();
-      const down = !!(s.attack || s.item || s.interact);
+      const down = !!s.interact;
       if (down && !was) { v += 9; spin += 1; playSfx('whisk', { pitchVar: 0.15 }); }
       was = down;
       v = Math.max(0, v - 12 * dt / 1000);
       bar.clear().fillStyle(0x000000, 0.7).fillRect(110, 158, 100, 8)
         .fillStyle(v > 70 ? 0xf8d878 : 0xd8a040, 1).fillRect(111, 159, Math.min(98, v * 0.98), 6);
-      txt.setText(spin % 2 ? 'MASH A!' : 'MASH A! ');
+      txt.setText(spin % 2 ? 'MASH E!' : 'MASH E! ');
       if (v >= 100) {
         scene.events.off('update', tick);
         bar.destroy(); txt.destroy(); mixing = false;
