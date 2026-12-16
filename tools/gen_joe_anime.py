@@ -10,7 +10,7 @@ C = {k: hexc(v) for k, v in dict(
     skin='#f0c2a0', skinD='#cf9776', hair='#b4b4ba', hairL='#e8e8ee', hairD='#76767e',
     coat='#7a5f4c', coatL='#9e8068', coatD='#4f3d31', tee='#7d93a3', teeD='#566b78',
     jeans='#4a6aa6', jeansL='#6c8ccc', jeansD='#2f4770', shoe='#f2eee4', shoeD='#8d8a82',
-    eye='#6fb8d8', eyeW='#ffffff', pupil='#0c2a44', brow='#6b4a1a', mouth='#8a3a3a',
+    eye='#8a7a3c', eyeW='#ffffff', pupil='#0c2a44', brow='#6b4a1a', mouth='#8a3a3a',
     pad='#c9b49a', glow='#ffe96b', glowW='#fffbe0', ki='#46d8ff', kiD='#1d7fe0', ol='#1b1714').items()}
 
 def line(d, pts, w, col):
