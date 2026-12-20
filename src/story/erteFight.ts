@@ -12,6 +12,7 @@ import { makeSceneHost } from './sceneHost';
 import { applianceState } from '../props/Appliance';
 import { makeErteTexture } from '../art/erte';
 import { makeJoeTextures } from '../art/joe';
+import { makeAriTextures } from '../art/ari';
 import { Flamethrower } from '../items/Flamethrower';
 import { playSfx } from '../audio/sfx';
 import { startErteFightMusic, startErteGiantMusic, endErteFightMusic } from '../audio/music';
@@ -58,6 +59,7 @@ export function startErteFight(scene: Phaser.Scene, api: Api, onWin: () => void)
     'erte-curtain-0', 'erte-curtain-1', 'erte-open-0', 'erte-open-1', 'erte-open-nodancers-0', 'erte-open-nodancers-1', 'mask-comedy', 'mask-tragedy', 'dancer-0', 'dancer-1', 'flame']) makeErteTexture(scene, k);
   px(scene, 'ef-spark', SPARK, '#fcfcfc'); px(scene, 'ef-puff', PUFF, '#fcfcfc');
   makeJoeTextures(scene);
+  makeAriTextures(scene);
 
   // --- state ---
   let bx = CX - BOSS_W / 2, by = 16, s = 1;
@@ -403,7 +405,37 @@ export function startErteFight(scene: Phaser.Scene, api: Api, onWin: () => void)
   busy = true;
   pam.heal(99);
   startErteFightMusic();
-  run(quest.has('erte.intro') ? [{ run: () => { busy = false; } }] : [
+  // Ari runs in and kisses Pam on the cheek: 3 hearts -> 7 (once; stays through retries)
+  let ariImg: Phaser.GameObjects.Image | undefined;
+  const tweenTo = (t: object, props: object, duration: number) => new Promise<void>(res => scene.tweens.add({ targets: t, ...props, duration, onComplete: () => res() }));
+  const ariKiss: Step[] = quest.has('erte.ariKiss') ? [] : [
+    { run: () => { ariImg = scene.add.image(Phaser.Math.Clamp(pam.x + 18, FLOOR.x0, FLOOR.x1 - 16), 184, 'ari-up-0').setOrigin(0).setDepth(10.5); } },
+    { say: 'ARI: Grandma, wait!' },
+    { run: async () => {
+      const a = ariImg!; let f = 0;
+      const ev = scene.time.addEvent({ delay: 110, loop: true, callback: () => a.setTexture(`ari-up-${f++ % 4}`) });
+      await tweenTo(a, { y: pam.y + 2 }, 900); ev.remove();
+      a.setTexture('ari-side-0').setFlipX(true);
+    } },
+    { say: ['ARI: For luck!', '*smooch*'] },
+    { run: async () => {
+      playSfx('heart');
+      pam.maxHp = 14; sc.hearts?.setMax(14);
+      for (let i = 0; i < 4; i++) { pam.heal(2); sc.hearts?.update(pam.hp); await new Promise<void>(r => scene.time.delayedCall(260, () => { playSfx('heart', { volume: 0.7 }); r(); })); }
+      pam.heal(99); sc.hearts?.update(pam.hp);
+      const h = scene.add.image(pam.x + 8, pam.y - 6, 'heart').setDepth(60);
+      await tweenTo(h, { y: h.y - 14, alpha: 0 }, 700); h.destroy();
+    } },
+    { say: 'ARI: Go get him, Grandma!' },
+    { run: async () => {
+      const a = ariImg!; let f = 0;
+      const ev = scene.time.addEvent({ delay: 110, loop: true, callback: () => a.setTexture(`ari-down-${f++ % 4}`) });
+      await tweenTo(a, { y: 190 }, 800); ev.remove(); a.destroy(); ariImg = undefined;
+    } },
+    { flag: 'erte.ariKiss' },
+  ];
+  run(quest.has('erte.intro') ? [...ariKiss, { run: () => { busy = false; } }] : [
+    ...ariKiss,
     { run: () => playSfx('erteWake', { volume: 0.9 }) },
     { say: ['...Who dares wake the\ngreat ERTE?', 'I am marble. I am gold.\nI am the CURTAIN CALL.', "No one leaves until I've\ntaken my bow!"] },
     { flag: 'erte.intro' },

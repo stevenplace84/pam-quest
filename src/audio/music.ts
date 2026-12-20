@@ -89,6 +89,23 @@ class MusicPlayer {
     else if (this.playing && this.timer === undefined) this.startClock();
   }
 
+  /** Duck the current song, run `build` on a temporary bus, then bring the song back. */
+  oneShot(build: (ctx: AudioContext, dest: AudioNode) => void, seconds: number) {
+    const ctx = this.ctx;
+    if (!ctx || ctx.state !== 'running' || this.muted) return;
+    const bus = ctx.createGain(); bus.gain.value = VOLUME * 1.3; bus.connect(ctx.destination);
+    build(ctx, bus);
+    const m = this.master;
+    if (m) {
+      m.gain.cancelScheduledValues(ctx.currentTime);
+      m.gain.setTargetAtTime(this.level() * 0.12, ctx.currentTime, 0.05);
+    }
+    setTimeout(() => {
+      if (m && this.master === m) m.gain.setTargetAtTime(this.level(), ctx.currentTime, 0.4);
+      setTimeout(() => bus.disconnect(), 3500);
+    }, seconds * 1000);
+  }
+
   private level() { return this.muted ? 0 : VOLUME * (this.song.volume ?? 1); }
 
   private startClock(fadeIn = false) {
@@ -191,3 +208,7 @@ export function playTitleMusic(scene: Phaser.Scene) {
 }
 export function toggleMute() { player ??= new MusicPlayer(); player.toggleMute(); }
 export function isMuted() { return player?.muted ?? localStorage.getItem(MUTE_KEY) === '1'; }
+
+export function playOneShotOverMusic(build: (ctx: AudioContext, dest: AudioNode) => void, seconds: number) {
+  player ??= new MusicPlayer(); player.oneShot(build, seconds);
+}
