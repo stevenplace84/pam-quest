@@ -2,6 +2,7 @@ import type Phaser from 'phaser';
 import { playSfx } from '../audio/sfx';
 import { SPEAKER_TILES } from '../art/garageSpeakers';
 import { addTrigger } from '../story/triggers';
+import './SpeakerGag';
 
 // E-interactions for Joe's estate-sale speakers (right garage screen). Lines are <=28 chars x 3.
 interface Api { interactables: { add(i: any): any }; dialog: { open(t: string, top?: boolean): void } }
