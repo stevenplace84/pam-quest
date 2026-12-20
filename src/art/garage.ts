@@ -6,6 +6,7 @@
 //                Mobilgas pump, Texaco barrel, red Craftsman chest, vintage signs.
 import type Phaser from 'phaser';
 import type { Block } from '../map/blocks';
+import { SPEAKER_BLOCKS } from './garageSpeakers';
 
 const T = 16;
 const hex = (s: string) => parseInt(s.slice(1), 16);
@@ -31,6 +32,7 @@ export const GARAGE_BLOCKS: Block[] = [
   b(27, 1, 1, 1, '#d8d8d8'), // mini fridge behind the bar
   b(22, 4, 1, 1, '#222'), b(24, 4, 1, 1, '#222'), b(26, 4, 1, 1, '#222'), // stools
   b(29, 1, 2, 2, '#b82020'),  // red Craftsman chest
+  ...SPEAKER_BLOCKS,          // Joe's giant estate-sale speakers
 ];
 
 export const MINI_W = 16, MINI_H = 22, MINI_FRAMES = 3;
