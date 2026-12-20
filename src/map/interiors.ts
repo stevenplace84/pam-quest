@@ -9,6 +9,7 @@ import { GARAGE_BLOCKS, paintGarage } from '../art/garage';
 import { setupLeatherShop } from '../story/leatherShop';
 import { setupGarageProps } from '../props/GarageProps';
 import { setupGarageSpeakers } from '../props/GarageSpeakers';
+import '../props/SpeakerGag';
 import { paintGarageSpeakers } from '../art/garageSpeakers';
 
 // Interior maps. One char per tile; a screen is 16x11 tiles like the overworld, an interior may be
