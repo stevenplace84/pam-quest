@@ -22,23 +22,36 @@ const OUTLINE = '#3c1000';
 
 // Story text that scrolls up after sitting on the title, like Zelda 1's intro.
 const STORY = [
-  'MANY PRESENTS AGO,',
-  'IN THE LAND OF PAMELOT,',
-  'A GRANDMA NAMED PAM',
-  'WRAPPED GIFTS FOR HER',
-  'GRANDKIDS, ARI AND REECE.',
+  'IT IS CHRISTMAS IN',
+  'THE LAND OF PAMELOT.',
+  'PAM WANTS TO BAKE COOKIES',
+  'FOR THE WHOLE FAMILY.',
   '',
-  'BUT THE YARD IS OVERRUN!',
-  'SQUIRRELS, BANANA SPIDERS',
-  'AND SNEAKY SPRINKLERS',
-  'STAND IN HER WAY.',
+  'BUT A SNEAKY SQUIRREL',
+  'HAS STOLEN HER NUTS!',
+  'MURRAY THE DOG HELPS',
+  'WITH THE CHASE.',
   '',
-  'ARMED WITH HER TRUSTY',
-  'WOODEN SPOON, PAM SETS',
-  'OUT TO DELIVER THE',
-  'PRESENTS. GOOD LUCK!',
+  'THEN JOE LOCKED THE HOUSE.',
+  'THE KEYS ARE IN THE',
+  'GREEN LEATHER SHOP,',
+  'GUARDED BY A VERY RUDE',
+  'CARPENTER BEE.',
+  '',
+  'IN THE YARD LURK',
+  'RACCOONS AND SNAKES.',
+  'IN THE HOUSE, THE ERTE',
+  'STATUE IS WAKING UP.',
+  '',
+  'THE COOKIES ARE BAKING.',
+  'THE CLOCK IS TICKING.',
+  'DO NOT LET THEM BURN!',
+  '',
+  'JOE HAS SOMETHING HOT',
+  'FOR EMERGENCIES.',
+  'GOOD LUCK, PAM!',
 ];
-const IDLE_BEFORE_STORY_MS = 12000;
+const IDLE_BEFORE_STORY_MS = 6000;
 
 // Title screen: big pixel "PAMELOT" over the front of Pam's house, "PRESS START"
 // blinking below. Enter/Space or any controller button starts the game.
@@ -149,7 +162,7 @@ export class TitleScene extends Phaser.Scene {
     }).setOrigin(0.5, 0);
     this.story = this.add.container(0, 0, [bg, lines]);
     this.tweens.add({
-      targets: lines, y: -lines.height - 8, duration: 22000,
+      targets: lines, y: -lines.height - 8, duration: STORY.length * 1450,
       onComplete: () => { this.hideStory(); this.resetIdle(); },
     });
   }
